@@ -122,13 +122,19 @@ function boucle() {
   const t = video.currentTime;
   el('chrono').textContent = fmt(t) + ' / ' + fmt(video.duration || 0);
   if (mode && mode !== 'ecoute' && !enPause) {
-    if (prochain < BLOCS.length && t >= BLOCS[prochain][0] - 0.03 && !fige) { enCours = prochain; prochain++; preparerBloc(enCours); }
     if (enCours >= 0) {
       const b = BLOCS[enCours], ecoule = maintenant() - debutBloc, fini = valide || !b[2];
       if (b[2]) { const sp = el('actuel').children; mots.forEach((m, k) => { sp[k].className = 'mot' + (ecoule >= m.fin ? ' dit' : ecoule >= m.debut ? ' encours' : ''); }); }
-      if (!fige && !fini && t >= b[1] - 0.03) { video.pause(); fige = true; debutGel = maintenant(); gelVideo = video.currentTime; }
+      if (!fige && !fini && t >= b[1] - 0.06) {          // fin de la plage : l'image s'arrête (et revient en arrière si elle a dépassé)
+        video.pause(); fige = true; debutGel = maintenant(); gelVideo = Math.min(t, b[1] - 0.04);
+        if (t > b[1] - 0.04) video.currentTime = gelVideo;
+      }
       if (fige && fini) { fige = false; if (journal) journal.gels.push([+gelVideo.toFixed(3), +(maintenant() - debutGel).toFixed(3)]); video.play(); }
       if (!fige && fini && t >= b[1]) { enCours = -1; }
+    }
+    // le bloc suivant ne commence que si le bloc en cours est terminé (jamais par-dessus un texte non lu)
+    if (!fige && prochain < BLOCS.length && t >= BLOCS[prochain][0] - 0.03 && (enCours < 0 || valide || !BLOCS[enCours][2])) {
+      enCours = prochain; prochain++; preparerBloc(enCours);
     }
     if (enCours < 0) {
       el('actuel').className = 'actuel attente';
@@ -276,7 +282,6 @@ el('ecouter').onclick = () => {
 video.onended = () => { if (mode) arreter(); };
 function jaiFini() { if (mode && enCours >= 0 && !enPause) valide = true; }
 el('fini').onclick = jaiFini;
-el('actuel').onclick = jaiFini;
 document.addEventListener('keydown', e => {
   if (!mode) return;
   if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') { e.preventDefault(); jaiFini(); }
