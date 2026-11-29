@@ -161,7 +161,14 @@ function bip() {
 }
 el('enregistrer').onclick = async () => {
   let externe = false;
-  try { await micro(); } catch (e) { externe = true; }
+  try { await micro(); } catch (e) {
+    if (navigator.mediaDevices && e.name !== 'NotFoundError') {
+      el('etat').className = 'etat rouge';
+      el('etat').textContent = 'Micro refusé (' + e.name + ') : touchez l’icône à gauche de l’adresse → Autorisations → Micro → Autoriser, puis rechargez la page.';
+      return;
+    }
+    externe = true;
+  }
   const t0 = lancer('enregistrer'); video.pause();
   journal = { fichier: FICHIER, depart_video: +t0.toFixed(3), vitesse: +el('vitesse').value, debut_video_dans_audio: null,
               synchro: externe ? 'bip' : 'micro', gels: [], pauses: [] };
