@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompteur — R1.03 · Chapitre I — Grandeurs, unités et dimensions</title>
+<style>
+  :root { --fond:#0b0c10; --carte:#15171d; --texte:#f3f1ea; --gris:#8b8f98; --accent:#e8c35a; --rouge:#e0584f; --vert:#6cc08b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--texte); font-family: "Segoe UI", system-ui, sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:10px 20px; border-bottom:1px solid #22252d; }
+  header h1 { font-size:16px; font-weight:600; margin:0; flex:1; color:var(--gris); }
+  main { display:grid; grid-template-columns: minmax(0, 46%) 1fr; gap:22px; padding:18px 20px; height:calc(100vh - 52px); }
+  .gauche { display:flex; flex-direction:column; gap:12px; min-height:0; }
+  video { width:100%; border-radius:8px; background:#000; }
+  .controles { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button, select { font:inherit; font-size:14px; border:1px solid #2c3039; background:var(--carte); color:var(--texte); padding:8px 14px; border-radius:6px; cursor:pointer; }
+  button:hover { border-color:#4a505c; }
+  button.rec { background:#3a1715; border-color:#7a2a25; color:#ffd7d3; font-weight:600; }
+  button:disabled { opacity:.4; cursor:default; }
+  .vu { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--gris); }
+  .vu .barre { width:160px; height:10px; background:#1d2027; border-radius:5px; overflow:hidden; }
+  .vu .niveau { height:100%; width:0; background:var(--vert); transition:width .05s; }
+  .etat { font-size:14px; color:var(--gris); min-height:20px; }
+  .etat.rouge { color:#ff8b83; font-weight:600; }
+  .aide { font-size:12.5px; color:var(--gris); line-height:1.5; border-top:1px solid #22252d; padding-top:10px; overflow:auto; }
+  .droite { display:flex; flex-direction:column; justify-content:center; min-height:0; }
+  .chrono { font-size:14px; color:var(--gris); margin-bottom:8px; font-variant-numeric:tabular-nums; }
+  .actuel { font-size:clamp(26px, 2.6vw, 40px); line-height:1.38; min-height:7.5em; transition:opacity .2s; }
+  .actuel.attente { color:var(--gris); }
+  .actuel.silence { color:var(--gris); font-style:italic; }
+  .compte { color:var(--accent); font-size:22px; height:30px; margin:6px 0; font-variant-numeric:tabular-nums; }
+  .progres { height:8px; background:#1d2027; border-radius:4px; overflow:hidden; margin:6px 0 22px; }
+  .progres div { height:100%; width:0; background:var(--accent); }
+  .suivant { font-size:clamp(17px, 1.5vw, 22px); color:#6e737d; line-height:1.45; min-height:4.5em; }
+  .suivant b { color:#8b8f98; font-weight:500; font-size:13px; letter-spacing:.06em; display:block; margin-bottom:4px; }
+  .mot { color:#d9d6cc; transition:color .12s; }
+  .mot.dit { color:var(--accent); }
+  .mot.encours { color:#fff; text-shadow:0 0 12px rgba(232,195,90,.8); border-bottom:3px solid var(--accent); }
+  @media (orientation: portrait), (max-width: 900px) {
+    main { display:flex; flex-direction:column; gap:12px; height:auto; padding:12px; }
+    .droite { justify-content:flex-start; }
+    .actuel { font-size:30px; min-height:6.5em; }
+    .suivant { font-size:19px; }
+    header h1 { font-size:14px; }
+  }
+  button.pause { min-width:110px; }
+  .grand { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(5,6,8,.86); font-size:120px; color:var(--accent); z-index:9; }
+</style>
+</head>
+<body>
+<header>
+  <h1>R1.03 · Chapitre I — Grandeurs, unités et dimensions</h1>
+  <div class="vu">micro <div class="barre"><div class="niveau" id="niveau"></div></div></div>
+</header>
+<main>
+  <section class="gauche">
+    <video id="video" muted playsinline preload="auto" src="videos/R103_Ch1_720p.mp4"></video>
+    <div class="controles">
+      <button id="repeter">▶ Répéter</button>
+      <button id="enregistrer" class="rec">● Enregistrer</button>
+      <button id="pause" class="pause" disabled>❚❚ Pause</button>
+      <button id="arreter" disabled>■ Arrêter</button>
+    </div>
+    <div class="controles">
+      <select id="vitesse" title="Vitesse de lecture">
+        <option value="1.5">Vitesse : très lente</option>
+        <option value="1.8" selected>Vitesse : lente</option>
+        <option value="2.1">Vitesse : moyenne</option>
+        <option value="2.4">Vitesse : normale</option>
+      </select>
+      <select id="depart" title="Point de départ"></select>
+    </div>
+    <div class="etat" id="etat"></div>
+  </section>
+  <section class="droite">
+    <div class="chrono" id="chrono">0:00</div>
+    <div class="actuel attente" id="actuel">Prêt.</div>
+    <div class="compte" id="compte"></div>
+    <div class="suivant" id="suivant"></div>
+  </section>
+</main>
+<div class="grand" id="grand"></div>
+<script>
+const BLOCS = [[1.0, 4.8, "Chapitre un : grandeurs, unités et dimensions."], [6.8, 19.3, "Décembre 1998 : la NASA lance la sonde Mars Climate Orbiter. Neuf mois et demi plus tard, elle approche de Mars. Au sol, un logiciel calcule ses corrections… en livres-force-secondes."], [19.8, 30.0, "Mais le logiciel de navigation attend des newtons-secondes. Personne ne convertit. La sonde descend à cinquante-sept kilomètres d'altitude, au lieu de deux cent vingt-six."], [30.0, 34.2, ""], [33.9, 37.3, "Le 23 septembre 1999, le signal est perdu."], [37.5, 41.9, "Et si on cherchait ensemble comment sauver la sonde ?"], [42.1, 45.4, "Première idée. Deux virgule cinq… quoi ?"], [45.5, 52.5, "En millimètres, c'est une tôle ; en mètres, c'est une poutre : mille fois plus."], [52.8, 58.2, "Une grandeur, c'est toujours une valeur numérique multipliée par une unité."], [58.6, 65.6, "Deuxième idée : convertir, c'est compter les graduations. Entre deux longueurs voisines : facteur dix."], [66.0, 73.0, "Pour les surfaces, chaque intervalle compte deux graduations : on passe au carré, facteur cent."], [73.2, 80.0, "En volume, six graduations séparent le centimètre cube du mètre cube : facteur dix puissance moins six."], [80.2, 85.1, "Cinquante centimètres cubes : cinq fois dix puissance moins cinq mètres cubes."], [85.2, 89.0, "Troisième idée : une formule juste est toujours homogène."], [89.2, 92.5, "Livre-force-seconde : une force multipliée par une durée."], [92.6, 95.8, "Un newton-seconde aussi : force fois durée."], [95.8, 102.0, "Même dimension, masse fois longueur sur temps : on peut convertir de l'une à l'autre."], [103.6, 105.8, "Alors… rembobinons."], [107.9, 112.0, "Une livre-force-seconde vaut environ quatre virgule quarante-cinq newtons-secondes."], [113.8, 121.0, "Cette fois, l'impulsion est convertie : la sonde reste sur la bonne trajectoire… et se met en orbite."], [124.0, 134.0, "Les unités sont la base de tous vos calculs d'ingénieur. Cette histoire est vraie : une simple erreur de conversion a coûté une mission entière."], [135.6, 139.5, "(facultatif) Avec tous mes vœux de réussite."]];
+const FICHIER = "R103_Ch1";
+const video = document.getElementById('video');
+const el = id => document.getElementById(id);
+const fmt = s => { s = Math.max(0, s); const m = Math.floor(s/60), r = Math.floor(s%60); return m + ':' + String(r).padStart(2,'0'); };
+BLOCS.forEach((b,i) => { const o = document.createElement('option'); o.value = i;
+  o.textContent = 'départ : ' + fmt(b[0]) + ' — ' + (b[2] ? b[2].slice(0,34) + '…' : '(silence)'); el('depart').appendChild(o); });
+
+/* La vidéo attend le lecteur : chaque bloc dure au moins le temps de lire ses mots à la vitesse choisie.
+   Si le texte n'est pas fini à la fin de sa plage, l'image se fige jusqu'à la fin de la lecture.
+   Les arrêts sont notés (journal) pour reconstruire la vidéo à l'identique, calée sur la voix. */
+let mode = null, enCours = -1, prochain = 0, mots = [], debutBloc = 0, dureeBloc = 0;
+let fige = false, debutGel = 0, gelVideo = 0, enPause = false, debutPause = 0;
+let finExterne = null, journal = null, enregistreur = null, morceaux = [], flux = null, tDebutRec = 0;
+const maintenant = () => performance.now() / 1000;
+
+function preparerBloc(i) {
+  const b = BLOCS[i], R = +el('vitesse').value;
+  const liste = (b[2] || '').split(/\s+/).filter(Boolean);
+  const poids = liste.map(m => m.replace(/[^\p{L}\p{N}]/gu, '').length + 2 + (/[,;:]$/.test(m) ? 4 : /[.?!…]$/.test(m) ? 6 : 0));
+  const total = poids.reduce((a, c) => a + c, 0) || 1;
+  dureeBloc = Math.max(b[1] - b[0], liste.length / R);
+  debutBloc = maintenant(); let c = 0;
+  mots = liste.map((m, k) => { const d = dureeBloc * c / total; c += poids[k]; return { mot: m, debut: d, fin: dureeBloc * c / total }; });
+  const A = el('actuel'); A.className = 'actuel' + (b[2] ? '' : ' silence');
+  if (b[2]) { A.innerHTML = ''; mots.forEach(m => { const sp = document.createElement('span'); sp.className = 'mot'; sp.textContent = m.mot + ' '; A.appendChild(sp); }); }
+  else A.textContent = '(silence — laissez passer l’animation)';
+}
+
+function boucle() {
+  const t = video.currentTime;
+  el('chrono').textContent = fmt(t) + ' / ' + fmt(video.duration || 0);
+  if (mode && !enPause) {
+    if (prochain < BLOCS.length && t >= BLOCS[prochain][0] - 0.03 && !fige) { enCours = prochain; prochain++; preparerBloc(enCours); }
+    if (enCours >= 0) {
+      const b = BLOCS[enCours], ecoule = maintenant() - debutBloc, fini = ecoule >= dureeBloc;
+      if (b[2]) { const sp = el('actuel').children; mots.forEach((m, k) => { sp[k].className = 'mot' + (ecoule >= m.fin ? ' dit' : ecoule >= m.debut ? ' encours' : ''); }); }
+      if (!fige && !fini && t >= b[1] - 0.03) { video.pause(); fige = true; debutGel = maintenant(); gelVideo = video.currentTime; }
+      if (fige && fini) { fige = false; if (journal) journal.gels.push([+gelVideo.toFixed(3), +(maintenant() - debutGel).toFixed(3)]); video.play(); }
+      if (!fige && fini && t >= b[1]) { enCours = -1; }
+    }
+    if (enCours < 0) {
+      el('actuel').className = 'actuel attente';
+      el('actuel').textContent = prochain < BLOCS.length ? '…' : 'Fin. Laissez finir la vidéo.';
+      el('compte').textContent = prochain < BLOCS.length ? 'dans ' + Math.max(0, BLOCS[prochain][0] - t).toFixed(1) + ' s' : '';
+    } else el('compte').textContent = fige ? 'l’image attend votre lecture' : '';
+    const n = enCours >= 0 ? enCours + 1 : prochain;
+    el('suivant').innerHTML = n < BLOCS.length ? '<b>ENSUITE</b>' + (BLOCS[n][2] || '(silence)') : '';
+  }
+  requestAnimationFrame(boucle);
+}
+requestAnimationFrame(boucle);
+
+async function micro() {
+  if (flux) return flux;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('indisponible');
+  flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1 } });
+  const ctx = new AudioContext(), src = ctx.createMediaStreamSource(flux), an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+  const buf = new Float32Array(an.fftSize);
+  (function vu() { an.getFloatTimeDomainData(buf); let pic = 0; for (const v of buf) pic = Math.max(pic, Math.abs(v));
+    const db = 20 * Math.log10(pic + 1e-6); el('niveau').style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + '%';
+    el('niveau').style.background = db > -3 ? 'var(--rouge)' : db > -20 ? 'var(--vert)' : '#4b6b57'; requestAnimationFrame(vu); })();
+  return flux;
+}
+
+function boutons(actif) { ['repeter','enregistrer','depart','vitesse'].forEach(i => el(i).disabled = actif); el('arreter').disabled = el('pause').disabled = !actif; }
+function lancer(m) {
+  const i = +el('depart').value; mode = m; enCours = -1; prochain = i; fige = false; enPause = false;
+  video.currentTime = Math.max(0, BLOCS[i][0] - 2); boutons(true); el('pause').textContent = '❚❚ Pause';
+  return video.currentTime;
+}
+el('repeter').onclick = () => { lancer('repeter'); video.play(); el('etat').className = 'etat'; el('etat').textContent = 'Répétition : rien n’est enregistré.'; };
+
+function bip() {
+  try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = 1000; g.gain.value = 0.6; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.35); } catch (e) {}
+}
+el('enregistrer').onclick = async () => {
+  let externe = false;
+  try { await micro(); } catch (e) { externe = true; }
+  const t0 = lancer('enregistrer'); video.pause();
+  journal = { fichier: FICHIER, depart_video: +t0.toFixed(3), vitesse: +el('vitesse').value, debut_video_dans_audio: null,
+              synchro: externe ? 'bip' : 'micro', gels: [], pauses: [] };
+  const base = FICHIER + '_voix_depart_' + fmt(t0).replace(':','m') + 's_' + new Date().toTimeString().slice(0,8).replace(/:/g,'');
+  const tel = (blob, nom) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); };
+  const telJournal = () => tel(new Blob([JSON.stringify(journal, null, 1)], { type:'application/json' }), base + '_reperes.json');
+  const g = el('grand');
+  if (externe) {
+    enregistreur = null; finExterne = () => { telJournal();
+      el('etat').className = 'etat'; el('etat').textContent = 'Arrêtez votre dictaphone. Fichier téléchargé : ' + base + '_reperes.json — envoyez-le avec l’enregistrement du dictaphone.'; };
+    el('etat').className = 'etat rouge';
+    el('etat').textContent = 'Micro du navigateur indisponible : lancez MAINTENANT le dictaphone du téléphone (il tourne en arrière-plan). Un bip marquera le départ.';
+    g.style.display = 'flex';
+    for (const n of [8,7,6,5,4,3,2,1]) { g.textContent = n; await new Promise(r => setTimeout(r, 1000)); if (mode !== 'enregistrer') { g.style.display = 'none'; return; } }
+    g.style.display = 'none'; const tBip = maintenant(); bip(); await new Promise(r => setTimeout(r, 1500));
+    if (mode !== 'enregistrer') return;
+    el('etat').textContent = '● Lecture en cours (le dictaphone enregistre)';
+    video.addEventListener('playing', () => { journal.debut_video_apres_bip = +(maintenant() - tBip).toFixed(3); }, { once:true });
+    video.play(); return;
+  }
+  finExterne = null;
+  const type = ['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  morceaux = []; enregistreur = new MediaRecorder(flux, type ? { mimeType:type, audioBitsPerSecond:192000 } : {});
+  enregistreur.ondataavailable = e => e.data.size && morceaux.push(e.data);
+  enregistreur.onstop = () => {
+    const ext = (enregistreur.mimeType || '').includes('mp4') ? 'm4a' : 'webm';
+    tel(new Blob(morceaux, { type: enregistreur.mimeType }), base + '.' + ext);
+    setTimeout(telJournal, 800);
+    el('etat').className = 'etat'; el('etat').textContent = 'Deux fichiers téléchargés : ' + base + '.' + ext + ' et ' + base + '_reperes.json — envoyez les deux.';
+  };
+  enregistreur.onstart = () => { tDebutRec = maintenant(); };
+  enregistreur.start(250);
+  el('etat').className = 'etat rouge'; el('etat').textContent = '● Silence pendant 3 secondes…';
+  g.style.display = 'flex';
+  for (const n of [3,2,1]) { g.textContent = n; await new Promise(r => setTimeout(r, 1000)); }
+  g.style.display = 'none'; if (mode !== 'enregistrer') return;
+  el('etat').textContent = '● Enregistrement en cours';
+  video.addEventListener('playing', () => { journal.debut_video_dans_audio = +(maintenant() - tDebutRec).toFixed(3); }, { once:true });
+  video.play();
+};
+
+el('pause').onclick = () => {
+  if (!enPause) { enPause = true; debutPause = maintenant(); video.pause(); if (enregistreur && enregistreur.state === 'recording') enregistreur.pause();
+    el('pause').textContent = '▶ Reprendre'; }
+  else { const d = maintenant() - debutPause; enPause = false; debutBloc += d; if (fige) debutGel += d;
+    if (journal) journal.pauses.push([+video.currentTime.toFixed(3), +d.toFixed(3)]);
+    if (enregistreur && enregistreur.state === 'paused') enregistreur.resume(); if (!fige) video.play(); el('pause').textContent = '❚❚ Pause'; }
+};
+function arreter() {
+  video.pause(); el('grand').style.display = 'none';
+  if (enregistreur && enregistreur.state !== 'inactive' && mode === 'enregistrer') setTimeout(() => enregistreur.stop(), 300);
+  else if (finExterne && mode === 'enregistrer') { finExterne(); finExterne = null; }
+  else { el('etat').className = 'etat'; el('etat').textContent = 'Arrêté.'; }
+  mode = null; enPause = false; fige = false; boutons(false);
+  el('actuel').className = 'actuel attente'; el('actuel').textContent = 'Prêt.'; el('compte').textContent = ''; el('suivant').innerHTML = '';
+}
+el('arreter').onclick = arreter;
+video.onended = () => { if (mode) arreter(); };
+document.addEventListener('keydown', e => { if (e.code === 'Space' && mode) { e.preventDefault(); el('pause').click(); } });
+</script>
+</body>
+</html>
