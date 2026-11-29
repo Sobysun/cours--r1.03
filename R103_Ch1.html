@@ -10,7 +10,7 @@
   body { margin:0; background:var(--fond); color:var(--texte); font-family: "Segoe UI", system-ui, sans-serif; }
   header { display:flex; align-items:center; gap:16px; padding:10px 20px; border-bottom:1px solid #22252d; }
   header h1 { font-size:16px; font-weight:600; margin:0; flex:1; color:var(--gris); }
-  main { display:grid; grid-template-columns: minmax(0, 46%) 1fr; gap:22px; padding:18px 20px; height:calc(100vh - 52px); }
+  main { display:grid; grid-template-columns: minmax(0, 46%) 1fr; gap:22px; padding:18px 20px; min-height:calc(100vh - 52px); grid-auto-rows:min-content; }
   .gauche { display:flex; flex-direction:column; gap:12px; min-height:0; }
   video { width:100%; border-radius:8px; background:#000; }
   .controles { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
@@ -45,6 +45,14 @@
     header h1 { font-size:14px; }
   }
   button.pause { min-width:110px; }
+  #prises { grid-column: 1 / -1; }
+  #prises .prise { display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:var(--carte); border:1px solid #2c3039; border-radius:8px; padding:10px 12px; margin:8px 0; }
+  #prises .nom { flex:1 1 100%; font-size:14px; color:var(--texte); }
+  #prises .nom small { color:var(--gris); }
+  #prises button { font-size:14px; padding:7px 12px; }
+  #prises button.tel { background:#1d2a1f; border-color:#3d6b45; color:#cfeccf; }
+  #prises button.tel.fait { opacity:.55; }
+  #prises h2 { font-size:14px; font-weight:600; color:var(--gris); margin:14px 0 4px; }
   button.fini { display:none; margin:10px 0 18px; font-size:22px; padding:14px 26px; background:#1d2a1f; border-color:#3d6b45; color:#cfeccf; }
   button.fini.attend { background:#2e4d33; border-color:#6cc08b; color:#fff; animation:pulse 1.2s infinite; }
   @keyframes pulse { 50% { box-shadow:0 0 0 8px rgba(108,192,139,.25); } }
@@ -64,7 +72,6 @@
       <button id="enregistrer" class="rec">● Enregistrer</button>
       <button id="pause" class="pause" disabled>❚❚ Pause</button>
       <button id="arreter" disabled>■ Arrêter</button>
-      <button id="ecouter" disabled>🔊 Réécouter</button>
     </div>
     <div class="controles">
       <select id="vitesse" title="Vitesse de lecture">
@@ -85,6 +92,7 @@
     <button id="fini" class="fini">J’ai fini ▶</button>
     <div class="suivant" id="suivant"></div>
   </section>
+  <section id="prises"></section>
 </main>
 <div class="grand" id="grand"></div>
 <audio id="voix" preload="auto"></audio>
@@ -100,7 +108,7 @@ BLOCS.forEach((b,i) => { const o = document.createElement('option'); o.value = i
 /* La vidéo attend le lecteur : chaque bloc dure au moins le temps de lire ses mots à la vitesse choisie.
    À la fin de la plage d'un bloc, l'image se fige jusqu'à ce que le lecteur touche « J'ai fini » (ou le texte, ou Espace).
    Les arrêts sont notés (journal) pour reconstruire la vidéo à l'identique, calée sur la voix. */
-let derniere = null, ecoute = null, valide = false, mode = null, enCours = -1, prochain = 0, mots = [], debutBloc = 0, dureeBloc = 0;
+let prises = [], numPrise = 0, ecoute = null, valide = false, mode = null, enCours = -1, prochain = 0, mots = [], debutBloc = 0, dureeBloc = 0;
 let fige = false, debutGel = 0, gelVideo = 0, enPause = false, debutPause = 0;
 let finExterne = null, journal = null, enregistreur = null, morceaux = [], flux = null, tDebutRec = 0;
 const maintenant = () => performance.now() / 1000;
@@ -163,7 +171,7 @@ async function micro() {
 }
 
 function boutons(actif) { ['repeter','enregistrer','depart','vitesse'].forEach(i => el(i).disabled = actif); el('arreter').disabled = el('pause').disabled = !actif;
-  el('ecouter').disabled = actif || !derniere; }
+  document.querySelectorAll('#prises button').forEach(x => x.disabled = actif); }
 function lancer(m) {
   const i = +el('depart').value; mode = m; enCours = -1; prochain = i; fige = false; enPause = false;
   video.currentTime = Math.max(0, BLOCS[i][0] - 2); boutons(true); el('pause').textContent = '❚❚ Pause';
@@ -189,12 +197,14 @@ el('enregistrer').onclick = async () => {
   journal = { fichier: FICHIER, depart_video: +t0.toFixed(3), vitesse: +el('vitesse').value, debut_video_dans_audio: null,
               synchro: externe ? 'bip' : 'micro', gels: [], pauses: [] };
   const base = FICHIER + '_voix_depart_' + fmt(t0).replace(':','m') + 's_' + new Date().toTimeString().slice(0,8).replace(/:/g,'');
-  const tel = (blob, nom) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); };
-  const telJournal = () => tel(new Blob([JSON.stringify(journal, null, 1)], { type:'application/json' }), base + '_reperes.json');
+  const nouvellePrise = (blob, ext) => {
+    prises.push({ n: ++numPrise, base, blob, url: blob ? URL.createObjectURL(blob) : null, ext, journal: JSON.parse(JSON.stringify(journal)), telechargee: false });
+    afficherPrises();
+  };
   const g = el('grand');
   if (externe) {
-    enregistreur = null; finExterne = () => { telJournal();
-      el('etat').className = 'etat'; el('etat').textContent = 'Arrêtez votre dictaphone. Fichier téléchargé : ' + base + '_reperes.json — envoyez-le avec l’enregistrement du dictaphone.'; };
+    enregistreur = null; finExterne = () => { nouvellePrise(null, null);
+      el('etat').className = 'etat'; el('etat').textContent = 'Arrêtez votre dictaphone. La prise est gardée ci-dessous : téléchargez ses repères quand vous voulez.'; };
     el('etat').className = 'etat rouge';
     el('etat').textContent = 'Micro du navigateur indisponible : lancez MAINTENANT le dictaphone du téléphone (il tourne en arrière-plan). Un bip marquera le départ.';
     g.style.display = 'flex';
@@ -212,11 +222,8 @@ el('enregistrer').onclick = async () => {
   enregistreur.onstop = () => {
     const ext = (enregistreur.mimeType || '').includes('mp4') ? 'm4a' : 'webm';
     const blob = new Blob(morceaux, { type: enregistreur.mimeType });
-    tel(blob, base + '.' + ext);
-    if (derniere) URL.revokeObjectURL(derniere.url);
-    derniere = { url: URL.createObjectURL(blob), journal: JSON.parse(JSON.stringify(journal)) }; boutons(false);
-    setTimeout(telJournal, 800);
-    el('etat').className = 'etat'; el('etat').textContent = 'Deux fichiers téléchargés : ' + base + '.' + ext + ' et ' + base + '_reperes.json — envoyez les deux.';
+    nouvellePrise(blob, ext);
+    el('etat').className = 'etat'; el('etat').textContent = 'Prise gardée ci-dessous. Réécoutez-la, recommencez autant que vous voulez, puis téléchargez les bonnes.';
   };
   enregistreur.onstart = () => { tDebutRec = maintenant(); };
   enregistreur.start(250);
@@ -237,6 +244,7 @@ el('pause').onclick = () => {
     if (enregistreur && enregistreur.state === 'paused') enregistreur.resume(); if (!fige) video.play(); el('pause').textContent = '❚❚ Pause'; }
 };
 function arreter() {
+  if (mode === 'enregistrer' && journal) journal.fin_video = +video.currentTime.toFixed(3);
   video.pause(); el('grand').style.display = 'none'; el('voix').pause(); ecoute = null;
   if (enregistreur && enregistreur.state !== 'inactive' && mode === 'enregistrer') setTimeout(() => enregistreur.stop(), 300);
   else if (finExterne && mode === 'enregistrer') { finExterne(); finExterne = null; }
@@ -258,12 +266,29 @@ function videoPour(a, j) {            // temps vidéo attendu à l'instant a de 
   }
   return { t: j.depart_video + x - cumul, gel: false };
 }
-el('ecouter').onclick = () => {
-  if (!derniere) return;
-  const j = derniere.journal, voix = el('voix');
+function telecharger(blob, nom) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); }
+function afficherPrises() {
+  const z = el('prises'); z.innerHTML = prises.length ? '<h2>VOS PRISES (gardées tant que la page reste ouverte)</h2>' : '';
+  prises.slice().reverse().forEach(p => {
+    const j = p.journal, d = document.createElement('div'); d.className = 'prise';
+    d.innerHTML = '<div class="nom">Prise ' + p.n + ' <small>— vidéo ' + fmt(j.depart_video) + ' → ' + fmt(j.fin_video || j.depart_video) + (p.blob ? '' : ' · dictaphone') + '</small></div>';
+    const bt = (txt, cls, f) => { const b = document.createElement('button'); b.textContent = txt; if (cls) b.className = cls; b.onclick = f; d.appendChild(b); return b; };
+    if (p.blob) bt('🔊 Réécouter', '', () => reecouter(p));
+    const t = bt(p.telechargee ? '✓ Téléchargée' : '⬇ Télécharger', 'tel' + (p.telechargee ? ' fait' : ''), () => {
+      if (p.blob) telecharger(p.blob, p.base + '.' + p.ext);
+      setTimeout(() => telecharger(new Blob([JSON.stringify(p.journal, null, 1)], { type:'application/json' }), p.base + '_reperes.json'), 700);
+      p.telechargee = true; afficherPrises(); });
+    bt('🗑', '', () => { if (!p.telechargee && !confirm('Supprimer la prise ' + p.n + ' sans la télécharger ?')) return;
+      if (p.url) URL.revokeObjectURL(p.url); prises = prises.filter(x => x !== p); afficherPrises(); });
+    z.appendChild(d);
+  });
+}
+window.addEventListener('beforeunload', e => { if (prises.some(p => !p.telechargee)) { e.preventDefault(); e.returnValue = ''; } });
+function reecouter(p) {
+  const j = p.journal, voix = el('voix');
   mode = 'ecoute'; boutons(true); el('pause').disabled = true;
-  voix.src = derniere.url; voix.currentTime = 0; video.pause(); video.currentTime = j.depart_video;
-  el('etat').className = 'etat'; el('etat').textContent = '🔊 Réécoute de votre dernier enregistrement';
+  voix.src = p.url; voix.currentTime = 0; video.pause(); video.currentTime = j.depart_video;
+  el('etat').className = 'etat'; el('etat').textContent = '🔊 Réécoute de la prise ' + p.n;
   ecoute = j; voix.play();
   voix.onended = () => { if (mode === 'ecoute') arreter(); };
   (function suivre() {
