@@ -40,11 +40,14 @@
   @media (orientation: portrait), (max-width: 900px) {
     main { display:flex; flex-direction:column; gap:12px; height:auto; padding:12px; }
     .droite { justify-content:flex-start; }
-    .actuel { font-size:30px; min-height:6.5em; }
+    .actuel { font-size:30px; min-height:3em; }
     .suivant { font-size:19px; }
     header h1 { font-size:14px; }
   }
   button.pause { min-width:110px; }
+  button.fini { display:none; margin:10px 0 18px; font-size:22px; padding:14px 26px; background:#1d2a1f; border-color:#3d6b45; color:#cfeccf; }
+  button.fini.attend { background:#2e4d33; border-color:#6cc08b; color:#fff; animation:pulse 1.2s infinite; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 8px rgba(108,192,139,.25); } }
   .grand { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(5,6,8,.86); font-size:120px; color:var(--accent); z-index:9; }
 </style>
 </head>
@@ -64,10 +67,11 @@
     </div>
     <div class="controles">
       <select id="vitesse" title="Vitesse de lecture">
-        <option value="1.5">Vitesse : très lente</option>
-        <option value="1.8" selected>Vitesse : lente</option>
-        <option value="2.1">Vitesse : moyenne</option>
-        <option value="2.4">Vitesse : normale</option>
+        <option value="1.2">Surlignage : très très lent</option>
+        <option value="1.5">Surlignage : très lente</option>
+        <option value="1.8" selected>Surlignage : lente</option>
+        <option value="2.1">Surlignage : moyenne</option>
+        <option value="2.4">Surlignage : normale</option>
       </select>
       <select id="depart" title="Point de départ"></select>
     </div>
@@ -77,6 +81,7 @@
     <div class="chrono" id="chrono">0:00</div>
     <div class="actuel attente" id="actuel">Prêt.</div>
     <div class="compte" id="compte"></div>
+    <button id="fini" class="fini">J’ai fini ▶</button>
     <div class="suivant" id="suivant"></div>
   </section>
 </main>
@@ -91,9 +96,9 @@ BLOCS.forEach((b,i) => { const o = document.createElement('option'); o.value = i
   o.textContent = 'départ : ' + fmt(b[0]) + ' — ' + (b[2] ? b[2].slice(0,34) + '…' : '(silence)'); el('depart').appendChild(o); });
 
 /* La vidéo attend le lecteur : chaque bloc dure au moins le temps de lire ses mots à la vitesse choisie.
-   Si le texte n'est pas fini à la fin de sa plage, l'image se fige jusqu'à la fin de la lecture.
+   À la fin de la plage d'un bloc, l'image se fige jusqu'à ce que le lecteur touche « J'ai fini » (ou le texte, ou Espace).
    Les arrêts sont notés (journal) pour reconstruire la vidéo à l'identique, calée sur la voix. */
-let mode = null, enCours = -1, prochain = 0, mots = [], debutBloc = 0, dureeBloc = 0;
+let valide = false, mode = null, enCours = -1, prochain = 0, mots = [], debutBloc = 0, dureeBloc = 0;
 let fige = false, debutGel = 0, gelVideo = 0, enPause = false, debutPause = 0;
 let finExterne = null, journal = null, enregistreur = null, morceaux = [], flux = null, tDebutRec = 0;
 const maintenant = () => performance.now() / 1000;
@@ -104,7 +109,7 @@ function preparerBloc(i) {
   const poids = liste.map(m => m.replace(/[^\p{L}\p{N}]/gu, '').length + 2 + (/[,;:]$/.test(m) ? 4 : /[.?!…]$/.test(m) ? 6 : 0));
   const total = poids.reduce((a, c) => a + c, 0) || 1;
   dureeBloc = Math.max(b[1] - b[0], liste.length / R);
-  debutBloc = maintenant(); let c = 0;
+  debutBloc = maintenant(); valide = false; let c = 0;
   mots = liste.map((m, k) => { const d = dureeBloc * c / total; c += poids[k]; return { mot: m, debut: d, fin: dureeBloc * c / total }; });
   const A = el('actuel'); A.className = 'actuel' + (b[2] ? '' : ' silence');
   if (b[2]) { A.innerHTML = ''; mots.forEach(m => { const sp = document.createElement('span'); sp.className = 'mot'; sp.textContent = m.mot + ' '; A.appendChild(sp); }); }
@@ -117,7 +122,7 @@ function boucle() {
   if (mode && !enPause) {
     if (prochain < BLOCS.length && t >= BLOCS[prochain][0] - 0.03 && !fige) { enCours = prochain; prochain++; preparerBloc(enCours); }
     if (enCours >= 0) {
-      const b = BLOCS[enCours], ecoule = maintenant() - debutBloc, fini = ecoule >= dureeBloc;
+      const b = BLOCS[enCours], ecoule = maintenant() - debutBloc, fini = valide || !b[2];
       if (b[2]) { const sp = el('actuel').children; mots.forEach((m, k) => { sp[k].className = 'mot' + (ecoule >= m.fin ? ' dit' : ecoule >= m.debut ? ' encours' : ''); }); }
       if (!fige && !fini && t >= b[1] - 0.03) { video.pause(); fige = true; debutGel = maintenant(); gelVideo = video.currentTime; }
       if (fige && fini) { fige = false; if (journal) journal.gels.push([+gelVideo.toFixed(3), +(maintenant() - debutGel).toFixed(3)]); video.play(); }
@@ -127,7 +132,9 @@ function boucle() {
       el('actuel').className = 'actuel attente';
       el('actuel').textContent = prochain < BLOCS.length ? '…' : 'Fin. Laissez finir la vidéo.';
       el('compte').textContent = prochain < BLOCS.length ? 'dans ' + Math.max(0, BLOCS[prochain][0] - t).toFixed(1) + ' s' : '';
-    } else el('compte').textContent = fige ? 'l’image attend votre lecture' : '';
+    } else el('compte').textContent = '';
+    el('fini').style.display = (enCours >= 0 && BLOCS[enCours][2] && !valide) ? 'block' : 'none';
+    el('fini').classList.toggle('attend', fige);
     const n = enCours >= 0 ? enCours + 1 : prochain;
     el('suivant').innerHTML = n < BLOCS.length ? '<b>ENSUITE</b>' + (BLOCS[n][2] || '(silence)') : '';
   }
@@ -227,7 +234,14 @@ function arreter() {
 }
 el('arreter').onclick = arreter;
 video.onended = () => { if (mode) arreter(); };
-document.addEventListener('keydown', e => { if (e.code === 'Space' && mode) { e.preventDefault(); el('pause').click(); } });
+function jaiFini() { if (mode && enCours >= 0 && !enPause) valide = true; }
+el('fini').onclick = jaiFini;
+el('actuel').onclick = jaiFini;
+document.addEventListener('keydown', e => {
+  if (!mode) return;
+  if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') { e.preventDefault(); jaiFini(); }
+  if (e.code === 'KeyP') { e.preventDefault(); el('pause').click(); }
+});
 </script>
 </body>
 </html>
