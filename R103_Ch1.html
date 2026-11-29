@@ -64,6 +64,7 @@
       <button id="enregistrer" class="rec">● Enregistrer</button>
       <button id="pause" class="pause" disabled>❚❚ Pause</button>
       <button id="arreter" disabled>■ Arrêter</button>
+      <button id="ecouter" disabled>🔊 Réécouter</button>
     </div>
     <div class="controles">
       <select id="vitesse" title="Vitesse de lecture">
@@ -86,6 +87,7 @@
   </section>
 </main>
 <div class="grand" id="grand"></div>
+<audio id="voix" preload="auto"></audio>
 <script>
 const BLOCS = [[1.0, 4.8, "Chapitre un : grandeurs, unités et dimensions."], [6.8, 19.3, "Décembre 1998 : la NASA lance la sonde Mars Climate Orbiter. Neuf mois et demi plus tard, elle approche de Mars. Au sol, un logiciel calcule ses corrections… en livres-force-secondes."], [19.8, 30.0, "Mais le logiciel de navigation attend des newtons-secondes. Personne ne convertit. La sonde descend à cinquante-sept kilomètres d'altitude, au lieu de deux cent vingt-six."], [30.0, 34.2, ""], [33.9, 37.3, "Le 23 septembre 1999, le signal est perdu."], [37.5, 41.9, "Et si on cherchait ensemble comment sauver la sonde ?"], [42.1, 45.4, "Première idée. Deux virgule cinq… quoi ?"], [45.5, 52.5, "En millimètres, c'est une tôle ; en mètres, c'est une poutre : mille fois plus."], [52.8, 58.2, "Une grandeur, c'est toujours une valeur numérique multipliée par une unité."], [58.6, 65.6, "Deuxième idée : convertir, c'est compter les graduations. Entre deux longueurs voisines : facteur dix."], [66.0, 73.0, "Pour les surfaces, chaque intervalle compte deux graduations : on passe au carré, facteur cent."], [73.2, 80.0, "En volume, six graduations séparent le centimètre cube du mètre cube : facteur dix puissance moins six."], [80.2, 85.1, "Cinquante centimètres cubes : cinq fois dix puissance moins cinq mètres cubes."], [85.2, 89.0, "Troisième idée : une formule juste est toujours homogène."], [89.2, 92.5, "Livre-force-seconde : une force multipliée par une durée."], [92.6, 95.8, "Un newton-seconde aussi : force fois durée."], [95.8, 102.0, "Même dimension, masse fois longueur sur temps : on peut convertir de l'une à l'autre."], [103.6, 105.8, "Alors… rembobinons."], [107.9, 112.0, "Une livre-force-seconde vaut environ quatre virgule quarante-cinq newtons-secondes."], [113.8, 121.0, "Cette fois, l'impulsion est convertie : la sonde reste sur la bonne trajectoire… et se met en orbite."], [124.0, 134.0, "Les unités sont la base de tous vos calculs d'ingénieur. Cette histoire est vraie : une simple erreur de conversion a coûté une mission entière."], [135.6, 139.5, "(facultatif) Avec tous mes vœux de réussite."]];
 const FICHIER = "R103_Ch1";
@@ -98,7 +100,7 @@ BLOCS.forEach((b,i) => { const o = document.createElement('option'); o.value = i
 /* La vidéo attend le lecteur : chaque bloc dure au moins le temps de lire ses mots à la vitesse choisie.
    À la fin de la plage d'un bloc, l'image se fige jusqu'à ce que le lecteur touche « J'ai fini » (ou le texte, ou Espace).
    Les arrêts sont notés (journal) pour reconstruire la vidéo à l'identique, calée sur la voix. */
-let valide = false, mode = null, enCours = -1, prochain = 0, mots = [], debutBloc = 0, dureeBloc = 0;
+let derniere = null, ecoute = null, valide = false, mode = null, enCours = -1, prochain = 0, mots = [], debutBloc = 0, dureeBloc = 0;
 let fige = false, debutGel = 0, gelVideo = 0, enPause = false, debutPause = 0;
 let finExterne = null, journal = null, enregistreur = null, morceaux = [], flux = null, tDebutRec = 0;
 const maintenant = () => performance.now() / 1000;
@@ -119,7 +121,7 @@ function preparerBloc(i) {
 function boucle() {
   const t = video.currentTime;
   el('chrono').textContent = fmt(t) + ' / ' + fmt(video.duration || 0);
-  if (mode && !enPause) {
+  if (mode && mode !== 'ecoute' && !enPause) {
     if (prochain < BLOCS.length && t >= BLOCS[prochain][0] - 0.03 && !fige) { enCours = prochain; prochain++; preparerBloc(enCours); }
     if (enCours >= 0) {
       const b = BLOCS[enCours], ecoule = maintenant() - debutBloc, fini = valide || !b[2];
@@ -154,7 +156,8 @@ async function micro() {
   return flux;
 }
 
-function boutons(actif) { ['repeter','enregistrer','depart','vitesse'].forEach(i => el(i).disabled = actif); el('arreter').disabled = el('pause').disabled = !actif; }
+function boutons(actif) { ['repeter','enregistrer','depart','vitesse'].forEach(i => el(i).disabled = actif); el('arreter').disabled = el('pause').disabled = !actif;
+  el('ecouter').disabled = actif || !derniere; }
 function lancer(m) {
   const i = +el('depart').value; mode = m; enCours = -1; prochain = i; fige = false; enPause = false;
   video.currentTime = Math.max(0, BLOCS[i][0] - 2); boutons(true); el('pause').textContent = '❚❚ Pause';
@@ -202,7 +205,10 @@ el('enregistrer').onclick = async () => {
   enregistreur.ondataavailable = e => e.data.size && morceaux.push(e.data);
   enregistreur.onstop = () => {
     const ext = (enregistreur.mimeType || '').includes('mp4') ? 'm4a' : 'webm';
-    tel(new Blob(morceaux, { type: enregistreur.mimeType }), base + '.' + ext);
+    const blob = new Blob(morceaux, { type: enregistreur.mimeType });
+    tel(blob, base + '.' + ext);
+    if (derniere) URL.revokeObjectURL(derniere.url);
+    derniere = { url: URL.createObjectURL(blob), journal: JSON.parse(JSON.stringify(journal)) }; boutons(false);
     setTimeout(telJournal, 800);
     el('etat').className = 'etat'; el('etat').textContent = 'Deux fichiers téléchargés : ' + base + '.' + ext + ' et ' + base + '_reperes.json — envoyez les deux.';
   };
@@ -225,14 +231,48 @@ el('pause').onclick = () => {
     if (enregistreur && enregistreur.state === 'paused') enregistreur.resume(); if (!fige) video.play(); el('pause').textContent = '❚❚ Pause'; }
 };
 function arreter() {
-  video.pause(); el('grand').style.display = 'none';
+  video.pause(); el('grand').style.display = 'none'; el('voix').pause(); ecoute = null;
   if (enregistreur && enregistreur.state !== 'inactive' && mode === 'enregistrer') setTimeout(() => enregistreur.stop(), 300);
   else if (finExterne && mode === 'enregistrer') { finExterne(); finExterne = null; }
   else { el('etat').className = 'etat'; el('etat').textContent = 'Arrêté.'; }
   mode = null; enPause = false; fige = false; boutons(false);
-  el('actuel').className = 'actuel attente'; el('actuel').textContent = 'Prêt.'; el('compte').textContent = ''; el('suivant').innerHTML = '';
+  el('actuel').style.color = ''; el('actuel').className = 'actuel attente'; el('actuel').textContent = 'Prêt.'; el('compte').textContent = ''; el('suivant').innerHTML = '';
 }
 el('arreter').onclick = arreter;
+
+/* Réécoute : la voix enregistrée rejoue avec la vidéo, en refaisant les mêmes arrêts sur image (aperçu du résultat final). */
+function videoPour(a, j) {            // temps vidéo attendu à l'instant a de l'audio ; gel = image figée
+  let x = a - j.debut_video_dans_audio, cumul = 0;
+  if (x < 0) return { t: j.depart_video, gel: true };
+  for (const [g0, d] of j.gels) {
+    const x0 = (g0 - j.depart_video) + cumul;
+    if (x < x0) break;
+    if (x < x0 + d) return { t: g0, gel: true };
+    cumul += d;
+  }
+  return { t: j.depart_video + x - cumul, gel: false };
+}
+el('ecouter').onclick = () => {
+  if (!derniere) return;
+  const j = derniere.journal, voix = el('voix');
+  mode = 'ecoute'; boutons(true); el('pause').disabled = true;
+  voix.src = derniere.url; voix.currentTime = 0; video.pause(); video.currentTime = j.depart_video;
+  el('etat').className = 'etat'; el('etat').textContent = '🔊 Réécoute de votre dernier enregistrement';
+  ecoute = j; voix.play();
+  voix.onended = () => { if (mode === 'ecoute') arreter(); };
+  (function suivre() {
+    if (mode !== 'ecoute' || ecoute !== j) return;
+    const v = videoPour(voix.currentTime, j);
+    if (v.gel) { if (!video.paused) video.pause(); if (Math.abs(video.currentTime - v.t) > 0.1) video.currentTime = v.t; }
+    else { if (Math.abs(video.currentTime - v.t) > 0.3) video.currentTime = v.t; if (video.paused) video.play(); }
+    const i = BLOCS.findIndex(b => v.t >= b[0] - 0.05 && v.t < b[1] + 0.3);
+    const A = el('actuel');
+    if (i >= 0 && BLOCS[i][2]) { A.className = 'actuel'; A.style.color = 'var(--accent)'; if (A.textContent !== BLOCS[i][2]) A.textContent = BLOCS[i][2]; }
+    else { A.className = 'actuel attente'; A.style.color = ''; A.textContent = '…'; }
+    el('chrono').textContent = fmt(video.currentTime) + ' / ' + fmt(video.duration || 0);
+    requestAnimationFrame(suivre);
+  })();
+};
 video.onended = () => { if (mode) arreter(); };
 function jaiFini() { if (mode && enCours >= 0 && !enPause) valide = true; }
 el('fini').onclick = jaiFini;
