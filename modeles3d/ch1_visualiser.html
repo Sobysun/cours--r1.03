@@ -45,12 +45,11 @@
     <div id="titreApp"></div>
     <button id="plein">⛶ <span>Plein écran</span></button>
   </div>
-  <iframe id="cadre" title="Application" allow="fullscreen" allowfullscreen></iframe>
 </div>
 
 <script>
 // Pour ajouter une application : une ligne de plus dans ce tableau (fichier dans le même dossier).
-const V = '5';   // numéro de version : à changer pour forcer le rechargement chez les étudiants
+const V = '6';   // numéro de version : à changer pour forcer le rechargement chez les étudiants
 const APPS = [
   { nom: 'Du m³ au cm³', section: 'I.1 · Unités et conversions', fichier: 'ch1_metre_cube.html', fond: 'linear-gradient(145deg,#2f6fd6,#163a7a)',
     svg: `<svg viewBox="0 0 64 64" fill="none" stroke-linejoin="round">
@@ -82,16 +81,22 @@ apps.innerHTML = APPS.map((a, i) => `<button class="app" data-i="${i}">
   <span class="icone" style="background:${a.fond}">${a.svg}</span>
   <span class="nom">${a.nom}</span><span class="section">${a.section}</span></button>`).join('');
 
-const accueil = document.getElementById('accueil'), vueApp = document.getElementById('vueApp'), cadre = document.getElementById('cadre');
+const accueil = document.getElementById('accueil'), vueApp = document.getElementById('vueApp');
+let cadre = null;
+// le cadre est recréé à chaque ouverture : changer l'adresse d'un cadre existant ajoute une page à l'historique (il fallait alors appuyer 2 fois sur Retour)
 function ouvrir(i, histo = true) {
   const a = APPS[i];
   document.getElementById('titreApp').textContent = a.nom;
+  if (cadre) cadre.remove();
+  cadre = document.createElement('iframe');
+  cadre.id = 'cadre'; cadre.title = a.nom; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true;
   cadre.src = `${a.fichier}?v=${V}`;              // chargée seulement à l'ouverture
+  vueApp.appendChild(cadre);
   accueil.style.display = 'none'; vueApp.style.display = 'flex';
   if (histo) try { history.pushState({ app: i }, ''); } catch (e) {}
 }
 function fermer() {
-  cadre.src = 'about:blank';                       // arrête l'application (calcul, animation)
+  if (cadre) { cadre.remove(); cadre = null; }      // arrête l'application (calcul, animation)
   vueApp.style.display = 'none'; accueil.style.display = 'flex';
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
