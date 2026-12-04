@@ -77,7 +77,15 @@
   #titreInterne { flex: 1; text-align: center; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .barre2 .place { width: 0; }
   #paysage { white-space: nowrap; }
-  @media (max-width: 480px) { #paysage .long { display: none; } }
+  .barre2 a.bb { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 6px 12px; text-decoration: none; white-space: nowrap; }
+  .barre2 a.bb:hover { border-color: var(--or); color: var(--or); }
+  #contenuInterne iframe.pdf { display: block; width: 100%; height: 100%; border: 0; background: #eef0f3; }
+  .ligne button.voir { font: 600 12.5px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 5px 10px; white-space: nowrap; cursor: pointer; }
+  .ligne button.voir:hover { color: var(--or); border-color: var(--or); }
+  .ligne button.voir.sol { color: #6b5bd6; }
+  .ligne a.dlp { font-size: 12px; padding: 5px 8px; color: var(--doux); }
+  .groupe { display: inline-flex; gap: 3px; }
+  @media (max-width: 480px) { #paysage .long, #bTele .long { display: none; } }
   #contenuInterne { flex: 1; min-height: 0; overflow: auto; }
   #contenuInterne video { display: block; width: 100%; height: 100%; background: #000; object-fit: contain; }
   .liste { max-width: 720px; margin: 0 auto; padding: 8px 12px 12px; }
@@ -117,7 +125,7 @@
 </div>
 <div id="invite"><span id="inviteTxt">⛶ Cliquez sur le tableau pour l'ouvrir en plein écran</span></div>
 <div id="vueInterne">
-  <div class="barre2"><button id="retour2">← Retour</button><div id="titreInterne"></div><button id="paysage" style="display:none">⟳ <span class="long">Plein écran </span>paysage</button><span class="place"></span></div>
+  <div class="barre2"><button id="retour2">← Retour</button><div id="titreInterne"></div><a id="bTele" class="bb" style="display:none" target="_blank" rel="noopener">⬇ <span class="long">Télécharger</span></a><a id="bOnglet" class="bb" style="display:none" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet">↗</a><button id="paysage" style="display:none">⟳ <span class="long">Plein écran </span>paysage</button><span class="place"></span></div>
   <div id="contenuInterne"></div>
 </div>
 <div id="vueHub">
@@ -176,9 +184,9 @@ const fichier = (chemin, telecharger = false) => `${U}/pluginfile.php/${C.dossie
 const nomDoc = (ch, cle) => cle === 'Corrige' ? `Chapitre ${ch.n}/R103_Cahier_Chap${ch.n}_${ch.suffixe}_Corrections.pdf` : `Chapitre ${ch.n}/R103_${cle}_Chap${ch.n}_${ch.suffixe}.pdf`;
 const lien = (h, t, classe = '') => `<a${classe ? ` class="${classe}"` : ''} href="${h}" target="_blank" rel="noopener">${t}</a>`;
 
-function tuile({ pic, fond, img, nom, desc, href, hub, vue, dl, phare, inactif }) {
+function tuile({ pic, fond, img, nom, desc, href, hub, vue, pdf, dl, phare, inactif }) {
   const icone = img ? `<img class="medaille" src="${img}" alt="">` : `<div class="pic" style="background:${fond}">${pic}</div>`;
-  const ouvre = vue ? `<button class="couvre" data-vue="${vue}" aria-label="${nom}"></button>` : hub !== undefined ? `<button class="couvre" data-hub="${hub}" aria-label="${nom}"></button>`
+  const ouvre = pdf ? `<button class="couvre" data-pdf="${pdf}" data-titre="${nom}" aria-label="${nom}"></button>` : vue ? `<button class="couvre" data-vue="${vue}" aria-label="${nom}"></button>` : hub !== undefined ? `<button class="couvre" data-hub="${hub}" aria-label="${nom}"></button>`
                                   : inactif ? '' : `<a class="couvre" href="${href}" target="_blank" rel="noopener" aria-label="${nom}"></a>`;
   const tele = dl ? `<a class="dl" href="${dl}" target="_blank" rel="noopener" title="Télécharger le PDF" aria-label="Télécharger ${nom}">⬇</a>` : '';
   return `<div class="tuile${phare ? ' phare' : ''}${inactif ? ' inactif' : ''}">${ouvre}${tele}${icone}<div class="nom">${nom}</div><div class="desc">${desc}</div></div>`;
@@ -198,7 +206,7 @@ function afficher(i) {
   let h = tuile({ pic: '🔭', fond: 'linear-gradient(145deg,#e8c35a,#7a5a12)', nom: 'Visualiser', desc: 'applications interactives', hub: i, phare: true });
   h += ch.videoGithub ? tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', vue: 'video' })
                       : tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', href: fichier(`Chapitre ${ch.n}/${ch.video}`) });
-  for (const d of DOCS) h += tuile({ pic: d.pic, fond: d.fond, nom: d.nom, desc: d.court, href: fichier(nomDoc(ch, d.cle)), dl: fichier(nomDoc(ch, d.cle), true) });
+  for (const d of DOCS) h += tuile({ pic: d.pic, fond: d.fond, nom: d.nom, desc: d.court, pdf: nomDoc(ch, d.cle), dl: fichier(nomDoc(ch, d.cle), true) });
   h += tuile({ pic: '📎', fond: 'linear-gradient(145deg,#5f6b7a,#22272e)', nom: 'Annexes', desc: 'revoir les bases', vue: 'annexes' });
   h += defi ? tuile({ img: ch.badge, nom: 'Défi du chapitre', desc: `<b>8/10</b> = badge`, href: `${U}/mod/quiz/view.php?id=${defi}`, phare: true })
             : tuile({ pic: '🎯', fond: 'linear-gradient(145deg,#9aa0aa,#5f6773)', nom: 'Défi', desc: 'bientôt', href: '#', inactif: true });
@@ -224,7 +232,7 @@ document.getElementById('tuiles').addEventListener('click', e => {
 });
 function fermerHub() { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; signalerHauteur(); }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && cadre) fermerHub(); });
-document.getElementById('retour').onclick = () => { if (enPE() && !tactile) sortirPE(); fermerHub(); };
+document.getElementById('retour').onclick = () => fermerHub();
 document.getElementById('plein').onclick = () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
 
 
@@ -257,17 +265,31 @@ function ouvrirVue(type, enPlace = false) {
     document.getElementById('paysage').style.display = '';
   } else if (type === 'annexes') {
     document.getElementById('titreInterne').textContent = `Annexes de renforcement — Chapitre ${ch.n}`;
-    const f = (nom, sol) => fichier(`Chapitre ${ch.n}/Annexes/R103_Annexe_Chap${ch.n}_${nom}${sol ? '_Corrige' : ''}.pdf`);
+    const f = (nom, sol) => `Chapitre ${ch.n}/Annexes/R103_Annexe_Chap${ch.n}_${nom}${sol ? '_Corrige' : ''}.pdf`;
     contenu.innerHTML = `<div class="liste"><p class="intro">Revoir les bases : cherchez les exercices sur papier, puis comparez avec la solution.</p>` +
-      ch.annexes.map(([titre, nom], k) => `<div class="ligne"><span class="num">${k + 1}</span><span class="titreA">${titre}</span>${lien(f(nom), '✏️ Exercices')}${lien(f(nom, true), '✅ Solution', 'sol')}</div>`).join('') + `</div>`;
+      ch.annexes.map(([titre, nom], k) => `<div class="ligne"><span class="num">${k + 1}</span><span class="titreA">${titre}</span>${boutons(f(nom), '✏️ Exercices', titre + ' — exercices')}${boutons(f(nom, true), '✅ Solution', titre + ' — solution', 'sol')}</div>`).join('') + `</div>`;
   } else {                                        // évaluations : affichées sous les onglets, sans quitter la page
     document.getElementById('tuiles').innerHTML = `<div class="liste" style="grid-column:1/-1;width:100%;padding:0">` +
-      EVALS.map((e, k) => `<div class="ligne"><span class="num">${k + 1}</span><span class="titreA">${e.titre}</span>${lien(fichier('Évaluations/' + e.sujet), '📄 Sujet')}${lien(fichier('Évaluations/' + e.correction), '✅ Correction', 'sol')}</div>`).join('') + `</div>`;
+      EVALS.map((e, k) => `<div class="ligne"><span class="num">${k + 1}</span><span class="titreA">${e.titre}</span>${boutons('Évaluations/' + e.sujet, '📄 Sujet', e.titre + ' — sujet')}${boutons('Évaluations/' + e.correction, '✅ Correction', e.titre + ' — correction', 'sol')}</div>`).join('') + `</div>`;
     return;
   }
   page.style.display = 'none'; vueInterne.style.display = 'flex';
 }
-function fermerVue() { document.getElementById('paysage').style.display = 'none'; contenu.innerHTML = ''; vueInterne.style.display = 'none'; page.style.display = 'block'; }
+const boutons = (chemin, txt, titre, cls = '') => `<span class="groupe"><button class="voir ${cls}" data-pdf="${chemin}" data-titre="${titre}">${txt}</button><a class="dlp" href="${fichier(chemin, true)}" target="_blank" rel="noopener" title="Télécharger">⬇</a></span>`;
+let retourVers = null;                            // vue à retrouver en fermant un PDF (liste des annexes)
+function lirePDF(chemin, titre) {
+  if (tactile) { window.open(fichier(chemin), '_blank', 'noopener'); return; }   // téléphone : lecteur PDF de l'appareil
+  retourVers = vueInterne.style.display === 'flex' && contenu.querySelector('.liste') ? 'annexes' : null;
+  document.getElementById('titreInterne').textContent = titre;
+  contenu.innerHTML = `<iframe class="pdf" src="${fichier(chemin)}#view=FitH" title="${titre}"></iframe>`;
+  const bt = document.getElementById('bTele'), bo = document.getElementById('bOnglet');
+  bt.href = fichier(chemin, true); bo.href = fichier(chemin); bt.style.display = bo.style.display = '';
+  page.style.display = 'none'; vueInterne.style.display = 'flex';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-pdf]'); if (b) { e.preventDefault(); lirePDF(b.dataset.pdf, b.dataset.titre); } });
+function fermerVue() {
+  document.getElementById('bTele').style.display = document.getElementById('bOnglet').style.display = 'none';
+  if (retourVers) { const v = retourVers; retourVers = null; ouvrirVue(v); return; } document.getElementById('paysage').style.display = 'none'; contenu.innerHTML = ''; vueInterne.style.display = 'none'; page.style.display = 'block'; }
 document.getElementById('retour2').onclick = fermerVue;
 document.getElementById('paysage').onclick = async () => {
   const v = contenu.querySelector('video'); if (!v) return;
@@ -279,7 +301,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '14';
+const TB = '15';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
