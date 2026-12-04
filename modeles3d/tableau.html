@@ -44,6 +44,22 @@
   .tuile.phare { border-color: color-mix(in srgb, var(--or) 55%, var(--bord)); background: linear-gradient(160deg, color-mix(in srgb, var(--or) 14%, var(--carte)), var(--carte) 75%); }
   .tuile.phare .desc b { color: var(--or); }
   .note { margin: 10px 0 0; color: var(--doux); font-size: 11.5px; text-align: center; }
+  #vueInterne { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--fond); }
+  .barre2 { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-bottom: 1px solid var(--bord); }
+  .barre2 button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .barre2 button:hover { border-color: var(--or); color: var(--or); }
+  #titreInterne { flex: 1; text-align: center; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barre2 .place { width: 86px; }
+  #contenuInterne { flex: 1; min-height: 0; overflow: auto; }
+  #contenuInterne video { display: block; width: 100%; height: 100%; background: #000; object-fit: contain; }
+  .liste { max-width: 720px; margin: 0 auto; padding: 8px 12px 12px; }
+  .liste .intro { color: var(--doux); font-size: 12.5px; text-align: center; margin: 2px 0 8px; }
+  .ligne { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--bord); border-radius: 10px; background: var(--carte); margin-bottom: 6px; }
+  .ligne .num { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-weight: 700; font-size: 12px; color: #fff; background: linear-gradient(145deg,#5f6b7a,#22272e); }
+  .ligne .titreA { flex: 1; font-weight: 600; font-size: 14px; }
+  .ligne a { font: 600 12.5px "Segoe UI", system-ui, sans-serif; text-decoration: none; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 5px 10px; white-space: nowrap; }
+  .ligne a:hover { color: var(--or); border-color: var(--or); }
+  .ligne a.sol { color: #6b5bd6; }
   #vueHub { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--fond); }
   #barre { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: var(--barre); border-bottom: 1px solid var(--bord); border-radius: 10px 10px 0 0; }
   #barre button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
@@ -69,6 +85,10 @@
     <p class="note">Touchez une tuile pour l'ouvrir · ⬇ enregistre le PDF sur votre appareil</p>
   </main>
 </div>
+<div id="vueInterne">
+  <div class="barre2"><button id="retour2">← Retour</button><div id="titreInterne"></div><span class="place"></span></div>
+  <div id="contenuInterne"></div>
+</div>
 <div id="vueHub">
   <div id="barre"><button id="retour">← Retour</button><div id="titreHub"></div><button id="plein">⛶ Plein écran</button></div>
 </div>
@@ -81,7 +101,11 @@
 const U = 'https://updago.univ-poitiers.fr';
 const COURS = {
   test: {
-    I: { section: 49643, defi: 149412, badge: '../badges/ch1_sauveteur.png', nomBadge: 'Sauveteur de la sonde', cours: 149358, td: 149359, cahier: 149360, corrige: 149361, annexes: 149362,
+    I: { section: 49643, video: '../videos/R103_Ch1_720p.mp4',
+         annexes: [
+           ['Calcul littéral', '1579', 'Calcul_litteral'], ['Fractions', '1580', 'Fractions'], ['Grandeurs et unités', '1581', 'Grandeurs_unites'],
+           ['Inéquations', '1582', 'Inequations'], ['Proportionnalité', '1583', 'Proportionnalite'], ['Puissances', '1584', 'Puissances'], ['Valeur absolue', '1585', 'Valeur_absolue'] ],
+         ctxAnnexes: 463497, prefixe: 'R103_Annexe_ChapI_', defi: 149412, badge: '../badges/ch1_sauveteur.png', nomBadge: 'Sauveteur de la sonde', cours: 149358, td: 149359, cahier: 149360, corrige: 149361,
          fichiers: { cours: '463493/mod_resource/content/3/R103_Cours_ChapI_Outils_scientifiques.pdf',
                      td: '463494/mod_resource/content/3/R103_TD_ChapI_Outils_scientifiques.pdf',
                      cahier: '463495/mod_resource/content/2/R103_Cahier_ChapI_Outils_scientifiques.pdf',
@@ -109,14 +133,15 @@ const ouvrir = id => `${U}/mod/resource/view.php?id=${id}&redirect=1`;
 const telecharger = f => `${U}/pluginfile.php/${f}?forcedownload=1`;
 const lien = (h, t, titre = '') => `<a href="${h}" target="_blank" rel="noopener"${titre ? ` title="${titre}"` : ''}>${t}</a>`;
 
-function tuile({ pic, fond, img, nom, desc, href, hub, dl, phare }) {
+function tuile({ pic, fond, img, nom, desc, href, hub, vue, dl, phare }) {
   const icone = img ? `<img class="medaille" src="${img}" alt="">` : `<div class="pic" style="background:${fond}">${pic}</div>`;
-  const ouvre = hub !== undefined ? `<button class="couvre" data-hub="${hub}" aria-label="${nom}"></button>`
+  const ouvre = vue ? `<button class="couvre" data-vue="${vue}" aria-label="${nom}"></button>` : hub !== undefined ? `<button class="couvre" data-hub="${hub}" aria-label="${nom}"></button>`
                                   : `<a class="couvre" href="${href}" target="_blank" rel="noopener" aria-label="${nom}"></a>`;
   const tele = dl ? `<a class="dl" href="${dl}" target="_blank" rel="noopener" title="Télécharger le PDF" aria-label="Télécharger ${nom}">⬇</a>` : '';
   return `<div class="tuile${phare ? ' phare' : ''}">${ouvre}${tele}${icone}<div class="nom">${nom}</div><div class="desc">${desc}</div></div>`;
 }
 function afficher(i) {
+  chCourant = i;
   const ch = CHAP[i], l = L[ch.n];
   document.querySelectorAll('.onglet').forEach((b, k) => b.classList.toggle('actif', k === i));
   document.getElementById('titre').innerHTML = `<span class="num">Chapitre ${ch.n}</span> — ${ch.nom}`;
@@ -124,9 +149,9 @@ function afficher(i) {
   res.innerHTML = ch.resume ? `<summary>🎯 Objectifs et prérequis</summary>${ch.resume}` : '';
   res.open = innerWidth >= 700;
   let h = tuile({ pic: '🔭', fond: 'linear-gradient(145deg,#e8c35a,#7a5a12)', nom: 'Visualiser', desc: 'applications interactives', hub: i, phare: true });
-  h += tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', href: `${U}/course/section.php?id=${l.section}` });
+  h += tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', vue: 'video' });
   for (const d of DOCS) h += tuile({ pic: d.pic, fond: d.fond, nom: d.nom, desc: d.court, href: ouvrir(l[d.cle]), dl: l.fichiers?.[d.cle] ? telecharger(l.fichiers[d.cle]) : null });
-  h += tuile({ pic: '📎', fond: 'linear-gradient(145deg,#5f6b7a,#22272e)', nom: 'Annexes', desc: 'revoir les bases', href: `${U}/mod/glossary/view.php?id=${l.annexes}` });
+  h += tuile({ pic: '📎', fond: 'linear-gradient(145deg,#5f6b7a,#22272e)', nom: 'Annexes', desc: 'revoir les bases', vue: 'annexes' });
   if (l.defi) h += tuile({ img: l.badge, nom: 'Défi du chapitre', desc: `<b>8/10</b> = badge`, href: `${U}/mod/quiz/view.php?id=${l.defi}`, phare: true });
   document.getElementById('tuiles').innerHTML = h;
   try { const q = new URLSearchParams(location.search); q.set('ch', ch.n); history.replaceState(null, '', '?' + q.toString()); } catch (e) {}
@@ -154,8 +179,29 @@ document.getElementById('retour').onclick = () => { if (document.fullscreenEleme
 document.getElementById('plein').onclick = () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
 
 
+// Vues internes : vidéo du chapitre et liste des annexes
+const vueInterne = document.getElementById('vueInterne'), contenu = document.getElementById('contenuInterne');
+let chCourant = 0;
+function ouvrirVue(type) {
+  const ch = CHAP[chCourant], l = L[ch.n];
+  if (type === 'video') {
+    document.getElementById('titreInterne').textContent = `Vidéo — Chapitre ${ch.n}`;
+    contenu.innerHTML = `<video src="${l.video}" controls autoplay playsinline preload="metadata"></video>`;
+  } else {
+    document.getElementById('titreInterne').textContent = `Annexes de renforcement — Chapitre ${ch.n}`;
+    const f = (code, nom) => `${U}/pluginfile.php/${l.ctxAnnexes}/mod_glossary/attachment/${code}/${l.prefixe}${nom}.pdf`;
+    contenu.innerHTML = `<div class="liste"><p class="intro">Revoir les bases : cherchez les exercices sur papier, puis comparez avec la solution.</p>` +
+      l.annexes.map(([titre, code, nom], k) => `<div class="ligne"><span class="num">${k + 1}</span><span class="titreA">${titre}</span>
+        <a href="${f(code, nom)}" target="_blank" rel="noopener">✏️ Exercices</a><a class="sol" href="${f(code, nom + '_Corrige')}" target="_blank" rel="noopener">✅ Solution</a></div>`).join('') + `</div>`;
+  }
+  page.style.display = 'none'; vueInterne.style.display = 'flex';
+}
+function fermerVue() { contenu.innerHTML = ''; vueInterne.style.display = 'none'; page.style.display = 'block'; }
+document.getElementById('retour2').onclick = fermerVue;
+document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
+
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '7';
+const TB = '8';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
