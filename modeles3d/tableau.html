@@ -20,9 +20,12 @@
   .onglet.actif, .onglet.actif:hover { background: var(--or); color: #fff; border-color: var(--or); }
   .onglet:disabled { opacity: .4; cursor: default; }
   header { position: relative; }
-  #regles { position: absolute; top: 10px; right: 14px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--doux); text-decoration: none; border: 1px solid var(--bord); border-radius: 999px; padding: 4px 10px; background: var(--bouton); }
+  #liensHaut { display: flex; gap: 6px; justify-content: center; margin: -2px 0 8px; }
+  #points { font: 600 12px "Segoe UI", system-ui, sans-serif; color: #fff; text-decoration: none; border: 1px solid var(--or); border-radius: 999px; padding: 4px 10px; background: var(--or); }
+  #points:hover { filter: brightness(1.08); }
+  #regles { font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--doux); text-decoration: none; border: 1px solid var(--bord); border-radius: 999px; padding: 4px 10px; background: var(--bouton); }
   #regles:hover { color: var(--or); border-color: var(--or); }
-  @media (max-width: 560px) { #regles { position: static; display: inline-block; margin: 0 0 6px; padding: 3px 9px; } .note { display: none; } }
+  @media (max-width: 560px) { #regles, #points { padding: 3px 9px; } .note { display: none; } }
   #sortirPE { display: none; position: absolute; top: 10px; left: 14px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--doux); border: 1px solid var(--bord); border-radius: 999px; padding: 4px 10px; background: var(--bouton); cursor: pointer; }
   body.pe #sortirPE { display: block; }
   body.pe #page { background: #fff; }
@@ -101,8 +104,8 @@
   <header>
     <div class="ressource">R1.03 · BUT GMP 1 · IUT d'Angoulême</div>
     <h1>Mathématiques appliquées <b>et outils scientifiques</b></h1>
+    <span id="liensHaut"><a id="points" target="_blank" rel="noopener">🙋 Demander un point</a><a id="regles" target="_blank" rel="noopener">📜 Règles du cours</a></span>
     <nav id="onglets"></nav>
-    <a id="regles" target="_blank" rel="noopener">📜 Règles du cours</a>
     <button id="sortirPE" title="Quitter le plein écran">✕ Réduire</button>
   </header>
   <main>
@@ -129,7 +132,7 @@
 // ------------------------------------------------------------------------------------------------
 const U = 'https://updago.univ-poitiers.fr';
 const COURS = {
-  test: { dossier: 463554, regles: 149420, defis: { I: 149412 } },
+  test: { dossier: 463554, regles: 149420, points: 149422, defis: { I: 149412 } },
 };
 const CHAP = [
   { n: 'I', nom: 'Outils scientifiques', hub: 'ch1_visualiser.html', suffixe: 'Outils_scientifiques',
@@ -161,6 +164,7 @@ const c = new URLSearchParams(location.search).get('c') || 'test';
 const C = COURS[c] || COURS.test;
 
 document.getElementById('regles').href = `${U}/mod/choice/view.php?id=${C.regles}`;
+document.getElementById('points').href = `${U}/mod/questionnaire/view.php?id=${C.points}`;
 const DOCS = [
   { cle: 'Cours', nom: 'Cours', court: 'cours et formules', pic: '📘', fond: 'linear-gradient(145deg,#2f6fd6,#16305e)' },
   { cle: 'TD', nom: 'TD', court: 'exercices en séance', pic: '✏️', fond: 'linear-gradient(145deg,#d6862f,#5e3416)' },
@@ -275,7 +279,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '13';
+const TB = '14';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
