@@ -23,6 +23,12 @@
   #regles { position: absolute; top: 10px; right: 14px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--doux); text-decoration: none; border: 1px solid var(--bord); border-radius: 999px; padding: 4px 10px; background: var(--bouton); }
   #regles:hover { color: var(--or); border-color: var(--or); }
   @media (max-width: 560px) { #regles { position: static; display: inline-block; margin: 0 0 6px; padding: 3px 9px; } .note { display: none; } }
+  #sortirPE { display: none; position: absolute; top: 10px; left: 14px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--doux); border: 1px solid var(--bord); border-radius: 999px; padding: 4px 10px; background: var(--bouton); cursor: pointer; }
+  body.pe #sortirPE { display: block; }
+  body.pe #page { background: #fff; }
+  #invite { position: absolute; inset: 0; z-index: 5; display: none; place-items: end center; padding-bottom: 14px; pointer-events: none; }
+  #invite span { font: 600 12.5px "Segoe UI", system-ui, sans-serif; background: var(--or); color: #fff; border-radius: 999px; padding: 6px 14px; box-shadow: var(--ombre); }
+  body.tactile:not(.pe) #invite { display: grid; }
   main { max-width: 1000px; margin: 0 auto; padding: 10px 14px 14px; }
   .titre { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
   .titre h2 { margin: 0; font: 600 clamp(18px, 2.6vw, 22px) Georgia, serif; }
@@ -55,7 +61,9 @@
   .barre2 button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
   .barre2 button:hover { border-color: var(--or); color: var(--or); }
   #titreInterne { flex: 1; text-align: center; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .barre2 .place { width: 86px; }
+  .barre2 .place { width: 0; }
+  #paysage { white-space: nowrap; }
+  @media (max-width: 480px) { #paysage .long { display: none; } }
   #contenuInterne { flex: 1; min-height: 0; overflow: auto; }
   #contenuInterne video { display: block; width: 100%; height: 100%; background: #000; object-fit: contain; }
   .liste { max-width: 720px; margin: 0 auto; padding: 8px 12px 12px; }
@@ -84,6 +92,7 @@
     <h1>Mathématiques appliquées <b>et outils scientifiques</b></h1>
     <nav id="onglets"></nav>
     <a id="regles" target="_blank" rel="noopener">📜 Règles du cours</a>
+    <button id="sortirPE" title="Quitter le plein écran">✕ Réduire</button>
   </header>
   <main>
     <div class="titre"><h2 id="titre"></h2></div>
@@ -92,8 +101,9 @@
     <p class="note">Touchez une tuile pour l'ouvrir · ⬇ enregistre le PDF sur votre appareil</p>
   </main>
 </div>
+<div id="invite"><span>👆 Touchez le tableau pour l'ouvrir en plein écran</span></div>
 <div id="vueInterne">
-  <div class="barre2"><button id="retour2">← Retour</button><div id="titreInterne"></div><span class="place"></span></div>
+  <div class="barre2"><button id="retour2">← Retour</button><div id="titreInterne"></div><button id="paysage" style="display:none">⟳ <span class="long">Plein écran </span>paysage</button><span class="place"></span></div>
   <div id="contenuInterne"></div>
 </div>
 <div id="vueHub">
@@ -192,16 +202,33 @@ document.getElementById('tuiles').addEventListener('click', e => {
   const ch = CHAP[+b.dataset.hub];
   // Les applications ont besoin de place : plein écran si possible, sinon nouvel onglet (iPhone).
   if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { window.open(ch.hub, '_blank', 'noopener'); return; }
-  const el = document.documentElement; (el.requestFullscreen ? el.requestFullscreen() : Promise.resolve(el.webkitRequestFullscreen())).catch(() => {});
+  if (!enPE()) entrerPE();
   document.getElementById('titreHub').textContent = `Visualiser — Chapitre ${ch.n}`;
   cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true; cadre.src = ch.hub;
   vueHub.appendChild(cadre); page.style.display = 'none'; vueHub.style.display = 'flex'; signalerHauteur();
 });
 function fermerHub() { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; signalerHauteur(); }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && cadre) fermerHub(); });
-document.getElementById('retour').onclick = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); fermerHub(); };
+document.getElementById('retour').onclick = () => { if (enPE() && !tactile) sortirPE(); fermerHub(); };
 document.getElementById('plein').onclick = () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
 
+
+// Plein écran du tableau : sur écran tactile, le premier toucher ouvre le tableau en plein écran.
+const peDispo = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const tactile = matchMedia('(pointer: coarse)').matches;
+if (tactile) document.body.classList.add('tactile');
+const enPE = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function entrerPE() { const el = document.documentElement; return (el.requestFullscreen ? el.requestFullscreen() : Promise.resolve(el.webkitRequestFullscreen && el.webkitRequestFullscreen())).catch(() => {}); }
+function sortirPE() { return (document.exitFullscreen ? document.exitFullscreen() : Promise.resolve(document.webkitExitFullscreen && document.webkitExitFullscreen())).catch(() => {}); }
+const majPE = () => document.body.classList.toggle('pe', enPE());
+document.addEventListener('fullscreenchange', majPE); document.addEventListener('webkitfullscreenchange', majPE);
+document.getElementById('sortirPE').onclick = () => sortirPE();
+document.addEventListener('pointerdown', e => {
+  if (!tactile || enPE() || e.target.closest('#sortirPE')) return;
+  if (peDispo) { e.preventDefault(); e.stopPropagation(); entrerPE(); }
+  else if (window.top !== window) { e.preventDefault(); e.stopPropagation(); window.open(location.href, '_blank'); }   // iPhone : nouvel onglet
+}, true);
+document.addEventListener('click', e => { if (tactile && !enPE() && (peDispo || window.top !== window) && !e.target.closest('#sortirPE')) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 // Vues internes : vidéo du chapitre et liste des annexes
 const vueInterne = document.getElementById('vueInterne'), contenu = document.getElementById('contenuInterne');
@@ -211,6 +238,7 @@ function ouvrirVue(type, enPlace = false) {
   if (type === 'video') {
     document.getElementById('titreInterne').textContent = `Vidéo — Chapitre ${ch.n}`;
     contenu.innerHTML = `<video src="${ch.videoGithub}" controls autoplay playsinline preload="metadata"></video>`;
+    document.getElementById('paysage').style.display = '';
   } else if (type === 'annexes') {
     document.getElementById('titreInterne').textContent = `Annexes de renforcement — Chapitre ${ch.n}`;
     const f = (nom, sol) => fichier(`Chapitre ${ch.n}/Annexes/R103_Annexe_Chap${ch.n}_${nom}${sol ? '_Corrige' : ''}.pdf`);
@@ -223,12 +251,19 @@ function ouvrirVue(type, enPlace = false) {
   }
   page.style.display = 'none'; vueInterne.style.display = 'flex';
 }
-function fermerVue() { contenu.innerHTML = ''; vueInterne.style.display = 'none'; page.style.display = 'block'; }
+function fermerVue() { document.getElementById('paysage').style.display = 'none'; contenu.innerHTML = ''; vueInterne.style.display = 'none'; page.style.display = 'block'; }
 document.getElementById('retour2').onclick = fermerVue;
+document.getElementById('paysage').onclick = async () => {
+  const v = contenu.querySelector('video'); if (!v) return;
+  if (v.requestFullscreen) { try { await v.requestFullscreen(); } catch (e) {} try { await screen.orientation.lock('landscape'); } catch (e) {} }
+  else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();          // iPhone : lecteur natif, il suffit de tourner le téléphone
+  v.play().catch(() => {});
+};
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { try { screen.orientation.unlock(); } catch (e) {} } });
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '11';
+const TB = '12';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
