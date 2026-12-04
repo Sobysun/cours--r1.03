@@ -247,12 +247,16 @@ function sortirPE() { return (document.exitFullscreen ? document.exitFullscreen(
 const majPE = () => document.body.classList.toggle('pe', enPE());
 document.addEventListener('fullscreenchange', majPE); document.addEventListener('webkitfullscreenchange', majPE);
 document.getElementById('sortirPE').onclick = () => sortirPE();
+// Le premier geste sert seulement à passer en plein écran ; s'il échoue, les clics suivants fonctionnent normalement (jamais bloqué).
+let avale = false, dejaTente = false;
 document.addEventListener('pointerdown', e => {
-  if (enPE() || e.target.closest('#sortirPE')) return;
-  if (peDispo) { e.preventDefault(); e.stopPropagation(); entrerPE(); }
-  else if (tactile && window.top !== window) { e.preventDefault(); e.stopPropagation(); window.open(location.href, '_blank'); }   // iPhone : nouvel onglet
+  if (enPE() || dejaTente || e.target.closest('#sortirPE')) return;
+  dejaTente = true;
+  if (peDispo) { avale = true; entrerPE(); }
+  else if (tactile && window.top !== window) { avale = true; window.open(location.href, '_blank'); }   // iPhone : nouvel onglet
 }, true);
-document.addEventListener('click', e => { if (!enPE() && (peDispo || (tactile && window.top !== window)) && !e.target.closest('#sortirPE')) { e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('click', e => { if (avale) { avale = false; e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('fullscreenchange', () => { if (!enPE()) dejaTente = false; });
 
 // Vues internes : vidéo du chapitre et liste des annexes
 const vueInterne = document.getElementById('vueInterne'), contenu = document.getElementById('contenuInterne');
@@ -301,7 +305,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '15';
+const TB = '16';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
