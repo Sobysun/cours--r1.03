@@ -44,6 +44,12 @@
   .tuile.grande .nom { font-size: 17px; }
   .tuile.grande button { background: var(--or); color: #fff; border-color: var(--or); }
   @media (prefers-color-scheme: dark) { .tuile.grande button { color: #15171d; } }
+  .tuile.defi { grid-column: 1 / -1; }
+  .medaille { flex: 0 0 auto; width: 74px; height: 74px; filter: drop-shadow(0 4px 8px rgba(20,30,50,.3)); transition: transform .3s ease; }
+  .tuile.defi:hover .medaille { transform: rotate(-8deg) scale(1.06); }
+  .tuile.defi .desc b { color: var(--or); }
+  .tuile.defi .actions a { background: var(--or); color: #fff; border-color: var(--or); }
+  @media (prefers-color-scheme: dark) { .tuile.defi .actions a { color: #15171d; } }
   .note { margin-top: 14px; color: var(--doux); font-size: 12px; text-align: center; }
   #vueHub { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--fond); }
   #barre { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: var(--barre); border-bottom: 1px solid var(--bord); border-radius: 10px 10px 0 0; }
@@ -80,7 +86,7 @@
 const U = 'https://updago.univ-poitiers.fr';
 const COURS = {
   test: {
-    I: { section: 49643, cours: 149358, td: 149359, cahier: 149360, corrige: 149361, annexes: 149362,
+    I: { section: 49643, defi: 149412, badge: '../badges/ch1_sauveteur.png', nomBadge: 'Sauveteur de la sonde', cours: 149358, td: 149359, cahier: 149360, corrige: 149361, annexes: 149362,
          fichiers: { cours: '463493/mod_resource/content/3/R103_Cours_ChapI_Outils_scientifiques.pdf',
                      td: '463494/mod_resource/content/3/R103_TD_ChapI_Outils_scientifiques.pdf',
                      cahier: '463495/mod_resource/content/2/R103_Cahier_ChapI_Outils_scientifiques.pdf',
@@ -122,6 +128,9 @@ function afficher(i) {
   h += tuile('🎬', 'linear-gradient(145deg,#c0392b,#4a0f0a)', 'Vidéo du chapitre', 'la bande-annonce, environ 2 minutes', lien(`${U}/course/section.php?id=${l.section}`, '▶ Regarder'));
   for (const d of DOCS) h += tuile(d.pic, d.fond, d.nom, d.desc, lien(ouvrir(l[d.cle]), 'Ouvrir') + (l.fichiers?.[d.cle] ? lien(telecharger(l.fichiers[d.cle]), '⬇', 'Télécharger le PDF') : ''));
   h += tuile('📎', 'linear-gradient(145deg,#5f6b7a,#22272e)', 'Annexes de renforcement', 'fiches pour revoir les bases, avec corrigés', lien(`${U}/mod/glossary/view.php?id=${l.annexes}`, 'Ouvrir'));
+  if (l.defi) h += `<div class="tuile defi"><img class="medaille" src="${l.badge}" alt="Badge ${l.nomBadge}">
+    <div class="corps"><div class="nom">🎯 Défi du chapitre</div><div class="desc">10 questions au hasard · tentatives illimitées · <b>8/10</b> débloque le badge « ${l.nomBadge} »</div>
+    <div class="actions">${lien(`${U}/mod/quiz/view.php?id=${l.defi}`, 'Relever le défi')}</div></div></div>`;
   document.getElementById('tuiles').innerHTML = h;
   try { history.replaceState(null, '', `?c=${c}&ch=${ch.n}`); } catch (e) {}
 }
