@@ -28,7 +28,18 @@
   body.pe #page { background: #fff; }
   #invite { position: absolute; inset: 0; z-index: 5; display: none; place-items: end center; padding-bottom: 14px; pointer-events: none; }
   #invite span { font: 600 12.5px "Segoe UI", system-ui, sans-serif; background: var(--or); color: #fff; border-radius: 999px; padding: 6px 14px; box-shadow: var(--ombre); }
-  body.tactile:not(.pe) #invite { display: grid; }
+  body:not(.pe) #invite { display: grid; }
+  body.pe #page { display: flex; flex-direction: column; justify-content: center; }
+  body.pe main { max-width: 1180px; }
+  body.pe h1 { font-size: clamp(22px, 3vw, 32px); }
+  body.pe #tuiles { gap: 14px; }
+  body.pe .tuile { padding: 18px 8px 14px; gap: 9px; }
+  body.pe .pic { width: 64px; height: 64px; font-size: 32px; border-radius: 18px; }
+  body.pe .medaille { width: 74px; height: 74px; }
+  body.pe .nom { font-size: 16px; }
+  body.pe .desc { font-size: 13px; display: block; }
+  body.pe details.resume { font-size: 15px; }
+  @media (max-width: 639px) { body.pe .pic { width: 52px; height: 52px; font-size: 26px; } body.pe .desc { display: none; } }
   main { max-width: 1000px; margin: 0 auto; padding: 10px 14px 14px; }
   .titre { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
   .titre h2 { margin: 0; font: 600 clamp(18px, 2.6vw, 22px) Georgia, serif; }
@@ -101,7 +112,7 @@
     <p class="note">Touchez une tuile pour l'ouvrir · ⬇ enregistre le PDF sur votre appareil</p>
   </main>
 </div>
-<div id="invite"><span>👆 Touchez le tableau pour l'ouvrir en plein écran</span></div>
+<div id="invite"><span id="inviteTxt">⛶ Cliquez sur le tableau pour l'ouvrir en plein écran</span></div>
 <div id="vueInterne">
   <div class="barre2"><button id="retour2">← Retour</button><div id="titreInterne"></div><button id="paysage" style="display:none">⟳ <span class="long">Plein écran </span>paysage</button><span class="place"></span></div>
   <div id="contenuInterne"></div>
@@ -216,7 +227,8 @@ document.getElementById('plein').onclick = () => { const el = document.documentE
 // Plein écran du tableau : sur écran tactile, le premier toucher ouvre le tableau en plein écran.
 const peDispo = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const tactile = matchMedia('(pointer: coarse)').matches;
-if (tactile) document.body.classList.add('tactile');
+if (tactile) { document.body.classList.add('tactile'); document.getElementById('inviteTxt').textContent = '👆 Touchez le tableau pour l\'ouvrir en plein écran'; }
+if (!peDispo && !tactile) document.getElementById('invite').remove();
 const enPE = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 function entrerPE() { const el = document.documentElement; return (el.requestFullscreen ? el.requestFullscreen() : Promise.resolve(el.webkitRequestFullscreen && el.webkitRequestFullscreen())).catch(() => {}); }
 function sortirPE() { return (document.exitFullscreen ? document.exitFullscreen() : Promise.resolve(document.webkitExitFullscreen && document.webkitExitFullscreen())).catch(() => {}); }
@@ -224,11 +236,11 @@ const majPE = () => document.body.classList.toggle('pe', enPE());
 document.addEventListener('fullscreenchange', majPE); document.addEventListener('webkitfullscreenchange', majPE);
 document.getElementById('sortirPE').onclick = () => sortirPE();
 document.addEventListener('pointerdown', e => {
-  if (!tactile || enPE() || e.target.closest('#sortirPE')) return;
+  if (enPE() || e.target.closest('#sortirPE')) return;
   if (peDispo) { e.preventDefault(); e.stopPropagation(); entrerPE(); }
-  else if (window.top !== window) { e.preventDefault(); e.stopPropagation(); window.open(location.href, '_blank'); }   // iPhone : nouvel onglet
+  else if (tactile && window.top !== window) { e.preventDefault(); e.stopPropagation(); window.open(location.href, '_blank'); }   // iPhone : nouvel onglet
 }, true);
-document.addEventListener('click', e => { if (tactile && !enPE() && (peDispo || window.top !== window) && !e.target.closest('#sortirPE')) { e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('click', e => { if (!enPE() && (peDispo || (tactile && window.top !== window)) && !e.target.closest('#sortirPE')) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 // Vues internes : vidéo du chapitre et liste des annexes
 const vueInterne = document.getElementById('vueInterne'), contenu = document.getElementById('contenuInterne');
@@ -263,7 +275,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '12';
+const TB = '13';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
