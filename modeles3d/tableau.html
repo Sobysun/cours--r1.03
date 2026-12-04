@@ -17,7 +17,7 @@
   #onglets { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--bord); }
   .onglet { font: 600 13.5px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
   .onglet:hover:not(:disabled) { border-color: var(--or); color: var(--or); }
-  .onglet.actif { background: var(--or); color: #fff; border-color: var(--or); }
+  .onglet.actif, .onglet.actif:hover { background: var(--or); color: #fff; border-color: var(--or); }
   .onglet:disabled { opacity: .4; cursor: default; }
   main { max-width: 1000px; margin: 0 auto; padding: 10px 14px 14px; }
   .titre { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
@@ -43,6 +43,8 @@
   .dl:hover { color: var(--or); border-color: var(--or); }
   .tuile.phare { border-color: color-mix(in srgb, var(--or) 55%, var(--bord)); background: linear-gradient(160deg, color-mix(in srgb, var(--or) 14%, var(--carte)), var(--carte) 75%); }
   .tuile.phare .desc b { color: var(--or); }
+  .tuile.inactif { opacity: .45; }
+  .tuile.inactif:hover { transform: none; box-shadow: none; border-color: var(--bord); }
   .note { margin: 10px 0 0; color: var(--doux); font-size: 11.5px; text-align: center; }
   #vueInterne { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--fond); }
   .barre2 { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-bottom: 1px solid var(--bord); }
@@ -95,69 +97,85 @@
 
 <script>
 // ------------------------------------------------------------------------------------------------
-// Liens vers les ressources UPdago. Ils changent d'un cours à l'autre : ?c=test (cours TEST) ou ?c=r103.
-// Pour chaque chapitre : section (vidéo), cours, td, cahier, corrige (identifiants d'activité « id= »), fichiers (pour ⬇), annexes.
+// Tous les documents sont rangés dans UN dossier UPdago (« R1.03 — Documents du cours », disponible sans afficher).
+// Les liens se construisent par leur chemin : remplacer un PDF par une version DU MÊME NOM ne casse aucun lien.
+// Pour passer d'un cours à l'autre (?c=test ou ?c=r103), seuls « dossier » (contexte du dossier) et « defis » changent.
 // ------------------------------------------------------------------------------------------------
 const U = 'https://updago.univ-poitiers.fr';
 const COURS = {
-  test: {
-    I: { section: 49643, video: '../videos/R103_Ch1_720p.mp4',
-         annexes: [
-           ['Calcul littéral', '1579', 'Calcul_litteral'], ['Fractions', '1580', 'Fractions'], ['Grandeurs et unités', '1581', 'Grandeurs_unites'],
-           ['Inéquations', '1582', 'Inequations'], ['Proportionnalité', '1583', 'Proportionnalite'], ['Puissances', '1584', 'Puissances'], ['Valeur absolue', '1585', 'Valeur_absolue'] ],
-         ctxAnnexes: 463497, prefixe: 'R103_Annexe_ChapI_', defi: 149412, badge: '../badges/ch1_sauveteur.png', nomBadge: 'Sauveteur de la sonde', cours: 149358, td: 149359, cahier: 149360, corrige: 149361,
-         fichiers: { cours: '463493/mod_resource/content/3/R103_Cours_ChapI_Outils_scientifiques.pdf',
-                     td: '463494/mod_resource/content/3/R103_TD_ChapI_Outils_scientifiques.pdf',
-                     cahier: '463495/mod_resource/content/2/R103_Cahier_ChapI_Outils_scientifiques.pdf',
-                     corrige: '463496/mod_resource/content/2/R103_Cahier_ChapI_Outils_scientifiques_Corrections.pdf' } },
-  },
+  test: { dossier: 463554, defis: { I: 149412 } },
 };
 const CHAP = [
-  { n: 'I', nom: 'Outils scientifiques', hub: 'ch1_visualiser.html',
-    resume: "<b>Objectifs :</b> convertir et manipuler des grandeurs avec leurs unités, résoudre une équation ou une inéquation, isoler une variable dans une formule, vérifier l'homogénéité d'un résultat.<br><b>Prérequis :</b> mathématiques du lycée (calcul numérique, équations du premier degré)." },
-  { n: 'II', nom: 'Géométrie et analyse', hub: 'ch2_visualiser.html' },
-  { n: 'III', nom: 'Fonctions', hub: 'ch3_visualiser.html' },
-  { n: 'IV', nom: 'Dérivation', hub: 'ch4_visualiser.html' },
-  { n: 'V', nom: 'Probabilités et statistiques', hub: 'ch5_visualiser.html' },
+  { n: 'I', nom: 'Outils scientifiques', hub: 'ch1_visualiser.html', suffixe: 'Outils_scientifiques',
+    video: 'R103_Ch1_Grandeurs_unites_dimensions_720p.mp4', videoGithub: '../videos/R103_Ch1_720p.mp4',
+    badge: '../badges/ch1_sauveteur.png', nomBadge: 'Sauveteur de la sonde',
+    resume: "<b>Objectifs :</b> convertir et manipuler des grandeurs avec leurs unités, résoudre une équation ou une inéquation, isoler une variable dans une formule, vérifier l'homogénéité d'un résultat.<br><b>Prérequis :</b> mathématiques du lycée (calcul numérique, équations du premier degré).",
+    annexes: [['Calcul littéral', 'Calcul_litteral'], ['Fractions', 'Fractions'], ['Puissances', 'Puissances'], ['Proportionnalité', 'Proportionnalite'],
+              ['Inéquations', 'Inequations'], ['Valeur absolue', 'Valeur_absolue'], ['Grandeurs et unités', 'Grandeurs_unites']] },
+  { n: 'II', nom: 'Géométrie et analyse', hub: 'ch2_visualiser.html', suffixe: 'Geometrie_et_analyse', video: 'R103_Ch2_Geometrie_analyse_720p.mp4',
+    resume: "<b>Objectifs :</b> se repérer dans le plan et dans l'espace, résoudre un triangle, projeter et décomposer un vecteur, calculer un moment, un travail et une puissance.<br><b>Prérequis :</b> chapitre I (calcul algébrique, équations).",
+    annexes: [['Coordonnées', 'Coordonnees'], ['Droites', 'Droites'], ['Trigonométrie', 'Trigonometrie'], ['Vecteurs', 'Vecteurs'], ['Produit scalaire', 'Produit_scalaire']] },
+  { n: 'III', nom: 'Fonctions', hub: 'ch3_visualiser.html', suffixe: 'Fonctions', video: 'R103_Ch3_Fonctions_720p.mp4',
+    resume: "<b>Objectifs :</b> lire et tracer une courbe, étudier une fonction, choisir et ajuster un modèle de fonction à partir de données, résoudre un problème d'optimisation simple.<br><b>Prérequis :</b> chapitres I et II.",
+    annexes: [['Généralités sur les fonctions', 'Generalites'], ['Fonctions affines', 'Fonctions_affines'], ['Fonctions puissances', 'Fonctions_puissances']] },
+  { n: 'IV', nom: 'Dérivation', hub: 'ch4_visualiser.html', suffixe: 'Derivation', video: 'R103_Ch4_Derivation_720p.mp4',
+    resume: "<b>Objectifs :</b> calculer une dérivée, en déduire les variations d'une fonction, approcher une valeur, résoudre un problème d'optimisation issu d'une situation technique.<br><b>Prérequis :</b> chapitre III (fonctions usuelles, sens de variation).",
+    annexes: [['Taux de variation et nombre dérivé', 'Taux_et_nombre_derive'], ['Calcul de dérivées', 'Calcul_de_derivees'], ['Tangente et approximation', 'Tangente_approximation'],
+              ['Variations et convexité', 'Variations_convexite'], ['Optimisation', 'Optimisation']] },
+  { n: 'V', nom: 'Probabilités et statistiques', hub: 'ch5_visualiser.html', suffixe: 'Probabilites_Statistiques', video: 'R103_Ch5_Probabilites_Statistiques_720p.mp4',
+    resume: "<b>Objectifs :</b> résumer et représenter une série de données, calculer des probabilités dans une situation industrielle, ajuster un modèle sur des mesures et en évaluer la qualité.<br><b>Prérequis :</b> chapitres I et III (calcul algébrique, fonctions affines et exponentielles).",
+    annexes: [['Statistique descriptive', 'Statistique_descriptive'], ['Représentations graphiques', 'Representations_graphiques'], ['Dénombrement et variables aléatoires', 'Denombrement_variables_aleatoires'],
+              ['Probabilités conditionnelles et fiabilité', 'Probabilites_conditionnelles_fiabilite'], ['Régression linéaire', 'Regression_lineaire']] },
+];
+const EVALS = [
+  { titre: 'Évaluation intermédiaire — groupe TDA', sujet: 'Controle R1.03 TDA.pdf', correction: 'Correction TDA.pdf' },
+  { titre: 'Évaluation intermédiaire — groupe TDB', sujet: 'Controle R1.03.pdf', correction: 'Correction TDB.pdf' },
 ];
 const c = new URLSearchParams(location.search).get('c') || 'test';
-const L = COURS[c] || {};
+const C = COURS[c] || COURS.test;
 
 const DOCS = [
-  { cle: 'cours', nom: 'Cours', desc: 'cours développé, fiche de synthèse, formules', court: 'cours et formules', pic: '📘', fond: 'linear-gradient(145deg,#2f6fd6,#16305e)' },
-  { cle: 'td', nom: 'TD', desc: 'exercices faits en séance, au tableau', court: 'exercices en séance', pic: '✏️', fond: 'linear-gradient(145deg,#d6862f,#5e3416)' },
-  { cle: 'cahier', nom: 'Cahier', desc: 'plus de 45 exercices à faire chez soi', court: 'à faire chez soi', pic: '📒', fond: 'linear-gradient(145deg,#2fae6a,#14492d)' },
-  { cle: 'corrige', nom: 'Corrigé', desc: 'à lire seulement après avoir cherché', court: 'après avoir cherché', pic: '✅', fond: 'linear-gradient(145deg,#7a5fd6,#2e1f5e)' },
+  { cle: 'Cours', nom: 'Cours', court: 'cours et formules', pic: '📘', fond: 'linear-gradient(145deg,#2f6fd6,#16305e)' },
+  { cle: 'TD', nom: 'TD', court: 'exercices en séance', pic: '✏️', fond: 'linear-gradient(145deg,#d6862f,#5e3416)' },
+  { cle: 'Cahier', nom: 'Cahier', court: 'à faire chez soi', pic: '📒', fond: 'linear-gradient(145deg,#2fae6a,#14492d)' },
+  { cle: 'Corrige', nom: 'Corrigé', court: 'après avoir cherché', pic: '✅', fond: 'linear-gradient(145deg,#7a5fd6,#2e1f5e)' },
 ];
-const ouvrir = id => `${U}/mod/resource/view.php?id=${id}&redirect=1`;
-const telecharger = f => `${U}/pluginfile.php/${f}?forcedownload=1`;
-const lien = (h, t, titre = '') => `<a href="${h}" target="_blank" rel="noopener"${titre ? ` title="${titre}"` : ''}>${t}</a>`;
+// Chemin d'un fichier dans le dossier → adresse UPdago
+const fichier = (chemin, telecharger = false) => `${U}/pluginfile.php/${C.dossier}/mod_folder/content/0/${chemin.split('/').map(encodeURIComponent).join('/')}${telecharger ? '?forcedownload=1' : ''}`;
+const nomDoc = (ch, cle) => cle === 'Corrige' ? `Chapitre ${ch.n}/R103_Cahier_Chap${ch.n}_${ch.suffixe}_Corrections.pdf` : `Chapitre ${ch.n}/R103_${cle}_Chap${ch.n}_${ch.suffixe}.pdf`;
+const lien = (h, t, classe = '') => `<a${classe ? ` class="${classe}"` : ''} href="${h}" target="_blank" rel="noopener">${t}</a>`;
 
-function tuile({ pic, fond, img, nom, desc, href, hub, vue, dl, phare }) {
+function tuile({ pic, fond, img, nom, desc, href, hub, vue, dl, phare, inactif }) {
   const icone = img ? `<img class="medaille" src="${img}" alt="">` : `<div class="pic" style="background:${fond}">${pic}</div>`;
   const ouvre = vue ? `<button class="couvre" data-vue="${vue}" aria-label="${nom}"></button>` : hub !== undefined ? `<button class="couvre" data-hub="${hub}" aria-label="${nom}"></button>`
-                                  : `<a class="couvre" href="${href}" target="_blank" rel="noopener" aria-label="${nom}"></a>`;
+                                  : inactif ? '' : `<a class="couvre" href="${href}" target="_blank" rel="noopener" aria-label="${nom}"></a>`;
   const tele = dl ? `<a class="dl" href="${dl}" target="_blank" rel="noopener" title="Télécharger le PDF" aria-label="Télécharger ${nom}">⬇</a>` : '';
-  return `<div class="tuile${phare ? ' phare' : ''}">${ouvre}${tele}${icone}<div class="nom">${nom}</div><div class="desc">${desc}</div></div>`;
+  return `<div class="tuile${phare ? ' phare' : ''}${inactif ? ' inactif' : ''}">${ouvre}${tele}${icone}<div class="nom">${nom}</div><div class="desc">${desc}</div></div>`;
 }
 function afficher(i) {
   chCourant = i;
-  const ch = CHAP[i], l = L[ch.n];
   document.querySelectorAll('.onglet').forEach((b, k) => b.classList.toggle('actif', k === i));
-  document.getElementById('titre').innerHTML = `<span class="num">Chapitre ${ch.n}</span> — ${ch.nom}`;
   const res = document.getElementById('resume');
-  res.innerHTML = ch.resume ? `<summary>🎯 Objectifs et prérequis</summary>${ch.resume}` : '';
+  if (i === CHAP.length) {                        // onglet Évaluations
+    document.getElementById('titre').innerHTML = `<span class="num">Évaluations</span> — sujets et corrections`;
+    res.innerHTML = ''; res.style.display = 'none'; document.querySelector('.note').style.display = 'none'; ouvrirVue('evals', true); return;
+  }
+  const ch = CHAP[i], defi = C.defis[ch.n];
+  document.getElementById('titre').innerHTML = `<span class="num">Chapitre ${ch.n}</span> — ${ch.nom}`;
+  res.innerHTML = `<summary>🎯 Objectifs et prérequis</summary>${ch.resume}`; res.style.display = ''; document.querySelector('.note').style.display = '';
   res.open = innerWidth >= 700;
   let h = tuile({ pic: '🔭', fond: 'linear-gradient(145deg,#e8c35a,#7a5a12)', nom: 'Visualiser', desc: 'applications interactives', hub: i, phare: true });
-  h += tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', vue: 'video' });
-  for (const d of DOCS) h += tuile({ pic: d.pic, fond: d.fond, nom: d.nom, desc: d.court, href: ouvrir(l[d.cle]), dl: l.fichiers?.[d.cle] ? telecharger(l.fichiers[d.cle]) : null });
+  h += ch.videoGithub ? tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', vue: 'video' })
+                      : tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', href: fichier(`Chapitre ${ch.n}/${ch.video}`) });
+  for (const d of DOCS) h += tuile({ pic: d.pic, fond: d.fond, nom: d.nom, desc: d.court, href: fichier(nomDoc(ch, d.cle)), dl: fichier(nomDoc(ch, d.cle), true) });
   h += tuile({ pic: '📎', fond: 'linear-gradient(145deg,#5f6b7a,#22272e)', nom: 'Annexes', desc: 'revoir les bases', vue: 'annexes' });
-  if (l.defi) h += tuile({ img: l.badge, nom: 'Défi du chapitre', desc: `<b>8/10</b> = badge`, href: `${U}/mod/quiz/view.php?id=${l.defi}`, phare: true });
+  h += defi ? tuile({ img: ch.badge, nom: 'Défi du chapitre', desc: `<b>8/10</b> = badge`, href: `${U}/mod/quiz/view.php?id=${defi}`, phare: true })
+            : tuile({ pic: '🎯', fond: 'linear-gradient(145deg,#9aa0aa,#5f6773)', nom: 'Défi', desc: 'bientôt', href: '#', inactif: true });
   document.getElementById('tuiles').innerHTML = h;
   try { const q = new URLSearchParams(location.search); q.set('ch', ch.n); history.replaceState(null, '', '?' + q.toString()); } catch (e) {}
 }
 const onglets = document.getElementById('onglets');
-onglets.innerHTML = CHAP.map((ch, i) => `<button class="onglet" data-i="${i}"${L[ch.n] ? '' : ' disabled title="bientôt"'}>Chap. ${ch.n}</button>`).join('');
+onglets.innerHTML = CHAP.map((ch, i) => `<button class="onglet" data-i="${i}">Chap. ${ch.n}</button>`).join('') + `<button class="onglet" data-i="${CHAP.length}">📝 Évaluations</button>`;
 onglets.addEventListener('click', e => { const b = e.target.closest('.onglet'); if (b && !b.disabled) afficher(+b.dataset.i); });
 
 // Visualiser : le hub du chapitre s'ouvre dans la page, avec un bouton Retour
@@ -182,17 +200,20 @@ document.getElementById('plein').onclick = () => { const el = document.documentE
 // Vues internes : vidéo du chapitre et liste des annexes
 const vueInterne = document.getElementById('vueInterne'), contenu = document.getElementById('contenuInterne');
 let chCourant = 0;
-function ouvrirVue(type) {
-  const ch = CHAP[chCourant], l = L[ch.n];
+function ouvrirVue(type, enPlace = false) {
+  const ch = CHAP[chCourant];
   if (type === 'video') {
     document.getElementById('titreInterne').textContent = `Vidéo — Chapitre ${ch.n}`;
-    contenu.innerHTML = `<video src="${l.video}" controls autoplay playsinline preload="metadata"></video>`;
-  } else {
+    contenu.innerHTML = `<video src="${ch.videoGithub}" controls autoplay playsinline preload="metadata"></video>`;
+  } else if (type === 'annexes') {
     document.getElementById('titreInterne').textContent = `Annexes de renforcement — Chapitre ${ch.n}`;
-    const f = (code, nom) => `${U}/pluginfile.php/${l.ctxAnnexes}/mod_glossary/attachment/${code}/${l.prefixe}${nom}.pdf`;
+    const f = (nom, sol) => fichier(`Chapitre ${ch.n}/Annexes/R103_Annexe_Chap${ch.n}_${nom}${sol ? '_Corrige' : ''}.pdf`);
     contenu.innerHTML = `<div class="liste"><p class="intro">Revoir les bases : cherchez les exercices sur papier, puis comparez avec la solution.</p>` +
-      l.annexes.map(([titre, code, nom], k) => `<div class="ligne"><span class="num">${k + 1}</span><span class="titreA">${titre}</span>
-        <a href="${f(code, nom)}" target="_blank" rel="noopener">✏️ Exercices</a><a class="sol" href="${f(code, nom + '_Corrige')}" target="_blank" rel="noopener">✅ Solution</a></div>`).join('') + `</div>`;
+      ch.annexes.map(([titre, nom], k) => `<div class="ligne"><span class="num">${k + 1}</span><span class="titreA">${titre}</span>${lien(f(nom), '✏️ Exercices')}${lien(f(nom, true), '✅ Solution', 'sol')}</div>`).join('') + `</div>`;
+  } else {                                        // évaluations : affichées sous les onglets, sans quitter la page
+    document.getElementById('tuiles').innerHTML = `<div class="liste" style="grid-column:1/-1;width:100%;padding:0">` +
+      EVALS.map((e, k) => `<div class="ligne"><span class="num">${k + 1}</span><span class="titreA">${e.titre}</span>${lien(fichier('Évaluations/' + e.sujet), '📄 Sujet')}${lien(fichier('Évaluations/' + e.correction), '✅ Correction', 'sol')}</div>`).join('') + `</div>`;
+    return;
   }
   page.style.display = 'none'; vueInterne.style.display = 'flex';
 }
@@ -201,7 +222,7 @@ document.getElementById('retour2').onclick = fermerVue;
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '8';
+const TB = '9';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
@@ -211,7 +232,7 @@ function signalerHauteur() { const visu = vueHub.style.display === 'flex'; const
 new ResizeObserver(signalerHauteur).observe(document.querySelector('main'));
 addEventListener('resize', signalerHauteur);
 const dem = new URLSearchParams(location.search).get('ch');
-afficher(Math.max(0, CHAP.findIndex(ch => ch.n === dem && L[ch.n])));
+afficher(Math.max(0, CHAP.findIndex(ch => ch.n === dem)));
 </script>
 </body>
 </html>
