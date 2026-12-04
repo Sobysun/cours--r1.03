@@ -49,7 +49,13 @@
 
 <script>
 // Pour ajouter une application : une ligne de plus dans ce tableau (fichier dans le même dossier).
-const V = '18';   // numéro de version : à changer pour forcer le rechargement chez les étudiants
+let V = '18';     // version de secours ; la vraie est lue dans version.json (jamais mis en cache)
+const HUB = '2';   // version de cette page d'accueil
+fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
+  if (j['ch2']) V = j['ch2'];
+  // page d'accueil périmée dans le cache du téléphone : on recharge la nouvelle, sans ajouter de page à l'historique
+  if (j.hub && j.hub !== HUB && !location.search.includes('h=' + j.hub)) location.replace(location.pathname + '?h=' + j.hub);
+}).catch(() => {});
 const APPS = [
   { nom: 'Programmer une découpe', section: 'II.1 · Repères et coordonnées', fichier: 'ch2_coordonnees.html', fond: 'linear-gradient(145deg,#1f8a5a,#0e3d28)',
     svg: `<svg viewBox="0 0 64 64" fill="none">

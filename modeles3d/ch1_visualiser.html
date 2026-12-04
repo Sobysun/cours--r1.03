@@ -49,7 +49,13 @@
 
 <script>
 // Pour ajouter une application : une ligne de plus dans ce tableau (fichier dans le même dossier).
-const V = '6';   // numéro de version : à changer pour forcer le rechargement chez les étudiants
+let V = '6';     // version de secours ; la vraie est lue dans version.json (jamais mis en cache)
+const HUB = '2';   // version de cette page d'accueil
+fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
+  if (j['ch1']) V = j['ch1'];
+  // page d'accueil périmée dans le cache du téléphone : on recharge la nouvelle, sans ajouter de page à l'historique
+  if (j.hub && j.hub !== HUB && !location.search.includes('h=' + j.hub)) location.replace(location.pathname + '?h=' + j.hub);
+}).catch(() => {});
 const APPS = [
   { nom: 'Du m³ au cm³', section: 'I.1 · Unités et conversions', fichier: 'ch1_metre_cube.html', fond: 'linear-gradient(145deg,#2f6fd6,#163a7a)',
     svg: `<svg viewBox="0 0 64 64" fill="none" stroke-linejoin="round">
