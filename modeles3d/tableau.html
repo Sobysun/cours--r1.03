@@ -7,9 +7,6 @@
 <style>
   :root { --fond: transparent; --texte: #1d2433; --doux: #5f6773; --or: #a87a12; --barre: #f4f5f7; --bord: #dfe2e8; --bouton: #ffffff;
           --ombre: 0 6px 16px rgba(20,30,50,.16), 0 1px 3px rgba(20,30,50,.12); --carte: #ffffff; }
-  @media (prefers-color-scheme: dark) {
-    :root { --fond: #121419; --texte: #f3f1ea; --doux: #9aa0aa; --or: #e8c35a; --barre: #181b21; --bord: #2c3039; --bouton: #1f232b;
-            --ombre: 0 8px 22px rgba(0,0,0,.5); --carte: #181b21; } }
   html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: "Segoe UI", system-ui, sans-serif; }
   body { overflow: hidden; }
   #page { position: absolute; inset: 0; overflow-y: auto; }
@@ -21,7 +18,6 @@
   .onglet { font: 600 13.5px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
   .onglet:hover:not(:disabled) { border-color: var(--or); color: var(--or); }
   .onglet.actif { background: var(--or); color: #fff; border-color: var(--or); }
-  @media (prefers-color-scheme: dark) { .onglet.actif { color: #15171d; } }
   .onglet:disabled { opacity: .4; cursor: default; }
   main { max-width: 1000px; margin: 0 auto; padding: 10px 14px 14px; }
   .titre { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
@@ -32,7 +28,7 @@
   details.resume summary::-webkit-details-marker { display: none; }
   details.resume[open] summary { margin-bottom: 2px; }
   details.resume b { color: var(--texte); }
-  #tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; padding: 2px; }
+  #tuiles { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; padding: 2px; }
   .tuile { position: relative; background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
            box-shadow: 0 1px 2px rgba(20,30,50,.06); transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease; }
   .tuile:hover { box-shadow: var(--ombre); transform: translateY(-2px); border-color: var(--or); }
@@ -55,6 +51,8 @@
   #titreHub { flex: 1; text-align: center; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #cadre { flex: 1; border: 0; width: 100%; display: block; background: transparent; }
   @media (max-width: 480px) { h1 { font-size: 17px; } .onglet { padding: 5px 10px; font-size: 13px; } .desc { display: none; } }
+  @media (max-width: 899px) { .desc { display: none; } .tuile { padding: 10px 4px 8px; } }
+  @media (max-width: 639px) { #tuiles { grid-template-columns: repeat(4, 1fr); gap: 6px; } .nom { font-size: 12px; } .pic { width: 40px; height: 40px; font-size: 21px; border-radius: 12px; } .medaille { width: 46px; height: 46px; } .dl { width: 22px; height: 22px; font-size: 11px; top: 3px; right: 3px; } }
 </style>
 </head>
 <body>
@@ -143,16 +141,21 @@ let cadre = null;
 document.getElementById('tuiles').addEventListener('click', e => {
   const b = e.target.closest('[data-hub]'); if (!b) return;
   const ch = CHAP[+b.dataset.hub];
+  // Les applications ont besoin de place : plein écran si possible, sinon nouvel onglet (iPhone).
+  if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { window.open(ch.hub, '_blank', 'noopener'); return; }
+  const el = document.documentElement; (el.requestFullscreen ? el.requestFullscreen() : Promise.resolve(el.webkitRequestFullscreen())).catch(() => {});
   document.getElementById('titreHub').textContent = `Visualiser — Chapitre ${ch.n}`;
   cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true; cadre.src = ch.hub;
   vueHub.appendChild(cadre); page.style.display = 'none'; vueHub.style.display = 'flex'; signalerHauteur();
 });
-document.getElementById('retour').onclick = () => { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; signalerHauteur(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+function fermerHub() { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; signalerHauteur(); }
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && cadre) fermerHub(); });
+document.getElementById('retour').onclick = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); fermerHub(); };
 document.getElementById('plein').onclick = () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
 
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '5';
+const TB = '7';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
