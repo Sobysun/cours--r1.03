@@ -42,7 +42,7 @@
   body.pe .nom { font-size: 16px; }
   body.pe .desc { font-size: 13px; display: block; }
   body.pe details.resume { font-size: 15px; }
-  @media (max-width: 639px) { body.pe .pic { width: 52px; height: 52px; font-size: 26px; } body.pe .desc { display: none; } }
+  @media (max-width: 639px) { body.pe .pic { width: 52px; height: 52px; font-size: 26px; } body.pe .desc { display: none; } body.pe .nom { font-size: 13px; } body.pe .tuile { padding: 14px 3px 12px; } }
   main { max-width: 1000px; margin: 0 auto; padding: 10px 14px 14px; }
   .titre { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
   .titre h2 { margin: 0; font: 600 clamp(18px, 2.6vw, 22px) Georgia, serif; }
@@ -52,7 +52,7 @@
   details.resume summary::-webkit-details-marker { display: none; }
   details.resume[open] summary { margin-bottom: 2px; }
   details.resume b { color: var(--texte); }
-  #tuiles { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; padding: 2px; }
+  #tuiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; padding: 2px; }
   .tuile { position: relative; background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
            box-shadow: 0 1px 2px rgba(20,30,50,.06); transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease; }
   .tuile:hover { box-shadow: var(--ombre); transform: translateY(-2px); border-color: var(--or); }
@@ -104,7 +104,15 @@
   #cadre { flex: 1; border: 0; width: 100%; display: block; background: transparent; }
   @media (max-width: 480px) { h1 { font-size: 17px; } .onglet { padding: 5px 10px; font-size: 13px; } .desc { display: none; } }
   @media (max-width: 899px) { .desc { display: none; } .tuile { padding: 10px 4px 8px; } }
-  @media (max-width: 639px) { #tuiles { grid-template-columns: repeat(4, 1fr); gap: 6px; } .nom { font-size: 12px; } .pic { width: 40px; height: 40px; font-size: 21px; border-radius: 12px; } .medaille { width: 46px; height: 46px; } .dl { width: 22px; height: 22px; font-size: 11px; top: 3px; right: 3px; } }
+  @media (max-width: 639px) { #tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .nom { font-size: 12px; } .pic { width: 40px; height: 40px; font-size: 21px; border-radius: 12px; } .medaille { width: 46px; height: 46px; } .dl { width: 22px; height: 22px; font-size: 11px; top: 3px; right: 3px; } }
+  @media (max-width: 560px) {
+    .ligne { flex-wrap: wrap; row-gap: 6px; padding: 8px 10px; }
+    .ligne .titreA { flex: 1 1 calc(100% - 40px); }
+    .ligne .groupe { flex: 1 1 calc(50% - 6px); }
+    .ligne .groupe button.voir { flex: 1; }
+    body.pe header { padding-top: 40px; }
+    #sortirPE { top: 8px; left: 10px; }
+  }
 </style>
 </head>
 <body>
@@ -224,8 +232,8 @@ document.getElementById('tuiles').addEventListener('click', e => {
   const b = e.target.closest('[data-hub]'); if (!b) return;
   const ch = CHAP[+b.dataset.hub];
   // Les applications ont besoin de place : plein écran si possible, sinon nouvel onglet (iPhone).
-  if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { window.open(ch.hub, '_blank', 'noopener'); return; }
-  if (!enPE()) entrerPE();
+  if (!peDispo && window.top !== window) { window.open(ch.hub, '_blank', 'noopener'); return; }   // iPhone dans UPdago : nouvel onglet
+  if (peDispo && !enPE()) entrerPE();
   document.getElementById('titreHub').textContent = `Visualiser — Chapitre ${ch.n}`;
   cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true; cadre.src = ch.hub;
   vueHub.appendChild(cadre); page.style.display = 'none'; vueHub.style.display = 'flex'; signalerHauteur();
@@ -306,7 +314,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '17';
+const TB = '20';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
