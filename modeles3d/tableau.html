@@ -13,51 +13,48 @@
   html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: "Segoe UI", system-ui, sans-serif; }
   body { overflow: hidden; }
   #page { position: absolute; inset: 0; overflow-y: auto; }
-  header { padding: 14px 18px 0; text-align: center; }
+  header { padding: 10px 14px 0; text-align: center; }
   .ressource { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--doux); }
-  h1 { margin: 4px 0 12px; font: 600 clamp(20px, 3.6vw, 28px) Georgia, serif; }
+  h1 { margin: 2px 0 8px; font: 600 clamp(18px, 3.2vw, 25px) Georgia, serif; }
   h1 b { color: var(--or); font-weight: 600; }
-  #onglets { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--bord); }
-  .onglet { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  #onglets { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--bord); }
+  .onglet { font: 600 13.5px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
   .onglet:hover:not(:disabled) { border-color: var(--or); color: var(--or); }
   .onglet.actif { background: var(--or); color: #fff; border-color: var(--or); }
   @media (prefers-color-scheme: dark) { .onglet.actif { color: #15171d; } }
   .onglet:disabled { opacity: .4; cursor: default; }
-  main { max-width: 980px; margin: 0 auto; padding: 16px 16px 24px; }
-  .titre h2 { margin: 0; font: 600 clamp(19px, 3vw, 24px) Georgia, serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 10px 14px 14px; }
+  .titre { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+  .titre h2 { margin: 0; font: 600 clamp(18px, 2.6vw, 22px) Georgia, serif; }
   .titre .num { color: var(--or); }
-  .resume { color: var(--doux); font-size: 14px; line-height: 1.5; margin: 6px 0 14px; }
-  .resume b { color: var(--texte); }
-  #tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; padding: 2px; }
-  .tuile { background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 12px; display: flex; gap: 12px; align-items: center;
-           box-shadow: 0 1px 2px rgba(20,30,50,.06); transition: box-shadow .15s ease, transform .15s ease; }
-  .tuile:hover { box-shadow: var(--ombre); transform: translateY(-1px); }
-  .pic { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 23px;
-         box-shadow: 0 4px 10px rgba(20,30,50,.18), inset 0 1px 0 rgba(255,255,255,.25); }
-  .corps { flex: 1; min-width: 0; }
-  .nom { font-weight: 700; font-size: 15px; }
-  .desc { color: var(--doux); font-size: 12.5px; margin: 1px 0 7px; line-height: 1.3; }
-  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-  .actions a, .actions button { font: 600 13px "Segoe UI", system-ui, sans-serif; text-decoration: none; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
-  .actions a:hover, .actions button:hover { border-color: var(--or); color: var(--or); }
-  .tuile.grande { grid-column: 1 / -1; border-color: color-mix(in srgb, var(--or) 45%, var(--bord)); background: linear-gradient(120deg, color-mix(in srgb, var(--or) 12%, var(--carte)), var(--carte) 70%); }
-  .tuile.grande .nom { font-size: 17px; }
-  .tuile.grande button { background: var(--or); color: #fff; border-color: var(--or); }
-  @media (prefers-color-scheme: dark) { .tuile.grande button { color: #15171d; } }
-  .tuile.defi { grid-column: 1 / -1; }
-  .medaille { flex: 0 0 auto; width: 74px; height: 74px; filter: drop-shadow(0 4px 8px rgba(20,30,50,.3)); transition: transform .3s ease; }
-  .tuile.defi:hover .medaille { transform: rotate(-8deg) scale(1.06); }
-  .tuile.defi .desc b { color: var(--or); }
-  .tuile.defi .actions a { background: var(--or); color: #fff; border-color: var(--or); }
-  @media (prefers-color-scheme: dark) { .tuile.defi .actions a { color: #15171d; } }
-  .note { margin-top: 14px; color: var(--doux); font-size: 12px; text-align: center; }
+  details.resume { color: var(--doux); font-size: 13.5px; line-height: 1.45; margin: 4px 0 12px; }
+  details.resume summary { cursor: pointer; color: var(--or); font-weight: 600; font-size: 13px; list-style: none; }
+  details.resume summary::-webkit-details-marker { display: none; }
+  details.resume[open] summary { margin-bottom: 2px; }
+  details.resume b { color: var(--texte); }
+  #tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; padding: 2px; }
+  .tuile { position: relative; background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+           box-shadow: 0 1px 2px rgba(20,30,50,.06); transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease; }
+  .tuile:hover { box-shadow: var(--ombre); transform: translateY(-2px); border-color: var(--or); }
+  .tuile .couvre { position: absolute; inset: 0; border-radius: 14px; z-index: 1; background: none; border: 0; cursor: pointer; }
+  .pic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 25px; box-shadow: 0 4px 10px rgba(20,30,50,.2), inset 0 1px 0 rgba(255,255,255,.25); }
+  .medaille { width: 54px; height: 54px; margin: -4px 0; filter: drop-shadow(0 3px 6px rgba(20,30,50,.3)); transition: transform .3s ease; }
+  .tuile:hover .medaille { transform: rotate(-8deg) scale(1.06); }
+  .nom { font-weight: 700; font-size: 13.5px; line-height: 1.2; }
+  .desc { color: var(--doux); font-size: 11.5px; line-height: 1.2; margin-top: -3px; }
+  .dl { position: absolute; top: 6px; right: 6px; z-index: 2; width: 26px; height: 26px; display: grid; place-items: center; font-size: 13px; text-decoration: none; color: var(--doux);
+        background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; }
+  .dl:hover { color: var(--or); border-color: var(--or); }
+  .tuile.phare { border-color: color-mix(in srgb, var(--or) 55%, var(--bord)); background: linear-gradient(160deg, color-mix(in srgb, var(--or) 14%, var(--carte)), var(--carte) 75%); }
+  .tuile.phare .desc b { color: var(--or); }
+  .note { margin: 10px 0 0; color: var(--doux); font-size: 11.5px; text-align: center; }
   #vueHub { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--fond); }
   #barre { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: var(--barre); border-bottom: 1px solid var(--bord); border-radius: 10px 10px 0 0; }
   #barre button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
   #barre button:hover { border-color: var(--or); color: var(--or); }
   #titreHub { flex: 1; text-align: center; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #cadre { flex: 1; border: 0; width: 100%; display: block; background: transparent; }
-  @media (max-width: 480px) { .tuile { padding: 10px; } .pic { width: 40px; height: 40px; font-size: 20px; } }
+  @media (max-width: 480px) { h1 { font-size: 17px; } .onglet { padding: 5px 10px; font-size: 13px; } .desc { display: none; } }
 </style>
 </head>
 <body>
@@ -69,9 +66,9 @@
   </header>
   <main>
     <div class="titre"><h2 id="titre"></h2></div>
-    <p class="resume" id="resume"></p>
+    <details class="resume" id="resume"></details>
     <div id="tuiles"></div>
-    <p class="note">« Ouvrir » affiche le document dans un nouvel onglet · « ⬇ » l'enregistre sur votre appareil</p>
+    <p class="note">Touchez une tuile pour l'ouvrir · ⬇ enregistre le PDF sur votre appareil</p>
   </main>
 </div>
 <div id="vueHub">
@@ -105,32 +102,34 @@ const c = new URLSearchParams(location.search).get('c') || 'test';
 const L = COURS[c] || {};
 
 const DOCS = [
-  { cle: 'cours', nom: 'Cours', desc: 'cours développé, fiche de synthèse, formules', pic: '📘', fond: 'linear-gradient(145deg,#2f6fd6,#16305e)' },
-  { cle: 'td', nom: 'TD', desc: 'exercices faits en séance, au tableau', pic: '✏️', fond: 'linear-gradient(145deg,#d6862f,#5e3416)' },
-  { cle: 'cahier', nom: "Cahier d'entraînement", desc: 'plus de 45 exercices à faire chez soi', pic: '📒', fond: 'linear-gradient(145deg,#2fae6a,#14492d)' },
-  { cle: 'corrige', nom: 'Corrigé du cahier', desc: 'à lire seulement après avoir cherché', pic: '✅', fond: 'linear-gradient(145deg,#7a5fd6,#2e1f5e)' },
+  { cle: 'cours', nom: 'Cours', desc: 'cours développé, fiche de synthèse, formules', court: 'cours et formules', pic: '📘', fond: 'linear-gradient(145deg,#2f6fd6,#16305e)' },
+  { cle: 'td', nom: 'TD', desc: 'exercices faits en séance, au tableau', court: 'exercices en séance', pic: '✏️', fond: 'linear-gradient(145deg,#d6862f,#5e3416)' },
+  { cle: 'cahier', nom: 'Cahier', desc: 'plus de 45 exercices à faire chez soi', court: 'à faire chez soi', pic: '📒', fond: 'linear-gradient(145deg,#2fae6a,#14492d)' },
+  { cle: 'corrige', nom: 'Corrigé', desc: 'à lire seulement après avoir cherché', court: 'après avoir cherché', pic: '✅', fond: 'linear-gradient(145deg,#7a5fd6,#2e1f5e)' },
 ];
 const ouvrir = id => `${U}/mod/resource/view.php?id=${id}&redirect=1`;
 const telecharger = f => `${U}/pluginfile.php/${f}?forcedownload=1`;
 const lien = (h, t, titre = '') => `<a href="${h}" target="_blank" rel="noopener"${titre ? ` title="${titre}"` : ''}>${t}</a>`;
 
-function tuile(pic, fond, nom, desc, actions, classe = '') {
-  return `<div class="tuile ${classe}"><div class="pic" style="background:${fond}">${pic}</div>
-    <div class="corps"><div class="nom">${nom}</div><div class="desc">${desc}</div><div class="actions">${actions}</div></div></div>`;
+function tuile({ pic, fond, img, nom, desc, href, hub, dl, phare }) {
+  const icone = img ? `<img class="medaille" src="${img}" alt="">` : `<div class="pic" style="background:${fond}">${pic}</div>`;
+  const ouvre = hub !== undefined ? `<button class="couvre" data-hub="${hub}" aria-label="${nom}"></button>`
+                                  : `<a class="couvre" href="${href}" target="_blank" rel="noopener" aria-label="${nom}"></a>`;
+  const tele = dl ? `<a class="dl" href="${dl}" target="_blank" rel="noopener" title="Télécharger le PDF" aria-label="Télécharger ${nom}">⬇</a>` : '';
+  return `<div class="tuile${phare ? ' phare' : ''}">${ouvre}${tele}${icone}<div class="nom">${nom}</div><div class="desc">${desc}</div></div>`;
 }
 function afficher(i) {
   const ch = CHAP[i], l = L[ch.n];
   document.querySelectorAll('.onglet').forEach((b, k) => b.classList.toggle('actif', k === i));
   document.getElementById('titre').innerHTML = `<span class="num">Chapitre ${ch.n}</span> — ${ch.nom}`;
-  document.getElementById('resume').innerHTML = ch.resume || '';
-  let h = tuile('🔭', 'linear-gradient(145deg,#e8c35a,#7a5a12)', 'Visualiser', 'manipulez les notions du chapitre avec les applications interactives',
-    `<button data-hub="${i}">Ouvrir les applications</button>`, 'grande');
-  h += tuile('🎬', 'linear-gradient(145deg,#c0392b,#4a0f0a)', 'Vidéo du chapitre', 'la bande-annonce, environ 2 minutes', lien(`${U}/course/section.php?id=${l.section}`, '▶ Regarder'));
-  for (const d of DOCS) h += tuile(d.pic, d.fond, d.nom, d.desc, lien(ouvrir(l[d.cle]), 'Ouvrir') + (l.fichiers?.[d.cle] ? lien(telecharger(l.fichiers[d.cle]), '⬇', 'Télécharger le PDF') : ''));
-  h += tuile('📎', 'linear-gradient(145deg,#5f6b7a,#22272e)', 'Annexes de renforcement', 'fiches pour revoir les bases, avec corrigés', lien(`${U}/mod/glossary/view.php?id=${l.annexes}`, 'Ouvrir'));
-  if (l.defi) h += `<div class="tuile defi"><img class="medaille" src="${l.badge}" alt="Badge ${l.nomBadge}">
-    <div class="corps"><div class="nom">🎯 Défi du chapitre</div><div class="desc">10 questions au hasard · tentatives illimitées · <b>8/10</b> débloque le badge « ${l.nomBadge} »</div>
-    <div class="actions">${lien(`${U}/mod/quiz/view.php?id=${l.defi}`, 'Relever le défi')}</div></div></div>`;
+  const res = document.getElementById('resume');
+  res.innerHTML = ch.resume ? `<summary>🎯 Objectifs et prérequis</summary>${ch.resume}` : '';
+  res.open = innerWidth >= 700;
+  let h = tuile({ pic: '🔭', fond: 'linear-gradient(145deg,#e8c35a,#7a5a12)', nom: 'Visualiser', desc: 'applications interactives', hub: i, phare: true });
+  h += tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', href: `${U}/course/section.php?id=${l.section}` });
+  for (const d of DOCS) h += tuile({ pic: d.pic, fond: d.fond, nom: d.nom, desc: d.court, href: ouvrir(l[d.cle]), dl: l.fichiers?.[d.cle] ? telecharger(l.fichiers[d.cle]) : null });
+  h += tuile({ pic: '📎', fond: 'linear-gradient(145deg,#5f6b7a,#22272e)', nom: 'Annexes', desc: 'revoir les bases', href: `${U}/mod/glossary/view.php?id=${l.annexes}` });
+  if (l.defi) h += tuile({ img: l.badge, nom: 'Défi du chapitre', desc: `<b>8/10</b> = badge`, href: `${U}/mod/quiz/view.php?id=${l.defi}`, phare: true });
   document.getElementById('tuiles').innerHTML = h;
   try { const q = new URLSearchParams(location.search); q.set('ch', ch.n); history.replaceState(null, '', '?' + q.toString()); } catch (e) {}
 }
@@ -146,17 +145,22 @@ document.getElementById('tuiles').addEventListener('click', e => {
   const ch = CHAP[+b.dataset.hub];
   document.getElementById('titreHub').textContent = `Visualiser — Chapitre ${ch.n}`;
   cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true; cadre.src = ch.hub;
-  vueHub.appendChild(cadre); page.style.display = 'none'; vueHub.style.display = 'flex';
+  vueHub.appendChild(cadre); page.style.display = 'none'; vueHub.style.display = 'flex'; signalerHauteur();
 });
-document.getElementById('retour').onclick = () => { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+document.getElementById('retour').onclick = () => { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; signalerHauteur(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
 document.getElementById('plein').onclick = () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
 
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '3';
+const TB = '5';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
+// Hauteur : la page parente (UPdago) peut ajuster le cadre à la taille exacte du contenu.
+function signalerHauteur() { const visu = vueHub.style.display === 'flex'; const hcont = visu ? 680 : Math.ceil(document.querySelector('main').getBoundingClientRect().bottom + page.scrollTop + 4);
+  try { parent.postMessage({ r103: 'hauteur', h: hcont }, '*'); } catch (e) {} }
+new ResizeObserver(signalerHauteur).observe(document.querySelector('main'));
+addEventListener('resize', signalerHauteur);
 const dem = new URLSearchParams(location.search).get('ch');
 afficher(Math.max(0, CHAP.findIndex(ch => ch.n === dem && L[ch.n])));
 </script>
