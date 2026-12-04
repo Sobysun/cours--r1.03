@@ -5,26 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>R1.03 · Visualiser — Chapitre V</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #0b0c10; color: #f3f1ea; font-family: "Segoe UI", system-ui, sans-serif; overflow: hidden; }
-  #accueil { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px;
-             background: radial-gradient(ellipse at 50% 35%, #1a1d26 0%, #0b0c10 70%); }
-  .chapitre { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #8a8f99; }
+  :root { --fond: transparent; --texte: #1d2433; --doux: #5f6773; --or: #a87a12; --barre: #f4f5f7; --bord: #dfe2e8; --bouton: #ffffff;
+          --ombre: 0 6px 16px rgba(20,30,50,.16), 0 1px 3px rgba(20,30,50,.12); --carte: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #121419; --texte: #f3f1ea; --doux: #9aa0aa; --or: #e8c35a; --barre: #181b21; --bord: #2c3039; --bouton: #1f232b;
+            --ombre: 0 8px 22px rgba(0,0,0,.5); --carte: #181b21; } }
+  html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  #accueil { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; }
+  .chapitre { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--doux); }
   h1 { margin: 0; font: 600 clamp(22px, 4vw, 30px) Georgia, serif; text-align: center; }
-  h1 b { color: #e8c35a; font-weight: 600; }
-  .consigne { color: #8a8f99; font-size: 14px; margin: 2px 0 22px; text-align: center; }
-  #apps { display: flex; gap: clamp(14px, 4vw, 44px); justify-content: center; max-width: 100%; overflow-x: auto; padding: 6px 4px 10px; }
+  h1 b { color: var(--or); font-weight: 600; }
+  .consigne { color: var(--doux); font-size: 14px; margin: 2px 0 22px; text-align: center; }
+  #apps { display: flex; gap: clamp(14px, 4vw, 44px); justify-content: center; max-width: 100%; overflow-x: auto; padding: 6px 4px 14px; }
   .app { display: flex; flex-direction: column; align-items: center; gap: 8px; width: clamp(78px, 19vw, 130px); background: none; border: 0; color: inherit; cursor: pointer; padding: 0; font: inherit; }
-  .icone { width: clamp(64px, 16vw, 104px); aspect-ratio: 1; border-radius: 24%; display: grid; place-items: center; box-shadow: 0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
-           transition: transform .15s ease; }
+  .icone { width: clamp(64px, 16vw, 104px); aspect-ratio: 1; border-radius: 24%; display: grid; place-items: center; box-shadow: var(--ombre), inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.08);
+           transition: transform .15s ease, box-shadow .15s ease; }
   .icone svg { width: 72%; height: 72%; }
   .app:hover .icone, .app:focus-visible .icone { transform: translateY(-3px) scale(1.04); }
   .app:active .icone { transform: scale(.94); }
   .nom { font-size: clamp(12.5px, 2.4vw, 15px); font-weight: 600; text-align: center; line-height: 1.25; }
-  .section { font-size: clamp(10.5px, 2vw, 12.5px); color: #8a8f99; text-align: center; line-height: 1.25; margin-top: -4px; }
-  #vueApp { position: absolute; inset: 0; display: none; flex-direction: column; background: #0b0c10; }
-  #barre { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: #111318; border-bottom: 1px solid #23262e; }
-  #barre button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: #f3f1ea; background: #1b1e25; border: 1px solid #2c3039; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
-  #barre button:hover { border-color: #e8c35a; }
+  .section { font-size: clamp(10.5px, 2vw, 12.5px); color: var(--doux); text-align: center; line-height: 1.25; margin-top: -4px; }
+  #vueApp { position: absolute; inset: 0; display: none; flex-direction: column; background: #0b0c10; border-radius: 10px; overflow: hidden; }
+  #barre { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: var(--barre); color: var(--texte); border-bottom: 1px solid var(--bord); }
+  #barre button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  #barre button:hover { border-color: var(--or); color: var(--or); }
   #titreApp { flex: 1; text-align: center; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #cadre { flex: 1; border: 0; width: 100%; display: block; background: #0b0c10; }
   @media (max-width: 480px) { #barre button { padding: 6px 9px; font-size: 13px; } #plein span { display: none; } }
@@ -50,7 +54,7 @@
 <script>
 // Pour ajouter une application : une ligne de plus dans ce tableau (fichier dans le même dossier).
 let V = '1';     // version de secours ; la vraie est lue dans version.json (jamais mis en cache)
-const HUB = '2';   // version de cette page d'accueil
+const HUB='3';   // version de cette page d'accueil
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j['ch5']) V = j['ch5'];
   // page d'accueil périmée dans le cache du téléphone : on recharge la nouvelle, sans ajouter de page à l'historique
