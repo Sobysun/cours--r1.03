@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R1.03 · Chapitre II — Le travail d'une force</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0c10; color: #f3f1ea; font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
+  #vue { position: fixed; inset: 0; }
+  #vue canvas { display: block; touch-action: none; }
+  .etiquettes { position: absolute; inset: 0; pointer-events: none; }
+  .cote { color: #f3f1ea; font: 600 14px "Segoe UI", system-ui, sans-serif; background: rgba(11,12,16,.55); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  header { position: fixed; top: 0; left: 0; right: 0; padding: 12px 18px; display: flex; justify-content: space-between; align-items: baseline; pointer-events: none;
+           font: 14px "Segoe UI", system-ui, sans-serif; color: #9aa0aa; }
+  header b { color: #e8c35a; font-weight: 600; }
+  #bas { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(900px, 94vw); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #legende { background: rgba(0,0,0,.62); border-radius: 10px; padding: 12px 20px; font-size: clamp(16px, 2.1vw, 22px); line-height: 1.45; text-align: center; }
+  #legende b { color: #fff; }
+  .nav { display: flex; align-items: center; gap: 10px; font: 14px "Segoe UI", system-ui, sans-serif; }
+  .nav button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .nav button { white-space: nowrap; }
+  .nav .point { width: 12px; height: 12px; border-radius: 50%; background: #2c3039; border: none !important; padding: 0 !important; }
+  .nav .point.actif { background: #e8c35a; }
+  .nav .point { background: #3a3f4a; }
+  @media (max-width: 640px) { header span:last-child { display: none; } header { font-size: 13px; } .aide { display: none; } .nav { gap: 6px; } .nav button { padding: 7px 10px; } body.longue #points { display: none !important; } }
+  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
+  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
+  .nom { font: 700 15px Georgia, serif; padding: 1px 7px; border-radius: 5px; background: rgba(11,12,16,.7); }
+  .c-a3 { color: #6fa3ff; } .c-a2b { color: #5fd39a; } .c-ab2 { color: #ffa45e; } .c-b3 { color: #ffd166; }
+  .reglages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; font: 14px 'Segoe UI', system-ui, sans-serif; background: rgba(0,0,0,.45); border-radius: 10px; padding: 8px 14px; }
+  .reglages label { display: flex; align-items: center; gap: 6px; }
+  .reglages input[type=range] { width: 120px; accent-color: #e8c35a; }
+  .reglages button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  #verif { font: 15px Georgia, serif; text-align: center; color: #d9d6cc; }
+  body.mode-special #prec, body.mode-special #suiv, body.mode-special #points, body.mode-special #rejouer { visibility: hidden; }
+  @media (max-width: 640px) { .reglages input[type=range] { width: 90px; } #verif { font-size: 13px; } }
+  #echelle { position: fixed; right: 14px; top: 64px; list-style: none; margin: 0; padding: 8px 10px; background: rgba(0,0,0,.45); border-radius: 10px; font: 13px 'Segoe UI', system-ui, sans-serif; color: #9aa0aa; }
+  #echelle li { padding: 3px 4px; cursor: pointer; border-left: 3px solid transparent; }
+  #echelle li span { color: #6e737d; margin-left: 6px; font-size: 12px; }
+  #echelle li.ici { color: #fff; border-left-color: #e8c35a; }
+  #echelle li.ici span { color: #e8c35a; }
+  @media (max-width: 640px) { #echelle { top: 60px; right: 6px; font-size: 11px; padding: 4px 6px; } #echelle li span { display: none; } }
+  .note { font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #fff; background: rgba(11,12,16,.78); border: 1px solid rgba(232,195,90,.7); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+  #barre { display: flex; align-items: center; gap: 8px; font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; }
+  #barre i { display: block; height: 6px; border: 2px solid #f3f1ea; border-top: none; }
+  @media (max-width: 640px) { .note { font-size: 11px; padding: 1px 5px; } }
+  #credits { position: fixed; left: 10px; bottom: 6px; z-index: 3; font: 11px 'Segoe UI', system-ui, sans-serif; color: #8a8f99; max-width: min(520px, 90vw); }
+  #credits summary { cursor: pointer; }
+  #credits ul { margin: 6px 0 0; padding: 8px 10px 8px 22px; background: rgba(16,18,22,.94); border: 1px solid #333842; border-radius: 6px; line-height: 1.5; color: #c9ccd2; }
+  #credits a { color: #e8b923; }
+  @media (max-width: 640px) { #credits { bottom: auto; top: 30px; left: 18px; } }
+  .aide { position: fixed; top: 38px; left: 18px; font: 12.5px "Segoe UI", system-ui, sans-serif; color: #6e737d; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="vue"></div>
+<header><span><b>R1.03</b> · Chapitre II — Produit scalaire</span><span>IUT d'Angoulême · GMP</span></header>
+<div class="aide">Faites tourner le modèle avec la souris ou un doigt · molette ou pincement pour zoomer</div>
+<div id="bas">
+  <div id="legende"></div>
+  <div id="jouer" class="reglages" style="display:none">
+    <label>F <input id="iF" type="range" min="50" max="400" step="10" value="200"><span id="vF">200 N</span></label>
+    <label>α <input id="iA" type="range" min="0" max="180" step="5" value="30"><span id="vA">30°</span></label>
+    <label>d <input id="iD" type="range" min="1" max="6" step="0.5" value="5"><span id="vD">5,0 m</span></label>
+    <button id="tirer">▶ Tirer</button>
+  </div>
+  <div id="equation"></div>
+  <div id="retenir"></div>
+  <style>
+    #equation { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); text-align: center; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.5); border-radius: 12px; padding: 7px 22px 8px; white-space: nowrap; z-index: 2; }
+    #equation .eq { font: 600 23px Georgia, serif; color: #f3f1ea; margin: 2px 0; }
+    #equation .eq.gris { color: #8a8f99; font-size: 19px; }
+    #equation .vive { font-variant-numeric: tabular-nums; }
+    #equation .sous { font: 14px 'Segoe UI', system-ui, sans-serif; color: #b9bcc4; margin-top: 2px; }
+    #retenir { position: fixed; right: 14px; top: 150px; width: 340px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; max-height: calc(100vh - 380px); overflow-y: auto; }
+    #retenir .titre { font-weight: 600; color: #e8c35a; margin-bottom: 4px; }
+    #retenir .rnote { color: #b9bcc4; padding: 3px 0 3px 10px; border-left: 2px solid #2c3039; margin: 3px 0; }
+    #retenir .rnote.neuve { color: #f3f1ea; border-left-color: #e8c35a; }
+    #retenir .rnote b { color: #f3f1ea; }
+    .reglages button#tirer { border-color: #e8c35a; color: #e8c35a; }
+    @media (max-aspect-ratio: 1/1) {
+      #equation { top: 64px; padding: 4px 10px; max-width: 94vw; white-space: normal; } #equation .eq { font-size: 15px; } #equation .eq.gris { font-size: 13px; } #equation .sous { font-size: 11.5px; }
+      #retenir { top: 30px; right: 8px; width: auto; max-width: 70vw; font-size: 12.5px; padding: 4px 9px; cursor: pointer; max-height: 60vh; }
+      #retenir .rnote { display: none; } #retenir.ouvert .rnote { display: block; } #retenir .titre { margin: 0; } #retenir .titre::after { content: ' ▾'; }
+      .reglages input[type=range] { width: 70px; }
+    }
+  </style>
+
+  <div class="nav">
+    <button id="prec">◀ Précédent</button>
+    <span id="points" style="display:flex;gap:8px"></span>
+    <button id="suiv">Suivant ▶</button>
+    <button id="rejouer">↺ Rejouer</button>
+  </div>
+</div>
+<script>(()=>{var g=(n,a=0)=>{let i=Math.abs(n)<.05&&a===0?0:n;return(a?i.toFixed(a):String(Math.round(i))).replace(".",",").replace(/^-/,"\u2212")},oe=n=>n<=0?0:n>=1?1:n*n*(3-2*n);document.querySelector(".aide").textContent="Suivez les \xE9tapes avec les boutons du bas";var Q="#e8c35a",fe="#f3f1ea",C="#8a8f99",ce="#ff8a3c",re="#4d9bff",q="#5fd38d",Z="#ff4a3c",u=n=>document.getElementById(n),X=u("vue"),J=document.createElement("canvas");X.appendChild(J);var e=J.getContext("2d"),M=0,O=0,z=1;function le(){z=Math.min(2,devicePixelRatio||1),M=X.clientWidth,O=X.clientHeight,J.width=M*z,J.height=O*z,J.style.width=M+"px",J.style.height=O+"px"}addEventListener("resize",le);"ResizeObserver"in window&&new ResizeObserver(le).observe(X);var S=200,$=30,F=5,W=0,y=null,r=0,ee=performance.now(),N=[],te=u("equation"),_=u("retenir");document.body.append(te,_);var me=["Le <b>travail</b> d'une force mesure ce qu'elle apporte au d\xE9placement ; il s'exprime en <b>joules</b> (1 J = 1 N\xB7m).","Seule la <b>projection de F sur le d\xE9placement</b> travaille : F cos \u03B1. La partie perpendiculaire ne fait pas avancer.","<b>Produit scalaire</b> : W = F \xB7 d = \u2016F\u2016 \xD7 \u2016d\u2016 \xD7 cos \u03B1.","Avec les <b>coordonn\xE9es</b> : F \xB7 d = F<sub>x</sub> d<sub>x</sub> + F<sub>y</sub> d<sub>y</sub>.","Si \u03B1 = 90\xB0, F \xB7 d = 0 : les vecteurs sont <b>orthogonaux</b>. Si \u03B1 < 90\xB0, W > 0 (force <b>motrice</b>) ; si \u03B1 > 90\xB0, W < 0 (force <b>r\xE9sistante</b>).",null],U=[{txt:"Un chariot d'atelier tir\xE9 par une corde inclin\xE9e : la force <b>F</b> (200 N) le d\xE9place de <b>d</b> (5 m)."},{txt:"On d\xE9compose F : la partie <b>le long du d\xE9placement</b> fait avancer le chariot, la partie <b>verticale</b> ne fait que le soulager."},{txt:"Le <b>travail</b> de F est le <b>produit scalaire</b> F \xB7 d : il se cumule pendant que le chariot avance."},{txt:"Le m\xEAme calcul <b>avec les coordonn\xE9es</b> des deux vecteurs donne le m\xEAme r\xE9sultat."},{txt:"On fait varier l'angle \u03B1 : le travail est <b>maximal</b> \xE0 0\xB0, <b>nul</b> \xE0 90\xB0, <b>n\xE9gatif</b> au-del\xE0."},{txt:"<b>\xC0 vous de jouer</b> : r\xE9glez F, \u03B1 et d, puis <b>Tirer</b>."}],Me=u("legende"),be=u("points");be.innerHTML=U.map((n,a)=>`<button class="point" aria-label="\xC9tape ${a+1}"></button>`).join("");var ue=[...be.children];function D(n){r=Math.max(0,Math.min(U.length-1,n)),Me.innerHTML=U[r].txt,ue.forEach((i,c)=>i.classList.toggle("actif",c===r)),u("prec").disabled=r===0,u("suiv").disabled=r===U.length-1,ee=performance.now(),N=[],r<5&&(S=200,$=30,F=5),W=0,y=null,(r===0||r===2)&&(y={t0:ee+900,de:0,a:F,duree:4.5}),r===3&&(W=F);let a=me.slice(0,r+1).filter(Boolean);_.innerHTML='<div class="titre">\u{1F4CC} \xC0 retenir</div>'+a.map((i,c)=>`<div class="rnote${c===a.length-1&&r<5?" neuve":""}">${i}</div>`).join(""),u("jouer").style.display=r===5?"flex":"none",V()}u("prec").onclick=()=>D(r-1);u("suiv").onclick=()=>D(r+1);u("rejouer").onclick=()=>D(0);ue.forEach((n,a)=>n.onclick=()=>D(a));_.addEventListener("click",()=>_.classList.toggle("ouvert"));var ne=u("iF"),ae=u("iA"),ie=u("iD");function V(){ne.value=S,ae.value=$,ie.value=F,u("vF").textContent=S+" N",u("vA").textContent=$+"\xB0",u("vD").textContent=g(F,1)+" m"}ne.oninput=()=>{S=+ne.value,V()};ae.oninput=()=>{$=+ae.value,V()};ie.oninput=()=>{F=+ie.value,W=Math.min(W,F),V()};u("tirer").onclick=()=>{W=0,y={t0:performance.now()+200,de:0,a:F,duree:1+F*.7}};function pe(n){let a=$*Math.PI/180,i=Math.cos(a),c=S*F*i,l=S*i,s=S*Math.sin(a),d=S*i*W,h=o=>o>.5?q:o<-.5?Z:"#b9bcc4",t="";r===0&&(t='<div class="eq">F = 200 N &nbsp; \u03B1 = 30\xB0 &nbsp; d = 5 m</div>'),r===1&&(t=`<div class="eq"><span style="color:${q}">F cos \u03B1</span> = 200 \xD7 cos 30\xB0 \u2248 ${g(l,1)} N</div><div class="eq gris">F sin \u03B1 = 200 \xD7 sin 30\xB0 = ${g(s,0)} N</div>`),r===2&&(t=`<div class="eq">W = F \xB7 d = \u2016F\u2016 \xD7 \u2016d\u2016 \xD7 cos \u03B1</div><div class="eq">= 200 \xD7 5 \xD7 cos 30\xB0 \u2248 <span class="vive" style="color:${h(d)}">${g(d)} J</span></div>`),r===3&&(t=`<div class="eq">F = ( ${g(l,1)} ; ${g(s,0)} ) &nbsp; d = ( 5 ; 0 )</div><div class="eq">F \xB7 d = ${g(l,1)} \xD7 5 + ${g(s,0)} \xD7 0 \u2248 <span class="vive" style="color:${q}">${g(c)} J</span></div>`),r===4&&(t=`<div class="eq">W = 200 \xD7 5 \xD7 cos ${Math.round($)}\xB0 = <span class="vive" style="color:${h(c)}">${g(c)} J</span></div><div class="sous">${Math.abs($-90)<1?"F \u22A5 d : produit scalaire <b>nul</b>":$<90?"force <b>motrice</b> (W > 0)":"force <b>r\xE9sistante</b> (W < 0)"}</div>`),r===5&&(t=`<div class="eq">W = ${S} \xD7 ${g(F,1)} \xD7 cos ${$}\xB0 = <span class="vive" style="color:${h(c)}">${g(c)} J</span></div><div class="sous">d\xE9j\xE0 fourni : ${g(d)} J</div>`),te.innerHTML!==t&&(te.innerHTML=t)}var f=100,he=0,m=0,L=n=>he+n*f;function P(n,a,i,c=fe,l=14,s="center",d=600){e.fillStyle=c,e.font=`${d} ${l}px "Segoe UI", system-ui, sans-serif`,e.textAlign=s,e.textBaseline="middle",e.fillText(n,a,i)}function p(n,a,i,c,l,s=1,d=null){e.strokeStyle=l,e.lineWidth=s,e.setLineDash(d||[]),e.beginPath(),e.moveTo(n,a),e.lineTo(i,c),e.stroke(),e.setLineDash([])}function j(n,a,i,c,l,s=3){let d=Math.hypot(i-n,c-a);if(d<2)return;let h=Math.atan2(c-a,i-n),t=Math.min(14,d*.45);p(n,a,i-t*.7*Math.cos(h),c-t*.7*Math.sin(h),l,s),e.fillStyle=l,e.beginPath(),e.moveTo(i,c),e.lineTo(i-t*Math.cos(h-.4),c-t*Math.sin(h-.4)),e.lineTo(i-t*Math.cos(h+.4),c-t*Math.sin(h+.4)),e.fill()}function H(n,a,i,c,l="rgba(11,12,16,.85)"){e.font='700 14px "Segoe UI", system-ui, sans-serif';let s=e.measureText(n).width+14;e.fillStyle=l,e.beginPath(),e.roundRect(a-s/2,i-11,s,22,7),e.fill(),P(n,a,i,c,14,"center",700)}function Fe(n,a,i){let c=1*i,l=.78*i,s=.09*i,d=n-c;e.fillStyle="rgba(0,0,0,.35)",e.beginPath(),e.ellipse(n-c/2,a+3,c*.55,6,0,0,Math.PI*2),e.fill();let h=e.createLinearGradient(0,a-l,0,a-2*s);h.addColorStop(0,"#d8382c"),h.addColorStop(1,"#9e2219"),e.fillStyle=h,e.beginPath(),e.roundRect(d,a-l-2*s,c,l,6),e.fill();for(let t=1;t<4;t++){let o=a-2*s-l+t*l/4;p(d+6,o,n-6,o,"rgba(0,0,0,.35)",1.5),e.fillStyle="#c9ced5",e.fillRect(n-c/2-14,o-l/8-2,28,4)}e.fillStyle="#c9ced5",e.fillRect(d,a-l-2*s-6,c,6),p(d-4,a-l-2*s-2,d-16,a-l-2*s-30,"#9aa2ac",4),p(d-16,a-l-2*s-30,d+10,a-l-2*s-30,"#9aa2ac",4);for(let t of[d+s*1.6,n-s*1.6]){e.fillStyle="#20232a",e.beginPath(),e.arc(t,a-s,s,0,Math.PI*2),e.fill(),e.fillStyle="#8f969f",e.beginPath(),e.arc(t,a-s,s*.45,0,Math.PI*2),e.fill();let o=W/.09;for(let R=0;R<3;R++){let w=o+R*2.094;p(t,a-s,t+s*.8*Math.cos(w),a-s+s*.8*Math.sin(w),"#555b63",2)}}return e.fillStyle="#c9ced5",e.beginPath(),e.arc(n+2,a-2*s-l*.5,5,0,Math.PI*2),e.fill(),[n+2,a-2*s-l*.5]}function Se(n){e.setTransform(z,0,0,z,0,0),e.clearRect(0,0,M,O);let a=u("bas").getBoundingClientRect().top,i=M<O,c=i?M-40:Math.min(M*.62,M-460);f=c/7.2,he=i?20+f*1.1:Math.max(40,(M-420-c)/2)+f*1.55,m=i?a-110:Math.min(a-70,140+f*3.4);let l=$*Math.PI/180,s=f*1.25/200,d=e.createLinearGradient(0,m,0,m+60);d.addColorStop(0,"#2a2d33"),d.addColorStop(1,"#16181c"),e.fillStyle=d,e.fillRect(0,m,M,60),p(0,m,M,m,"#4a4f58",2);for(let v=0;v<=7;v++)p(L(v),m+4,L(v),m+14,"#6e737d",1.5),P(`${v} m`,L(v),m+26,C,12,"center",500);let h=f*.95,[t,o]=Fe(L(W),m,h),R=Math.cos(l),w=-Math.sin(l);p(t,o,t+R*f*2.2,o+w*f*2.2,"#c9b48a",3);for(let v=0;v<14;v++){let b=v/14;p(t+R*f*2.2*b,o+w*f*2.2*b,t+R*f*2.2*(b+.035),o+w*f*2.2*(b+.035)+2,"#8a7a58",1)}let E=S*Math.cos(l)*s,A=S*Math.sin(l)*s;r>=1&&(p(t+E,o-A,t+E,o,"rgba(255,255,255,.55)",1.4,[5,4]),j(t,o,t+E,o,q,4),r===1&&(j(t,o,t,o-A,"#9aa0aa",3),H("F cos \u03B1",t+E/2,o+18,q),H("F sin \u03B1",t-38,o-A/2,"#b9bcc4"))),j(t,o,t+E,o-A,ce,4),H("F",t+E+14*R+6,o-A+14*w-6,ce),e.strokeStyle=Q,e.lineWidth=2,e.beginPath(),e.arc(t,o,34,-l,0,l<0),e.stroke(),P(`\u03B1 = ${Math.round($)}\xB0`,t+46*Math.cos(l/2)+22,o-46*Math.sin(l/2)-4,Q,14,"center",700),p(t,o,t+f*1.5,o,"rgba(232,195,90,.35)",1,[3,4]);let B=m+46;j(L(0),B,L(F),B,re,4),H(`d = ${g(F,1)} m`,L(F/2),B+20,re),p(L(0),m,L(0),B+6,"rgba(77,155,255,.5)",1,[3,3]),r===3&&(j(t,o,t+f*1.6,o,"#ff3b30",2.4),j(t,o,t,o-f*1,"#ff3b30",2.4),P("x",t+f*1.6+10,o+10,"#ff3b30",15,"center",800),P("y",t-10,o-f*1,"#ff3b30",15,"center",800),H(`Fx = ${g(S*Math.cos(l),1)}`,t+E/2,o+18,q),H(`Fy = ${g(S*Math.sin(l),0)}`,t+E+44,o-A/2,"#b9bcc4"));let Y=S*Math.cos(l)*W,se=Y>.5?q:Y<-.5?Z:"#b9bcc4";if(r===2||r===5){let v=i?M/2:L(F)+f*.9,b=i?m-f*3.4:m-f*2.2;e.fillStyle="rgba(11,12,16,.88)",e.strokeStyle=se,e.lineWidth=1.5,e.beginPath(),e.roundRect(v-78,b-34,156,68,12),e.fill(),e.stroke(),P("TRAVAIL W",v,b-16,C,12,"center",600),P(`${g(Y)} J`,v,b+10,se,28,"center",700)}if(r===4){let v=i?M-70:Math.min(300,M*.24),b=i?100:130,k=i?40:56,T=i?m-f*2.4-b/2-34:200;e.fillStyle="rgba(11,12,16,.88)",e.strokeStyle="#3a3f4a",e.lineWidth=1,e.beginPath(),e.roundRect(k-16,T-b/2-26,v+34,b+52,10),e.fill(),e.stroke();let I=x=>k+v*x/180,G=x=>T-b/2*x/1e3;p(k,T,k+v,T,"#4a4f58",1.2),p(k,T-b/2,k,T+b/2,"#4a4f58",1.2);for(let x of[0,90,180])P(`${x}\xB0`,I(x),T+b/2+12,C,11,"center",500);P("W (J)",k+4,T-b/2-12,C,11,"left",600),P("1000",k-6,G(1e3),C,10,"right",500),P("\u22121000",k-6,G(-1e3),C,10,"right",500),p(I(90),T-b/2,I(90),T+b/2,"rgba(255,255,255,.12)",1,[3,3]),e.strokeStyle=Q,e.lineWidth=2.4,e.beginPath(),N.forEach((x,ge)=>ge?e.lineTo(I(x[0]),G(x[1])):e.moveTo(I(x[0]),G(x[1]))),e.stroke();let K=1e3*Math.cos(l);e.fillStyle=K>.5?q:K<-.5?Z:fe,e.beginPath(),e.arc(I($),G(K),6,0,Math.PI*2),e.fill()}}var de=performance.now();function ve(n){let a=Math.min(.05,(n-de)/1e3);if(de=n,y&&n>y.t0){let i=Math.min(1,(n-y.t0)/1e3/y.duree);W=y.de+(y.a-y.de)*oe(i),i>=1&&(y=null)}if(r===4){let i=(n-ee)/1e3,c=[[0,0,1.2],[0,90,3.2],[90,90,1.8],[90,150,2],[150,150,2]],l=i,s=150;for(let[d,h,t]of c){if(l<=t){s=d+(h-d)*oe(l/t);break}l-=t}$=s,(!N.length||Math.abs(N[N.length-1][0]-s)>.5)&&N.push([s,1e3*Math.cos(s*Math.PI/180)])}pe(n),M&&O&&Se(n),requestAnimationFrame(ve)}le();D(0);requestAnimationFrame(ve);window.__aller=D;})();
+</script>
+</body>
+</html>
