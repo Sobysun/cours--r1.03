@@ -132,7 +132,7 @@ function afficher(i) {
     <div class="corps"><div class="nom">🎯 Défi du chapitre</div><div class="desc">10 questions au hasard · tentatives illimitées · <b>8/10</b> débloque le badge « ${l.nomBadge} »</div>
     <div class="actions">${lien(`${U}/mod/quiz/view.php?id=${l.defi}`, 'Relever le défi')}</div></div></div>`;
   document.getElementById('tuiles').innerHTML = h;
-  try { history.replaceState(null, '', `?c=${c}&ch=${ch.n}`); } catch (e) {}
+  try { const q = new URLSearchParams(location.search); q.set('ch', ch.n); history.replaceState(null, '', '?' + q.toString()); } catch (e) {}
 }
 const onglets = document.getElementById('onglets');
 onglets.innerHTML = CHAP.map((ch, i) => `<button class="onglet" data-i="${i}"${L[ch.n] ? '' : ' disabled title="bientôt"'}>Chap. ${ch.n}</button>`).join('');
@@ -151,6 +151,12 @@ document.getElementById('tuiles').addEventListener('click', e => {
 document.getElementById('retour').onclick = () => { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
 document.getElementById('plein').onclick = () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
 
+
+// Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
+const TB = '3';
+fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
+  if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
+}).catch(() => {});
 const dem = new URLSearchParams(location.search).get('ch');
 afficher(Math.max(0, CHAP.findIndex(ch => ch.n === dem && L[ch.n])));
 </script>
