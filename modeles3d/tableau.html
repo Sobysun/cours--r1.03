@@ -280,9 +280,10 @@ function ouvrirVue(type, enPlace = false) {
   page.style.display = 'none'; vueInterne.style.display = 'flex';
 }
 const boutons = (chemin, txt, titre, cls = '') => `<span class="groupe"><button class="voir ${cls}" data-pdf="${chemin}" data-titre="${titre}">${txt}</button><a class="dlp" href="${fichier(chemin, true)}" target="_blank" rel="noopener" title="Télécharger">⬇</a></span>`;
+const LECTURE_INTEGREE = false;          // passe à true si les PDF sont hébergés ailleurs qu'UPdago
 let retourVers = null;                            // vue à retrouver en fermant un PDF (liste des annexes)
 function lirePDF(chemin, titre) {
-  if (tactile) { window.open(fichier(chemin), '_blank', 'noopener'); return; }   // téléphone : lecteur PDF de l'appareil
+  if (!LECTURE_INTEGREE) { window.open(fichier(chemin), '_blank', 'noopener'); return; }   // UPdago interdit l'affichage de ses PDF dans une autre page : nouvel onglet
   retourVers = vueInterne.style.display === 'flex' && contenu.querySelector('.liste') ? 'annexes' : null;
   document.getElementById('titreInterne').textContent = titre;
   contenu.innerHTML = `<iframe class="pdf" src="${fichier(chemin)}#view=FitH" title="${titre}"></iframe>`;
@@ -305,7 +306,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '16';
+const TB = '17';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
