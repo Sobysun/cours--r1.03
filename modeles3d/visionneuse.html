@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R1.03 · Visionneuse</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #eef0f3; font-family: "Segoe UI", system-ui, sans-serif; color: #1d2433; }
+  #pages { position: absolute; inset: 0; overflow: auto; padding: 14px 0 70px; -webkit-overflow-scrolling: touch; }
+  .page { position: relative; margin: 0 auto 14px; background: #fff; box-shadow: 0 2px 10px rgba(20,30,50,.15); border-radius: 4px; overflow: hidden; }
+  .page canvas { display: block; width: 100%; height: 100%; }
+  #outils { position: fixed; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #dfe2e8; border-radius: 999px; padding: 4px; box-shadow: 0 6px 16px rgba(20,30,50,.16); }
+  #outils button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #f4f5f7; font: 700 17px "Segoe UI", system-ui, sans-serif; color: #1d2433; cursor: pointer; }
+  #outils button:hover { background: #a87a12; color: #fff; }
+  #outils span { min-width: 92px; text-align: center; font: 600 12.5px "Segoe UI", system-ui, sans-serif; color: #5f6773; }
+  #etat { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: #5f6773; font-size: 15px; }
+  #etat a { color: #a87a12; font-weight: 700; }
+  .roue { width: 34px; height: 34px; border: 3px solid #dfe2e8; border-top-color: #a87a12; border-radius: 50%; animation: t 0.9s linear infinite; margin: 0 auto 10px; }
+  @keyframes t { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="pages"></div>
+<div id="etat"><div><div class="roue"></div>Chargement du document…</div></div>
+<div id="outils" hidden><button id="moins" title="Réduire">−</button><span id="info">–</span><button id="plus" title="Agrandir">+</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+// Visionneuse PDF de R1.03. Placée DANS le dossier UPdago des documents : elle lit les PDF du même dossier
+// (même site qu'UPdago, donc avec la connexion de l'étudiant). Paramètre : ?f=chemin/relatif/du/fichier.pdf
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const q = new URLSearchParams(location.search), f = q.get('f') || '';
+const racine = location.pathname.slice(0, location.pathname.indexOf('/content/0/') + '/content/0/'.length);
+const url = racine + f.split('/').map(encodeURIComponent).join('/');
+const zone = document.getElementById('pages'), etat = document.getElementById('etat'), info = document.getElementById('info');
+let doc = null, zoom = 1, rendus = new Map(), obs = null;
+
+function erreur(msg) {
+  etat.innerHTML = `<div>${msg}<br><br><a href="${url}" target="_blank" rel="noopener">Ouvrir le document dans un nouvel onglet</a></div>`;
+  etat.hidden = false;
+}
+async function dessiner(n, el) {
+  const page = await doc.getPage(n);
+  const larg = zone.clientWidth - 24, base = page.getViewport({ scale: 1 });
+  const echelle = Math.min(larg / base.width, 1.6) * zoom, vp = page.getViewport({ scale: echelle });
+  const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width * dpr); cv.height = Math.floor(vp.height * dpr);
+  await page.render({ canvasContext: cv.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
+  el.innerHTML = ''; el.appendChild(cv);
+}
+async function construire() {
+  const haut = zone.scrollTop / Math.max(1, zone.scrollHeight);
+  zone.innerHTML = ''; rendus.clear(); if (obs) obs.disconnect();
+  const larg = zone.clientWidth - 24, p1 = await doc.getPage(1), b = p1.getViewport({ scale: 1 });
+  const echelle = Math.min(larg / b.width, 1.6) * zoom, w = b.width * echelle, h = b.height * echelle;
+  obs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && !rendus.has(e.target)) { rendus.set(e.target, 1); dessiner(+e.target.dataset.n, e.target); }
+  }), { root: zone, rootMargin: '600px 0px' });
+  for (let n = 1; n <= doc.numPages; n++) {
+    const el = document.createElement('div'); el.className = 'page'; el.dataset.n = n; el.style.width = w + 'px'; el.style.height = h + 'px';
+    zone.appendChild(el); obs.observe(el);
+  }
+  zone.scrollTop = haut * zone.scrollHeight; majInfo();
+}
+function majInfo() {
+  if (!doc) return; const pages = [...zone.children]; const milieu = zone.scrollTop + zone.clientHeight / 2;
+  const n = Math.max(1, pages.findIndex(p => p.offsetTop + p.offsetHeight > milieu) + 1);
+  info.textContent = `page ${n} / ${doc.numPages} · ${Math.round(zoom * 100)} %`;
+}
+zone.addEventListener('scroll', majInfo, { passive: true });
+document.getElementById('plus').onclick = () => { zoom = Math.min(3, zoom * 1.25); construire(); };
+document.getElementById('moins').onclick = () => { zoom = Math.max(0.5, zoom / 1.25); construire(); };
+let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => doc && construire(), 200); });
+
+(async () => {
+  if (!f) return erreur('Aucun document demandé.');
+  try {
+    const r = await fetch(url, { credentials: 'include' });
+    const type = r.headers.get('content-type') || '';
+    if (!r.ok || !type.includes('pdf')) return erreur(r.status === 404 ? 'Document introuvable.' : 'Le document ne peut pas être affiché ici (connexion UPdago requise).');
+    const donnees = await r.arrayBuffer();
+    doc = await pdfjsLib.getDocument({ data: donnees }).promise;
+    etat.hidden = true; document.getElementById('outils').hidden = false;
+    await construire();
+  } catch (e) { erreur('Le document ne peut pas être affiché ici.'); }
+})();
+</script>
+</body>
+</html>
