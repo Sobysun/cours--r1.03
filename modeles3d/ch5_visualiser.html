@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R1.03 · Visualiser — Chapitre V</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0c10; color: #f3f1ea; font-family: "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  #accueil { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px;
+             background: radial-gradient(ellipse at 50% 35%, #1a1d26 0%, #0b0c10 70%); }
+  .chapitre { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #8a8f99; }
+  h1 { margin: 0; font: 600 clamp(22px, 4vw, 30px) Georgia, serif; text-align: center; }
+  h1 b { color: #e8c35a; font-weight: 600; }
+  .consigne { color: #8a8f99; font-size: 14px; margin: 2px 0 22px; text-align: center; }
+  #apps { display: flex; gap: clamp(14px, 4vw, 44px); justify-content: center; max-width: 100%; overflow-x: auto; padding: 6px 4px 10px; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 8px; width: clamp(78px, 19vw, 130px); background: none; border: 0; color: inherit; cursor: pointer; padding: 0; font: inherit; }
+  .icone { width: clamp(64px, 16vw, 104px); aspect-ratio: 1; border-radius: 24%; display: grid; place-items: center; box-shadow: 0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+           transition: transform .15s ease; }
+  .icone svg { width: 72%; height: 72%; }
+  .app:hover .icone, .app:focus-visible .icone { transform: translateY(-3px) scale(1.04); }
+  .app:active .icone { transform: scale(.94); }
+  .nom { font-size: clamp(12.5px, 2.4vw, 15px); font-weight: 600; text-align: center; line-height: 1.25; }
+  .section { font-size: clamp(10.5px, 2vw, 12.5px); color: #8a8f99; text-align: center; line-height: 1.25; margin-top: -4px; }
+  #vueApp { position: absolute; inset: 0; display: none; flex-direction: column; background: #0b0c10; }
+  #barre { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: #111318; border-bottom: 1px solid #23262e; }
+  #barre button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: #f3f1ea; background: #1b1e25; border: 1px solid #2c3039; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  #barre button:hover { border-color: #e8c35a; }
+  #titreApp { flex: 1; text-align: center; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #cadre { flex: 1; border: 0; width: 100%; display: block; background: #0b0c10; }
+  @media (max-width: 480px) { #barre button { padding: 6px 9px; font-size: 13px; } #plein span { display: none; } }
+</style>
+</head>
+<body>
+
+<div id="accueil">
+  <div class="chapitre">R1.03 · Chapitre V — Probabilités et statistiques</div>
+  <h1><b>Visualiser</b> les notions du chapitre</h1>
+  <div class="consigne">Touchez une application pour l'ouvrir</div>
+  <div id="apps"></div>
+</div>
+
+<div id="vueApp">
+  <div id="barre">
+    <button id="retour">← Retour</button>
+    <div id="titreApp"></div>
+    <button id="plein">⛶ <span>Plein écran</span></button>
+  </div>
+</div>
+
+<script>
+// Pour ajouter une application : une ligne de plus dans ce tableau (fichier dans le même dossier).
+let V = '1';     // version de secours ; la vraie est lue dans version.json (jamais mis en cache)
+const HUB = '2';   // version de cette page d'accueil
+fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
+  if (j['ch5']) V = j['ch5'];
+  // page d'accueil périmée dans le cache du téléphone : on recharge la nouvelle, sans ajouter de page à l'historique
+  if (j.hub && j.hub !== HUB && !location.search.includes('h=' + j.hub)) location.replace(location.pathname + '?h=' + j.hub);
+}).catch(() => {});
+const APPS = [
+  { nom: 'La série de pièces', section: 'V.1–3 · Statistiques', fichier: 'ch5_serie.html', fond: 'linear-gradient(145deg,#6d4bd1,#22154a)',
+    svg: `<svg viewBox="0 0 64 64" fill="none">
+      <path d="M6 54H58" stroke="rgba(255,255,255,.7)" stroke-width="2"/>
+      <rect x="12" y="44" width="6" height="10" fill="#dfe6ee"/><rect x="19" y="34" width="6" height="20" fill="#dfe6ee"/><rect x="26" y="20" width="6" height="34" fill="#dfe6ee"/><rect x="33" y="24" width="6" height="30" fill="#dfe6ee"/><rect x="40" y="38" width="6" height="16" fill="#dfe6ee"/><rect x="47" y="47" width="6" height="7" fill="#ff7a6c"/>
+      <path d="M8 52C20 50 22 14 32 14S44 50 56 52" stroke="#b48cff" stroke-width="2.5"/><path d="M32 10V54" stroke="#ffd36b" stroke-width="2"/></svg>` },
+];
+
+const apps = document.getElementById('apps');
+apps.innerHTML = APPS.map((a, i) => `<button class="app" data-i="${i}">
+  <span class="icone" style="background:${a.fond}">${a.svg}</span>
+  <span class="nom">${a.nom}</span><span class="section">${a.section}</span></button>`).join('');
+
+const accueil = document.getElementById('accueil'), vueApp = document.getElementById('vueApp');
+let cadre = null;
+// le cadre est recréé à chaque ouverture : changer l'adresse d'un cadre existant ajoute une page à l'historique (il fallait alors appuyer 2 fois sur Retour)
+function ouvrir(i, histo = true) {
+  const a = APPS[i];
+  document.getElementById('titreApp').textContent = a.nom;
+  if (cadre) cadre.remove();
+  cadre = document.createElement('iframe');
+  cadre.id = 'cadre'; cadre.title = a.nom; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true;
+  cadre.src = `${a.fichier}?v=${V}`;              // chargée seulement à l'ouverture
+  vueApp.appendChild(cadre);
+  accueil.style.display = 'none'; vueApp.style.display = 'flex';
+  if (histo) try { history.pushState({ app: i }, ''); } catch (e) {}
+}
+function fermer() {
+  if (cadre) { cadre.remove(); cadre = null; }      // arrête l'application (calcul, animation)
+  vueApp.style.display = 'none'; accueil.style.display = 'flex';
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+apps.addEventListener('click', ev => { const b = ev.target.closest('.app'); if (b) ouvrir(+b.dataset.i); });
+document.getElementById('retour').onclick = () => { if (history.state && history.state.app !== undefined) history.back(); else fermer(); };
+window.addEventListener('popstate', ev => { if (ev.state && ev.state.app !== undefined) ouvrir(ev.state.app, false); else fermer(); });
+document.getElementById('plein').onclick = () => {
+  const el = document.documentElement;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+};
+</script>
+</body>
+</html>

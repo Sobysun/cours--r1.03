@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R1.03 · Chapitre V — La série de pièces</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0c10; color: #f3f1ea; font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
+  #vue { position: fixed; inset: 0; }
+  #vue canvas { display: block; touch-action: none; }
+  .etiquettes { position: absolute; inset: 0; pointer-events: none; }
+  .cote { color: #f3f1ea; font: 600 14px "Segoe UI", system-ui, sans-serif; background: rgba(11,12,16,.55); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  header { position: fixed; top: 0; left: 0; right: 0; padding: 12px 18px; display: flex; justify-content: space-between; align-items: baseline; pointer-events: none;
+           font: 14px "Segoe UI", system-ui, sans-serif; color: #9aa0aa; }
+  header b { color: #e8c35a; font-weight: 600; }
+  #bas { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(900px, 94vw); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #legende { background: rgba(0,0,0,.62); border-radius: 10px; padding: 12px 20px; font-size: clamp(16px, 2.1vw, 22px); line-height: 1.45; text-align: center; }
+  #legende b { color: #fff; }
+  .nav { display: flex; align-items: center; gap: 10px; font: 14px "Segoe UI", system-ui, sans-serif; }
+  .nav button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .nav button { white-space: nowrap; }
+  .nav .point { width: 12px; height: 12px; border-radius: 50%; background: #2c3039; border: none !important; padding: 0 !important; }
+  .nav .point.actif { background: #e8c35a; }
+  .nav .point { background: #3a3f4a; }
+  @media (max-width: 640px) { header span:last-child { display: none; } header { font-size: 13px; } .aide { display: none; } .nav { gap: 6px; } .nav button { padding: 7px 10px; } body.longue #points { display: none !important; } }
+  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
+  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
+  .nom { font: 700 15px Georgia, serif; padding: 1px 7px; border-radius: 5px; background: rgba(11,12,16,.7); }
+  .c-a3 { color: #6fa3ff; } .c-a2b { color: #5fd39a; } .c-ab2 { color: #ffa45e; } .c-b3 { color: #ffd166; }
+  .reglages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; font: 14px 'Segoe UI', system-ui, sans-serif; background: rgba(0,0,0,.45); border-radius: 10px; padding: 8px 14px; }
+  .reglages label { display: flex; align-items: center; gap: 6px; }
+  .reglages input[type=range] { width: 120px; accent-color: #e8c35a; }
+  .reglages button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  #verif { font: 15px Georgia, serif; text-align: center; color: #d9d6cc; }
+  body.mode-special #prec, body.mode-special #suiv, body.mode-special #points, body.mode-special #rejouer { visibility: hidden; }
+  @media (max-width: 640px) { .reglages input[type=range] { width: 90px; } #verif { font-size: 13px; } }
+  #echelle { position: fixed; right: 14px; top: 64px; list-style: none; margin: 0; padding: 8px 10px; background: rgba(0,0,0,.45); border-radius: 10px; font: 13px 'Segoe UI', system-ui, sans-serif; color: #9aa0aa; }
+  #echelle li { padding: 3px 4px; cursor: pointer; border-left: 3px solid transparent; }
+  #echelle li span { color: #6e737d; margin-left: 6px; font-size: 12px; }
+  #echelle li.ici { color: #fff; border-left-color: #e8c35a; }
+  #echelle li.ici span { color: #e8c35a; }
+  @media (max-width: 640px) { #echelle { top: 60px; right: 6px; font-size: 11px; padding: 4px 6px; } #echelle li span { display: none; } }
+  .note { font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #fff; background: rgba(11,12,16,.78); border: 1px solid rgba(232,195,90,.7); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+  #barre { display: flex; align-items: center; gap: 8px; font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; }
+  #barre i { display: block; height: 6px; border: 2px solid #f3f1ea; border-top: none; }
+  @media (max-width: 640px) { .note { font-size: 11px; padding: 1px 5px; } }
+  #credits { position: fixed; left: 10px; bottom: 6px; z-index: 3; font: 11px 'Segoe UI', system-ui, sans-serif; color: #8a8f99; max-width: min(520px, 90vw); }
+  #credits summary { cursor: pointer; }
+  #credits ul { margin: 6px 0 0; padding: 8px 10px 8px 22px; background: rgba(16,18,22,.94); border: 1px solid #333842; border-radius: 6px; line-height: 1.5; color: #c9ccd2; }
+  #credits a { color: #e8b923; }
+  @media (max-width: 640px) { #credits { bottom: auto; top: 30px; left: 18px; } }
+  .aide { position: fixed; top: 38px; left: 18px; font: 12.5px "Segoe UI", system-ui, sans-serif; color: #6e737d; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="vue"></div>
+<header><span><b>R1.03</b> · Chapitre V — Statistiques</span><span>IUT d'Angoulême · GMP</span></header>
+<div class="aide">Faites tourner le modèle avec la souris ou un doigt · molette ou pincement pour zoomer</div>
+<div id="bas">
+  <div id="legende"></div>
+  <div id="jouer" class="reglages" style="display:none">
+    <label>réglage (centre) <input id="iM" type="range" min="19.97" max="20.03" step="0.002" value="20"><span id="vM">20,000</span></label>
+    <label>dispersion σ <input id="iS" type="range" min="0.004" max="0.03" step="0.001" value="0.012"><span id="vS">0,012</span></label>
+  </div>
+  <div id="equation"></div>
+  <div id="retenir"></div>
+  <style>
+    #equation { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); text-align: center; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.5); border-radius: 12px; padding: 7px 22px 8px; white-space: nowrap; z-index: 2; }
+    #equation .eq { font: 600 23px Georgia, serif; color: #f3f1ea; margin: 2px 0; }
+    #equation .eq.gris { color: #8a8f99; font-size: 19px; }
+    #equation .vive { font-variant-numeric: tabular-nums; }
+    #equation .sous { font: 14px 'Segoe UI', system-ui, sans-serif; color: #b9bcc4; margin-top: 2px; }
+    #retenir { position: fixed; right: 14px; top: 150px; width: 340px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; max-height: calc(100vh - 380px); overflow-y: auto; }
+    #retenir .titre { font-weight: 600; color: #e8c35a; margin-bottom: 4px; }
+    #retenir .rnote { color: #b9bcc4; padding: 3px 0 3px 10px; border-left: 2px solid #2c3039; margin: 3px 0; }
+    #retenir .rnote.neuve { color: #f3f1ea; border-left-color: #e8c35a; }
+    #retenir .rnote b { color: #f3f1ea; }
+    
+    @media (max-aspect-ratio: 1/1) {
+      #equation { top: 64px; padding: 4px 10px; max-width: 94vw; white-space: normal; } #equation .eq { font-size: 15px; } #equation .eq.gris { font-size: 13px; } #equation .sous { font-size: 11.5px; }
+      #retenir { top: 30px; right: 8px; width: auto; max-width: 70vw; font-size: 12.5px; padding: 4px 9px; cursor: pointer; max-height: 60vh; }
+      #retenir .rnote { display: none; } #retenir.ouvert .rnote { display: block; } #retenir .titre { margin: 0; } #retenir .titre::after { content: ' ▾'; }
+      .reglages input[type=range] { width: 70px; }
+    }
+    body.compact .aide { display: none; }
+    body.compact #retenir { top: 34px !important; right: 8px; left: auto !important; width: auto; max-width: min(420px, 60vw); max-height: 70vh !important; font-size: 13px; padding: 4px 10px; cursor: pointer; z-index: 3; }
+    body.compact #retenir .rnote { display: none; } body.compact #retenir.ouvert .rnote { display: block; } body.compact #retenir .titre { margin: 0; } body.compact #retenir .titre::after { content: ' ▾'; } body.compact #retenir.ouvert .titre::after { content: ' ▴'; } body.compact #retenir.ouvert { background: rgba(11,12,16,.97); box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+  </style>
+
+  <div class="nav">
+    <button id="prec">◀ Précédent</button>
+    <span id="points" style="display:flex;gap:8px"></span>
+    <button id="suiv">Suivant ▶</button>
+    <button id="rejouer">↺ Rejouer</button>
+  </div>
+</div>
+<script>(()=>{var w=(e,s=0)=>(s?e.toFixed(s):String(Math.round(e))).replace(".",",").replace(/^-/,"\u2212"),ge=e=>e<=0?0:e>=1?1:e*e*(3-2*e),_=(e,s,a)=>ge((e-s)/(a-s));document.querySelector(".aide").textContent="Suivez les \xE9tapes avec les boutons du bas";var K="#e8c35a",Te="#f3f1ea",Q="#8a8f99",L="#4d9bff",he="#5fd38d",Y="#ff4a3c",oe="#b48cff",g=e=>document.getElementById(e),ee=g("vue"),N=document.createElement("canvas");ee.appendChild(N);var t=N.getContext("2d"),k=0,P=0,W=1;function de(){W=Math.min(2,devicePixelRatio||1),k=ee.clientWidth,P=ee.clientHeight,N.width=k*W,N.height=P*W,N.style.width=k+"px",N.style.height=P+"px"}addEventListener("resize",de);"ResizeObserver"in window&&new ResizeObserver(de).observe(ee);var b=100,H=19.95,A=20.05,Se=A-H,S=19.92,le=20.08,I=.005,U=Math.round((le-S)/I),ie=7,ke=()=>(ie=ie*16807%2147483647,ie/2147483647);function Ce(e){let s=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],a=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],l=[-.00778489400243029,-.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],d=[.00778469570904146,.32246712907004,2.445134137143,3.75440866190742],u=Math.min(e,1-e),x;if(u<.02425){let f=Math.sqrt(-2*Math.log(u));return x=(((((l[0]*f+l[1])*f+l[2])*f+l[3])*f+l[4])*f+l[5])/((((d[0]*f+d[1])*f+d[2])*f+d[3])*f+1),e<.5?x:-x}let h=e-.5,y=h*h;return(((((s[0]*y+s[1])*y+s[2])*y+s[3])*y+s[4])*y+s[5])*h/(((((a[0]*y+a[1])*y+a[2])*y+a[3])*y+a[4])*y+1)}var C=[];for(let e=0;e<b;e++)C.push(Ce((e+.5)/b));for(let e=b-1;e>0;e--){let s=Math.floor(ke()*(e+1));[C[e],C[s]]=[C[s],C[e]]}{let e=C.reduce((a,l)=>a+l)/b,s=Math.sqrt(C.reduce((a,l)=>a+(l-e)**2,0)/b);for(let a=0;a<b;a++)C[a]=(C[a]-e)/s}var D=20,X=.012,Le=e=>Math.round(e*1e3)/1e3,M=[],n={};function se(){M=C.map(d=>Le(D+X*d));let e=[...M].sort((d,u)=>d-u),s=M.reduce((d,u)=>d+u)/b,a=Math.sqrt(M.reduce((d,u)=>d+(u-s)**2,0)/b),l=d=>M.filter(u=>Math.abs(u-s)<=d*a+1e-9).length;n={m:s,med:(e[b/2-1]+e[b/2])/2,s:a,q1:e[Math.ceil(b/4)-1],q3:e[Math.ceil(3*b/4)-1],min:e[0],max:e[b-1],p1:l(1),p2:l(2),p3:l(3),hors:M.filter(d=>d<H||d>A).length,cp:Se/(6*a),cpk:Math.min(A-s,s-H)/(3*a)}}se();var te=e=>Math.max(0,Math.min(U-1,Math.floor((e-S)/I+1e-9))),r=0,me=performance.now(),V=g("equation"),ne=g("retenir");document.body.append(V,ne);var we=[["<b>Moyenne</b> : x\u0304 = (somme des valeurs) / N. <b>M\xE9diane</b> : la valeur qui partage la s\xE9rie ordonn\xE9e en deux moiti\xE9s (ici, moyenne des 50<sup>e</sup> et 51<sup>e</sup> valeurs).","Un <b>histogramme</b> regroupe les valeurs en <b>classes</b> de m\xEAme largeur (ici 0,01 mm) : la hauteur d'une barre est l'effectif de la classe."],["<b>\xC9cart-type</b> \u03C3 = \u221AV avec V = (1/N) \u03A3 (x\u1D62 \u2212 x\u0304)\xB2 : il mesure la dispersion autour de la moyenne, dans l'unit\xE9 des mesures.","Pour une r\xE9partition en cloche : environ <b>68 %</b> des valeurs dans x\u0304 \xB1 \u03C3, <b>95 %</b> dans x\u0304 \xB1 2\u03C3, <b>99,7 %</b> dans x\u0304 \xB1 3\u03C3.","<b>Quartiles</b> : Q1 (rang N/4) et Q3 (rang 3N/4). Le <b>diagramme en bo\xEEte</b> montre Q1, la m\xE9diane et Q3 ; l'\xE9cart interquartile vaut Q3 \u2212 Q1."],["<b>Capabilit\xE9</b> : C<sub>p</sub> = IT / (6\u03C3) compare la tol\xE9rance \xE0 la dispersion ; C<sub>pk</sub> = min(TS \u2212 x\u0304 ; x\u0304 \u2212 TI) / (3\u03C3) tient compte du centrage. Seuil usuel : <b>1,33</b>."]],J=[{txt:"Un tour produit <b>100 axes</b> de \xD8 20,00 mm. Chaque pi\xE8ce mesur\xE9e tombe dans sa classe : l'<b>histogramme</b> se construit, puis la <b>moyenne</b> et la <b>m\xE9diane</b> apparaissent."},{txt:"La <b>dispersion</b> : les bandes x\u0304 \xB1 \u03C3, \xB1 2\u03C3, \xB1 3\u03C3, puis le <b>diagramme en bo\xEEte</b> (quartiles)."},{txt:"Les <b>tol\xE9rances</b> 20,00 \xB1 0,05 mm et la <b>capabilit\xE9</b>. <b>\xC0 vous de jouer</b> : d\xE9r\xE9glez ou dispersez la machine."}],Ee=g("legende"),xe=g("points");xe.innerHTML=J.map((e,s)=>`<button class="point" aria-label="\xC9tape ${s+1}"></button>`).join("");var ve=[...xe.children];function B(e){r=Math.max(0,Math.min(J.length-1,e)),Ee.innerHTML=J[r].txt,ve.forEach((s,a)=>s.classList.toggle("actif",a===r)),g("prec").disabled=r===0,g("suiv").disabled=r===J.length-1,me=performance.now(),r<2&&(D=20,X=.012,se()),ne.innerHTML='<div class="titre">\u{1F4CC} \xC0 retenir</div>'+we.slice(0,r+1).map((s,a)=>s.map(l=>`<div class="rnote${a===r?" neuve":""}">${l}</div>`).join("")).join(""),g("jouer").style.display=r===2?"flex":"none",be()}g("prec").onclick=()=>B(r-1);g("suiv").onclick=()=>B(r+1);g("rejouer").onclick=()=>B(0);ve.forEach((e,s)=>e.onclick=()=>B(s));ne.addEventListener("click",()=>ne.classList.toggle("ouvert"));var ce=g("iM"),re=g("iS");function be(){ce.value=D,re.value=X,g("vM").textContent=w(D,3),g("vS").textContent=w(X,3)}ce.oninput=()=>{D=+ce.value,se(),be()};re.oninput=()=>{X=+re.value,se(),be()};var j=.4,z=.055,Me=e=>r===0?Math.max(0,Math.min(b,Math.floor((e-j)/z)+1)):b;function Re(e){let s="",a=l=>w(l,3);if(r===0){let l=Me(e);e<j+b*z+.6?s=`<div class="eq">pi\xE8ce n\xB0 ${Math.max(1,l)} : \xD8 = <span style="color:${K}">${a(M[Math.max(0,l-1)])} mm</span></div><div class="sous">classe [${a(S+te(M[Math.max(0,l-1)])*I)} ; ${a(S+(te(M[Math.max(0,l-1)])+1)*I)}[ \xB7 ${l} pi\xE8ce${l>1?"s":""} mesur\xE9e${l>1?"s":""}</div>`:s=`<div class="eq">x\u0304 = <span style="color:${K}">${a(n.m)} mm</span> &nbsp;\xB7&nbsp; m\xE9diane = <span style="color:${L}">${a(n.med)} mm</span></div><div class="sous">N = 100 pi\xE8ces \xB7 \xE9tendue ${a(n.min)} \u2192 ${a(n.max)} mm</div>`}if(r===1&&(s=`<div class="eq">\u03C3 = <span style="color:${oe}">${a(n.s)} mm</span> &nbsp;\xB7&nbsp; Q3 \u2212 Q1 = ${a(n.q3)} \u2212 ${a(n.q1)} = <span style="color:${L}">${a(n.q3-n.q1)} mm</span></div><div class="sous">dans x\u0304 \xB1 \u03C3 : <b>${n.p1} %</b> \xB7 dans x\u0304 \xB1 2\u03C3 : <b>${n.p2} %</b> \xB7 dans x\u0304 \xB1 3\u03C3 : <b>${n.p3} %</b></div>`),r===2){let l=n.cpk>=1.33;s=`<div class="eq">C<sub>p</sub> = 0,10 / (6 \xD7 ${a(n.s)}) = <span style="color:${n.cp>=1.33?he:Y}">${w(n.cp,2)}</span> &nbsp;\xB7&nbsp; C<sub>pk</sub> = <span style="color:${l?he:Y}">${w(n.cpk,2)}</span></div><div class="sous">${l?'<b style="color:#5fd38d">proc\xE9d\xE9 capable</b> (C<sub>pk</sub> \u2265 1,33)':'<b style="color:#ff4a3c">proc\xE9d\xE9 non capable</b> (C<sub>pk</sub> < 1,33)'} \xB7 ${n.hors} pi\xE8ce${n.hors>1?"s":""} hors tol\xE9rance</div>`}V.innerHTML!==s&&(V.innerHTML=s)}function T(e,s,a,l=Te,d=14,u="center",x=600){t.fillStyle=l,t.font=`${x} ${d}px "Segoe UI", system-ui, sans-serif`,t.textAlign=u,t.textBaseline="middle",t.fillText(e,s,a)}function $(e,s,a,l,d,u=1,x=null){t.strokeStyle=d,t.lineWidth=u,t.setLineDash(x||[]),t.beginPath(),t.moveTo(e,s),t.lineTo(a,l),t.stroke(),t.setLineDash([])}function Z(e,s,a,l,d=12,u="center"){t.font=`700 ${d}px "Segoe UI", system-ui, sans-serif`;let x=t.measureText(e).width+14,h=Math.max(4,Math.min(k-x-4,u==="left"?s:u==="right"?s-x:s-x/2));t.fillStyle="rgba(11,12,16,.9)",t.strokeStyle=l,t.lineWidth=1.2,t.beginPath(),t.roundRect(h,a-11,x,22,7),t.fill(),t.stroke(),T(e,h+x/2,a,l,d,"center",700)}function Ae(e){t.setTransform(W,0,0,W,0,0),t.clearRect(0,0,k,P);let s=(e-me)/1e3,a=g("bas").getBoundingClientRect().top,l=k<P,d=!l&&(k<1100||P<700);document.body.classList.toggle("compact",d);let u=V.innerHTML?V.getBoundingClientRect().bottom:40,x=l||d?k-20:k-380,h={x:10,y:u+12,w:x,h:a-u-22};t.fillStyle="rgba(15,17,22,.6)",t.beginPath(),t.roundRect(h.x,h.y,h.w,h.h,10),t.fill();let y=r>=1?54:0,f=h.x+44,O=h.x+h.w-16,m=h.y+h.h-40-y,p=h.y+46,o=c=>f+(O-f)*(c-S)/(le-S),$e=(O-f)/U,ue=new Array(U).fill(0);M.forEach(c=>ue[te(c)]++);let q=Math.min(14,(m-p)/Math.max(18,Math.max(...ue)+2));if(r===2){t.fillStyle="rgba(255,74,60,.07)",t.fillRect(f,p-20,o(H)-f,m-p+20),t.fillRect(o(A),p-20,O-o(A),m-p+20);for(let[c,i]of[[H,"TI = 19,95"],[A,"TS = 20,05"]])$(o(c),p-24,o(c),m,Y,2.2),Z(i,o(c),p-30,Y,11.5);$(o(20),p-6,o(20),m,"rgba(255,255,255,.35)",1.2,[3,4])}if(r>=1){let c=["rgba(180,140,255,.22)","rgba(180,140,255,.13)","rgba(180,140,255,.07)"];for(let i=3;i>=1;i--){let v=r===1?_(s,.3+(i-1)*1.1,.9+(i-1)*1.1):.6;if(v<=0)continue;t.globalAlpha=v,t.fillStyle=c[i-1];let E=o(n.m-i*n.s),R=o(n.m+i*n.s);if(t.fillRect(E,p,R-E,m-p),r===1){let G=[n.p1,n.p2,n.p3][i-1];Z(`\xB1 ${i}\u03C3 : ${G} %`,R+4,p+12+(i-1)*26,oe,11,"left")}t.globalAlpha=1}}$(f,m,O,m,"#8a8f99",1.4);for(let c=0;c<=U;c++){let i=S+c*I;$(o(i),m,o(i),m+(c%2?3:6),"#8a8f99",1),c%4===0&&T(w(i,2),o(i),m+16,Q,10.5,"center",500)}T("\xD8 (mm)",O,m+30,Q,11.5,"right",700),T("effectif",f-4,p-14,Q,11,"left",700);for(let c=5;c*q<m-p;c+=5)$(f-4,m-c*q,f,m-c*q,"#8a8f99",1),T(String(c),f-7,m-c*q,Q,10,"right",500);let F=Me(s),qe=new Array(U).fill(0);for(let c=0;c<F;c++){let i=te(M[c]),v=qe[i]++,E=m-(v+.5)*q,R=E;if(r===0){let pe=s-(j+c*z);pe<.45&&(R=p-30+(E-p+30)*ge(pe/.45)**1.6)}let G=r===2&&(M[c]<H||M[c]>A),ae=t.createLinearGradient(0,R-q/2,0,R+q/2);ae.addColorStop(0,G?"#ff7a6c":"#e7ecf2"),ae.addColorStop(1,G?"#a3151e":"#7c8693"),t.fillStyle=ae,t.beginPath(),t.roundRect(o(S+i*I)+2,R-q/2+1,$e-4,q-2,Math.min(4,q/3)),t.fill()}if(r===0&&F>0&&F<=b&&s<j+b*z+.4){let c=M[F-1];$(o(c),p-34,o(c),m,"rgba(232,195,90,.5)",1,[3,3])}if(r>=1){let c=r===1?_(s,3.4,4.2):1;if(c>0){t.globalAlpha=c,t.strokeStyle=oe,t.lineWidth=2,t.beginPath();for(let i=0;i<=160;i++){let v=S+(le-S)*i/160,E=b*I/(n.s*Math.sqrt(2*Math.PI))*Math.exp(-((v-n.m)**2)/(2*n.s*n.s));t[i?"lineTo":"moveTo"](o(v),m-E*q)}t.stroke(),t.globalAlpha=1}}let fe=r===0?_(s,j+b*z+.6,j+b*z+1.3):1;if(fe>0&&(t.globalAlpha=fe,$(o(n.m),p-6,o(n.m),m,K,2.4),$(o(n.med),p+14,o(n.med),m,L,2,[6,4]),r===0&&(Z(`x\u0304 = ${w(n.m,3)}`,o(n.m)+8,p-6,K,11.5,"left"),Z(`m\xE9diane = ${w(n.med,3)}`,o(n.med)-8,p+18,L,11.5,"right")),t.globalAlpha=1),r>=1){let c=r===1?_(s,4.4,5.2):1;if(c>0){t.globalAlpha=c;let i=m+40+y/2-8,v=20;$(o(n.min),i,o(n.q1),i,"#c9ced5",1.6),$(o(n.q3),i,o(n.max),i,"#c9ced5",1.6),$(o(n.min),i-7,o(n.min),i+7,"#c9ced5",1.6),$(o(n.max),i-7,o(n.max),i+7,"#c9ced5",1.6),t.fillStyle="rgba(77,155,255,.22)",t.strokeStyle=L,t.lineWidth=1.6,t.beginPath(),t.rect(o(n.q1),i-v/2,o(n.q3)-o(n.q1),v),t.fill(),t.stroke(),$(o(n.med),i-v/2,o(n.med),i+v/2,L,2.6),T("Q1",o(n.q1),i+v/2+9,L,10.5,"center",700),T("Q3",o(n.q3),i+v/2+9,L,10.5,"center",700),T("Me",o(n.med),i-v/2-8,L,10.5,"center",700),T("min",o(n.min),i-14,Q,10,"center",600),T("max",o(n.max),i-14,Q,10,"center",600),t.globalAlpha=1}}}function ye(e){let s=(e-me)/1e3;Re(s),k&&P&&Ae(e),requestAnimationFrame(ye)}de();B(0);requestAnimationFrame(ye);window.__aller=B;})();
+</script>
+</body>
+</html>
