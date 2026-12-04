@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R1.03 · Tableau de bord</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0c10; color: #f3f1ea; font-family: "Segoe UI", system-ui, sans-serif; }
+  body { overflow: hidden; }
+  #page { position: absolute; inset: 0; overflow-y: auto; background: radial-gradient(ellipse at 50% 0%, #1a1d26 0%, #0b0c10 65%); }
+  header { padding: 16px 18px 0; text-align: center; }
+  .ressource { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: #8a8f99; }
+  h1 { margin: 4px 0 12px; font: 600 clamp(20px, 3.6vw, 28px) Georgia, serif; }
+  h1 b { color: #e8c35a; font-weight: 600; }
+  /* onglets des chapitres */
+  #onglets { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid #23262e; }
+  .onglet { font: 600 14px "Segoe UI", system-ui, sans-serif; color: #c9ced5; background: #15171d; border: 1px solid #2c3039; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  .onglet:hover:not(:disabled) { border-color: #e8c35a; }
+  .onglet.actif { background: #e8c35a; color: #15171d; border-color: #e8c35a; }
+  .onglet:disabled { opacity: .35; cursor: default; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px 16px 24px; }
+  .titre { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .titre h2 { margin: 0; font: 600 clamp(19px, 3vw, 24px) Georgia, serif; }
+  .titre .num { color: #e8c35a; }
+  .resume { color: #aab0ba; font-size: 14px; line-height: 1.5; margin: 6px 0 14px; }
+  .resume b { color: #f3f1ea; }
+  /* tuiles */
+  #tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .tuile { background: #13151b; border: 1px solid #262a33; border-radius: 14px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+  .pic { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 23px; box-shadow: 0 6px 16px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12); }
+  .corps { flex: 1; min-width: 0; }
+  .nom { font-weight: 700; font-size: 15px; }
+  .desc { color: #8a8f99; font-size: 12.5px; margin: 1px 0 7px; line-height: 1.3; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .actions a, .actions button { font: 600 13px "Segoe UI", system-ui, sans-serif; text-decoration: none; color: #f3f1ea; background: #1d2028; border: 1px solid #343944; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+  .actions a:hover, .actions button:hover { border-color: #e8c35a; color: #e8c35a; }
+  .tuile.grande { grid-column: 1 / -1; background: linear-gradient(120deg, #1b2a4a, #13151b 70%); border-color: #2d4270; }
+  .tuile.grande .nom { font-size: 17px; }
+  .note { margin-top: 14px; color: #6f7580; font-size: 12px; text-align: center; }
+  /* vue Visualiser (hub du chapitre dans la page) */
+  #vueHub { position: absolute; inset: 0; display: none; flex-direction: column; background: #0b0c10; }
+  #barre { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: #111318; border-bottom: 1px solid #23262e; }
+  #barre button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: #f3f1ea; background: #1b1e25; border: 1px solid #2c3039; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  #barre button:hover { border-color: #e8c35a; }
+  #titreHub { flex: 1; text-align: center; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #cadre { flex: 1; border: 0; width: 100%; display: block; }
+  @media (max-width: 480px) { .tuile { padding: 10px; } .pic { width: 40px; height: 40px; font-size: 20px; } }
+</style>
+</head>
+<body>
+<div id="page">
+  <header>
+    <div class="ressource">R1.03 · BUT GMP 1 · IUT d'Angoulême</div>
+    <h1>Mathématiques appliquées <b>et outils scientifiques</b></h1>
+    <nav id="onglets"></nav>
+  </header>
+  <main>
+    <div class="titre"><h2 id="titre"></h2></div>
+    <p class="resume" id="resume"></p>
+    <div id="tuiles"></div>
+    <p class="note">« Ouvrir » affiche le document dans un nouvel onglet · « ⬇ » l'enregistre sur votre appareil</p>
+  </main>
+</div>
+<div id="vueHub">
+  <div id="barre"><button id="retour">← Retour</button><div id="titreHub"></div><button id="plein">⛶ Plein écran</button></div>
+</div>
+
+<script>
+// ------------------------------------------------------------------------------------------------
+// Liens vers les ressources UPdago. Ils changent d'un cours à l'autre : ?c=test (cours TEST) ou ?c=r103.
+// Pour chaque chapitre : section (vidéo), cours, td, cahier, corrige (identifiants d'activité « id= »), fichiers (pour ⬇), annexes.
+// ------------------------------------------------------------------------------------------------
+const U = 'https://updago.univ-poitiers.fr';
+const COURS = {
+  test: {
+    I: { section: 49643, cours: 149358, td: 149359, cahier: 149360, corrige: 149361, annexes: 149362,
+         fichiers: { cours: '463493/mod_resource/content/3/R103_Cours_ChapI_Outils_scientifiques.pdf',
+                     td: '463494/mod_resource/content/3/R103_TD_ChapI_Outils_scientifiques.pdf',
+                     cahier: '463495/mod_resource/content/2/R103_Cahier_ChapI_Outils_scientifiques.pdf',
+                     corrige: '463496/mod_resource/content/2/R103_Cahier_ChapI_Outils_scientifiques_Corrections.pdf' } },
+  },
+};
+const CHAP = [
+  { n: 'I', nom: 'Outils scientifiques', hub: 'ch1_visualiser.html',
+    resume: "<b>Objectifs :</b> convertir et manipuler des grandeurs avec leurs unités, résoudre une équation ou une inéquation, isoler une variable dans une formule, vérifier l'homogénéité d'un résultat.<br><b>Prérequis :</b> mathématiques du lycée (calcul numérique, équations du premier degré)." },
+  { n: 'II', nom: 'Géométrie et analyse', hub: 'ch2_visualiser.html' },
+  { n: 'III', nom: 'Fonctions', hub: 'ch3_visualiser.html' },
+  { n: 'IV', nom: 'Dérivation', hub: 'ch4_visualiser.html' },
+  { n: 'V', nom: 'Probabilités et statistiques', hub: 'ch5_visualiser.html' },
+];
+const c = new URLSearchParams(location.search).get('c') || 'test';
+const L = COURS[c] || {};
+
+const DOCS = [
+  { cle: 'cours', nom: 'Cours', desc: 'cours développé, fiche de synthèse, formules', pic: '📘', fond: 'linear-gradient(145deg,#2f6fd6,#16305e)' },
+  { cle: 'td', nom: 'TD', desc: 'exercices faits en séance, au tableau', pic: '✏️', fond: 'linear-gradient(145deg,#d6862f,#5e3416)' },
+  { cle: 'cahier', nom: "Cahier d'entraînement", desc: 'plus de 45 exercices à faire chez soi', pic: '📒', fond: 'linear-gradient(145deg,#2fae6a,#14492d)' },
+  { cle: 'corrige', nom: 'Corrigé du cahier', desc: 'à lire seulement après avoir cherché', pic: '✅', fond: 'linear-gradient(145deg,#7a5fd6,#2e1f5e)' },
+];
+const ouvrir = id => `${U}/mod/resource/view.php?id=${id}&redirect=1`;
+const telecharger = f => `${U}/pluginfile.php/${f}?forcedownload=1`;
+const lien = (h, t, titre = '') => `<a href="${h}" target="_blank" rel="noopener"${titre ? ` title="${titre}"` : ''}>${t}</a>`;
+
+function tuile(pic, fond, nom, desc, actions, classe = '') {
+  return `<div class="tuile ${classe}"><div class="pic" style="background:${fond}">${pic}</div>
+    <div class="corps"><div class="nom">${nom}</div><div class="desc">${desc}</div><div class="actions">${actions}</div></div></div>`;
+}
+function afficher(i) {
+  const ch = CHAP[i], l = L[ch.n];
+  document.querySelectorAll('.onglet').forEach((b, k) => b.classList.toggle('actif', k === i));
+  document.getElementById('titre').innerHTML = `<span class="num">Chapitre ${ch.n}</span> — ${ch.nom}`;
+  document.getElementById('resume').innerHTML = ch.resume || '';
+  let h = tuile('🔭', 'linear-gradient(145deg,#e8c35a,#7a5a12)', 'Visualiser', 'manipulez les notions du chapitre avec les applications interactives',
+    `<button data-hub="${i}">Ouvrir les applications</button>`, 'grande');
+  h += tuile('🎬', 'linear-gradient(145deg,#c0392b,#4a0f0a)', 'Vidéo du chapitre', 'la bande-annonce, environ 2 minutes', lien(`${U}/course/section.php?id=${l.section}`, '▶ Regarder'));
+  for (const d of DOCS) h += tuile(d.pic, d.fond, d.nom, d.desc, lien(ouvrir(l[d.cle]), 'Ouvrir') + (l.fichiers?.[d.cle] ? lien(telecharger(l.fichiers[d.cle]), '⬇', 'Télécharger le PDF') : ''));
+  h += tuile('📎', 'linear-gradient(145deg,#5f6b7a,#22272e)', 'Annexes de renforcement', 'fiches pour revoir les bases, avec corrigés', lien(`${U}/mod/glossary/view.php?id=${l.annexes}`, 'Ouvrir'));
+  document.getElementById('tuiles').innerHTML = h;
+  try { history.replaceState(null, '', `?c=${c}&ch=${ch.n}`); } catch (e) {}
+}
+const onglets = document.getElementById('onglets');
+onglets.innerHTML = CHAP.map((ch, i) => `<button class="onglet" data-i="${i}"${L[ch.n] ? '' : ' disabled title="bientôt"'}>Chap. ${ch.n}</button>`).join('');
+onglets.addEventListener('click', e => { const b = e.target.closest('.onglet'); if (b && !b.disabled) afficher(+b.dataset.i); });
+
+// Visualiser : le hub du chapitre s'ouvre dans la page, avec un bouton Retour
+const page = document.getElementById('page'), vueHub = document.getElementById('vueHub');
+let cadre = null;
+document.getElementById('tuiles').addEventListener('click', e => {
+  const b = e.target.closest('[data-hub]'); if (!b) return;
+  const ch = CHAP[+b.dataset.hub];
+  document.getElementById('titreHub').textContent = `Visualiser — Chapitre ${ch.n}`;
+  cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true; cadre.src = ch.hub;
+  vueHub.appendChild(cadre); page.style.display = 'none'; vueHub.style.display = 'flex';
+});
+document.getElementById('retour').onclick = () => { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+document.getElementById('plein').onclick = () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
+
+const dem = new URLSearchParams(location.search).get('ch');
+afficher(Math.max(0, CHAP.findIndex(ch => ch.n === dem && L[ch.n])));
+</script>
+</body>
+</html>
