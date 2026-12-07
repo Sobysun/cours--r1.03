@@ -369,7 +369,12 @@ document.getElementById('retour2').onclick = fermerVue;
 // Paysage : on garde NOTRE plein écran (barre « Retour » toujours visible) et on tourne seulement l'écran.
 let enPaysage = false;
 function majPaysage() { const p = document.getElementById('paysage'); p.innerHTML = enPaysage ? '⟲ <span class="long">Revenir en </span>portrait' : '⟳ <span class="long">Plein écran </span>paysage'; }
-async function quitterPaysage() { if (!enPaysage) return; enPaysage = false; try { screen.orientation.unlock(); } catch (e) {} majPaysage(); }
+// Retour en portrait : « unlock » laisserait l'écran suivre la position du téléphone (donc rester en paysage) ;
+// on IMPOSE le portrait tant que le tableau est en plein écran (comme les applis vidéo). La sortie du plein écran libère tout.
+async function quitterPaysage() {
+  if (!enPaysage) return; enPaysage = false; majPaysage();
+  try { await screen.orientation.lock('portrait'); } catch (e) { try { screen.orientation.unlock(); } catch (e2) {} }
+}
 document.getElementById('paysage').onclick = async () => {
   const v = contenu.querySelector('video'); if (!v) return;
   if (enPaysage) return quitterPaysage();
@@ -385,7 +390,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '29';
+const TB = '30';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
