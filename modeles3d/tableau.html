@@ -373,14 +373,19 @@ function majPaysage() { const p = document.getElementById('paysage'); p.innerHTM
 // on IMPOSE le portrait tant que le tableau est en plein écran (comme les applis vidéo). La sortie du plein écran libère tout.
 async function quitterPaysage() {
   if (!enPaysage) return; enPaysage = false; majPaysage();
-  try { await screen.orientation.lock('portrait'); } catch (e) { try { screen.orientation.unlock(); } catch (e2) {} }
+  let ok = false;
+  for (const o of ['portrait-primary', 'portrait']) { try { await screen.orientation.lock(o); ok = true; break; } catch (e) { diag('portrait refusé : ' + (e.name || e)); } }
+  if (!ok) { try { screen.orientation.unlock(); } catch (e2) {} }
+  else diag('portrait imposé (' + (screen.orientation.type || '?') + ')');
 }
+// Petit message de contrôle, affiché 4 s en bas de l'écran (aide au réglage sur téléphone)
+function diag(t) { let d = document.getElementById('diag'); if (!d) { d = document.createElement('div'); d.id = 'diag'; d.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:50;background:rgba(29,36,51,.9);color:#fff;font:600 12px Segoe UI,system-ui,sans-serif;padding:6px 12px;border-radius:999px;pointer-events:none'; document.body.appendChild(d); } d.textContent = t + ' · v' + TB; clearTimeout(d._t); d.style.display = ''; d._t = setTimeout(() => d.style.display = 'none', 4000); }
 document.getElementById('paysage').onclick = async () => {
   const v = contenu.querySelector('video'); if (!v) return;
   if (enPaysage) return quitterPaysage();
   if (peDispo && screen.orientation && screen.orientation.lock) {
     if (!enPE()) await entrerPE();
-    try { await screen.orientation.lock('landscape'); enPaysage = true; } catch (e) { enPaysage = enPE(); }   // ordinateur : le plein écran suffit
+    try { await screen.orientation.lock('landscape'); enPaysage = true; diag('paysage imposé'); } catch (e) { enPaysage = enPE(); diag('paysage refusé : ' + (e.name || e)); }   // ordinateur : le plein écran suffit
     majPaysage();
   } else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();     // iPhone : lecteur d'Apple, avec son bouton « OK » pour revenir
   v.play().catch(() => {});
@@ -390,7 +395,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '30';
+const TB = '31';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
