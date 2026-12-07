@@ -388,7 +388,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-pdf]
 function fermerVue() {
   quitterPaysage();
   document.getElementById('bTele').style.display = document.getElementById('bOnglet').style.display = 'none';
-  if (retourVers) { const v = retourVers; retourVers = null; ouvrirVue(v); return; } document.getElementById('paysage').style.display = 'none'; contenu.innerHTML = ''; vueInterne.style.display = 'none'; page.style.display = 'block'; }
+  if (retourVers) { const v = retourVers; retourVers = null; ouvrirVue(v); return; } document.getElementById('paysage').style.display = 'none'; contenu.innerHTML = ''; vueInterne.style.display = 'none'; page.style.display = 'block'; egaliserBientot(); }
 document.getElementById('retour2').onclick = fermerVue;
 // ── Vidéo en paysage ─────────────────────────────────────────────────────────────────────────────
 // 1) on s'assure d'être VRAIMENT en plein écran (le verrouillage d'orientation l'exige) ;
@@ -432,7 +432,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '35';
+const TB = '36';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
@@ -447,6 +447,16 @@ new ResizeObserver(signalerHauteur).observe(document.querySelector('main'));
 addEventListener('resize', signalerHauteur);
 const dem = new URLSearchParams(location.search).get('ch');
 afficher(Math.max(0, CHAP.findIndex(ch => ch.n === dem)));
+// Même hauteur pour tous les onglets : le bloc reste centré au même endroit, le titre ne bouge plus d'un chapitre à l'autre.
+function egaliser() {
+  const m = document.querySelector('main'), garde = chCourant; if (!m || page.style.display === 'none') return;
+  m.style.minHeight = ''; let h = 0;
+  for (let i = 0; i <= CHAP.length; i++) { afficher(i); h = Math.max(h, m.offsetHeight); }
+  afficher(garde); m.style.minHeight = h + 'px';
+}
+let tEg; const egaliserBientot = () => { clearTimeout(tEg); tEg = setTimeout(egaliser, 150); };
+egaliser(); addEventListener('resize', egaliserBientot); document.addEventListener('fullscreenchange', egaliserBientot);
+if (document.fonts) document.fonts.ready.then(egaliserBientot);
 </script>
 </body>
 </html>
