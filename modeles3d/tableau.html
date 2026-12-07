@@ -138,6 +138,12 @@
     body.pe header { padding-top: 40px; }
     #sortirPE { top: 8px; left: 10px; }
   }
+  /* Glissement du doigt entre chapitres */
+  main.vers-g { animation: glisseG .28s ease-out; } main.vers-d { animation: glisseD .28s ease-out; }
+  @keyframes glisseG { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes glisseD { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  #page { touch-action: pan-y; }
+  .gl { display: none; } body.tactile .gl { display: inline; }
 </style>
 </head>
 <body>
@@ -153,7 +159,7 @@
     <div class="titre"><h2 id="titre"></h2></div>
     <details class="resume" id="resume"></details>
     <div id="tuiles"></div>
-    <p class="note">Touchez une tuile pour l'ouvrir · ⬇ enregistre le PDF sur votre appareil</p>
+    <p class="note">Touchez une tuile pour l'ouvrir<span class="gl"> · glissez le doigt pour changer de chapitre</span> · ⬇ enregistre le PDF sur votre appareil</p>
   </main>
 </div>
 <div id="ouverture">
@@ -254,6 +260,19 @@ function afficher(i) {
   document.getElementById('tuiles').innerHTML = h;
   try { const q = new URLSearchParams(location.search); q.set('ch', ch.n); history.replaceState(null, '', '?' + q.toString()); } catch (e) {}
 }
+// Glisser le doigt vers la gauche / la droite : chapitre suivant / précédent (Évaluations incluses)
+(() => {
+  const zone = document.getElementById('page'); let x0 = null, y0 = 0, t0 = 0;
+  zone.addEventListener('touchstart', e => { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
+  zone.addEventListener('touchend', e => {
+    if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Date.now() - t0 > 700 || Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;   // geste trop lent, trop court ou plutôt vertical
+    const i = chCourant + (dx < 0 ? 1 : -1); if (i < 0 || i > CHAP.length) return;
+    afficher(i);
+    const m = document.querySelector('main'); m.classList.remove('vers-g', 'vers-d'); void m.offsetWidth; m.classList.add(dx < 0 ? 'vers-g' : 'vers-d');
+    const b = document.querySelector('.onglet.actif'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, { passive: true });
+})();
 const onglets = document.getElementById('onglets');
 onglets.innerHTML = CHAP.map((ch, i) => `<button class="onglet" data-i="${i}">Chap. ${ch.n}</button>`).join('') + `<button class="onglet" data-i="${CHAP.length}">📝 Évaluations</button>`;
 onglets.addEventListener('click', e => { const b = e.target.closest('.onglet'); if (b && !b.disabled) afficher(+b.dataset.i); });
@@ -385,10 +404,9 @@ async function quitterPaysage() {
   enPaysage = false; majPaysage();
   document.body.classList.remove('paysageCSS');
   if (!verrou) return; verrou = false;
-  try { await auPlus(screen.orientation.lock('portrait-primary'), 1500); diag('portrait imposé'); }
-  catch (e) { if (!sens().startsWith('portrait')) { try { screen.orientation.unlock(); } catch (e2) {} } diag('portrait (' + (e.message || e.name || e) + ', ' + sens() + ')'); }
+  try { await auPlus(screen.orientation.lock('portrait-primary'), 1500); }
+  catch (e) { if (!sens().startsWith('portrait')) { try { screen.orientation.unlock(); } catch (e2) {} } }
 }
-function diag(t) { let d = document.getElementById('diag'); if (!d) { d = document.createElement('div'); d.id = 'diag'; d.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:50;background:rgba(29,36,51,.9);color:#fff;font:600 12px Segoe UI,system-ui,sans-serif;padding:6px 12px;border-radius:999px;pointer-events:none'; document.body.appendChild(d); } d.textContent = t + ' · v' + TB; clearTimeout(d._t); d.style.display = ''; d._t = setTimeout(() => d.style.display = 'none', 4000); }
 let paysageEnCours = false;
 document.getElementById('paysage').onclick = async () => {
   const v = contenu.querySelector('video'); if (!v) return;
@@ -401,10 +419,9 @@ document.getElementById('paysage').onclick = async () => {
       await attendrePE();
       document.body.classList.remove('paysageCSS');
       enPaysage = true; verrou = true; majPaysage();   // l'état est posé AVANT la demande : le retour saura toujours la défaire
-      try { await auPlus(screen.orientation.lock('landscape'), 1500); diag('paysage imposé'); }
+      try { await auPlus(screen.orientation.lock('landscape'), 1500); }
       catch (e) {
-        if (sens().startsWith('landscape')) diag('paysage (' + (e.message || e.name || e) + ')');
-        else { verrou = false; try { screen.orientation.unlock(); } catch (e2) {} document.body.classList.add('paysageCSS'); diag('paysage par rotation (' + (e.message || e.name || e) + ')'); }
+        if (!sens().startsWith('landscape')) { verrou = false; try { screen.orientation.unlock(); } catch (e2) {} document.body.classList.add('paysageCSS'); }
       }
     } else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();     // iPhone : lecteur d'Apple, avec son bouton « OK » pour revenir
     v.play().catch(() => {});
@@ -415,7 +432,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '34';
+const TB = '35';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
