@@ -1,8 +1,0 @@
-<!DOCTYPE html><html><body style="margin:0">
-<video id="v" src="https://updago.univ-poitiers.fr/pluginfile.php/463554/mod_folder/content/0/Chapitre%20II/R103_Ch2_Geometrie_analyse_720p.mp4" preload="metadata" muted playsinline style="width:300px"></video>
-<script>
-const v=document.getElementById('v'); const send=m=>parent.postMessage({r103test:m},'*');
-v.addEventListener('loadedmetadata',()=>send('ok durée '+Math.round(v.duration)+' s'));
-v.addEventListener('error',()=>send('erreur '+(v.error&&v.error.code)));
-setTimeout(()=>send('état '+v.readyState),8000);
-</script></body></html>

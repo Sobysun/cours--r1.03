@@ -32,6 +32,8 @@
   #invite { position: absolute; inset: 0; z-index: 5; display: none; place-items: end center; padding-bottom: 14px; pointer-events: none; }
   #invite span { font: 600 12.5px "Segoe UI", system-ui, sans-serif; background: var(--or); color: #fff; border-radius: 999px; padding: 6px 14px; box-shadow: var(--ombre); }
   body:not(.pe) #invite { display: grid; }
+  body.revenir:not(.pe) #invite { place-items: center; padding: 0; background: rgba(255,255,255,.72); backdrop-filter: blur(2px); }
+  body.revenir:not(.pe) #invite span { font-size: 16px; padding: 14px 22px; }
   body.pe #page { display: flex; flex-direction: column; justify-content: center; }
   body.pe main { max-width: 1180px; }
   body.pe h1 { font-size: clamp(22px, 3vw, 32px); }
@@ -52,6 +54,7 @@
   details.resume summary::-webkit-details-marker { display: none; }
   details.resume[open] summary { margin-bottom: 2px; }
   details.resume b { color: var(--texte); }
+  @media (min-width: 700px) { details.resume[open] { min-height: 86px; } }
   #tuiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; padding: 2px; }
   .tuile { position: relative; background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
            box-shadow: 0 1px 2px rgba(20,30,50,.06); transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease; }
@@ -236,13 +239,19 @@ document.getElementById('tuiles').addEventListener('click', e => {
   // Les applications ont besoin de place : plein écran si possible, sinon nouvel onglet (iPhone).
   if (!peDispo && dansUPdago) { window.open(ch.hub, '_blank', 'noopener'); return; }   // iPhone dans UPdago : nouvel onglet
   if (peDispo && !enPE()) entrerPE();
-  document.getElementById('titreHub').textContent = `Visualiser — Chapitre ${ch.n}`;
+  titreChapitreHub = `Visualiser — Chapitre ${ch.n}`; document.getElementById('titreHub').textContent = titreChapitreHub;
   cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true; cadre.src = ch.hub + '?dans=tableau';
   vueHub.appendChild(cadre); page.style.display = 'none'; vueHub.style.display = 'flex'; signalerHauteur();
 });
 function fermerHub() { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; signalerHauteur(); }
-document.getElementById('retour').onclick = () => fermerHub();
-document.querySelectorAll('.bascPE').forEach(b => b.onclick = () => { if (enPE()) sortirPE(); else entrerPE(); });
+document.getElementById('retour').onclick = () => { if (cadre && cadre.contentWindow) cadre.contentWindow.postMessage({ r103: 'retour' }, '*'); else fermerHub(); };
+let titreChapitreHub = '';
+window.addEventListener('message', ev => {
+  const d = ev.data; if (!d || d.r103 !== 'hub' || !cadre || ev.source !== cadre.contentWindow) return;
+  if (d.etat === 'sortir') fermerHub();
+  if ('titre' in d) document.getElementById('titreHub').textContent = d.titre ? `${d.titre}` : titreChapitreHub;
+});
+document.querySelectorAll('.bascPE').forEach(b => b.onclick = () => { if (enPE()) { volontaire = true; sortirPE(); } else entrerPE(); });
 
 
 // ── Plein écran du tableau ───────────────────────────────────────────────────────────────────────
@@ -253,6 +262,7 @@ const peDispo = !!(document.fullscreenEnabled || document.webkitFullscreenEnable
 const tactile = matchMedia('(pointer: coarse)').matches;
 const dansUPdago = window.top !== window;
 if (tactile) { document.body.classList.add('tactile'); document.getElementById('inviteTxt').textContent = '👆 Touchez le tableau pour l\'ouvrir en plein écran'; }
+new MutationObserver(() => { document.getElementById('inviteTxt').textContent = document.body.classList.contains('revenir') ? (tactile ? '👆 Touchez pour revenir en plein écran' : '⛶ Cliquez pour revenir en plein écran') : (tactile ? '👆 Touchez le tableau pour l\'ouvrir en plein écran' : '⛶ Cliquez sur le tableau pour l\'ouvrir en plein écran'); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 if (!peDispo && !(tactile && dansUPdago)) document.getElementById('invite').remove();
 if (!peDispo) { document.getElementById('pe2').hidden = true; document.getElementById('plein').style.display = 'none'; }
 const enPE = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -266,12 +276,21 @@ async function entrerPE() {
 function sortirPE() { try { if (document.exitFullscreen) return document.exitFullscreen().catch(() => {}); if (document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {} }
 let arme = true;                                   // le prochain clic ouvre le plein écran
 function majPE() {
-  document.body.classList.toggle('pe', enPE()); if (!enPE()) arme = true;
+  document.body.classList.toggle('pe', enPE()); if (!enPE()) arme = true; else document.body.classList.remove('revenir');
   document.getElementById('plein').textContent = enPE() ? '✕ Réduire' : '⛶ Plein écran';
   document.getElementById('pe2').textContent = enPE() ? '✕' : '⛶'; document.getElementById('pe2').title = enPE() ? 'Quitter le plein écran' : 'Plein écran';
 }
 document.addEventListener('fullscreenchange', majPE); document.addEventListener('webkitfullscreenchange', majPE);
-document.getElementById('sortirPE').onclick = () => sortirPE();
+document.getElementById('sortirPE').onclick = () => { volontaire = true; sortirPE(); };
+// Ouvrir un PDF dans un autre onglet fait toujours sortir du plein écran (règle des navigateurs) :
+// au retour, une invitation bien visible propose d'y revenir d'un seul toucher.
+let etaitPE = false, volontaire = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { etaitPE = enPE() || etaitPE; return; }
+  if (etaitPE && !enPE() && !volontaire && peDispo) document.body.classList.add('revenir');
+  etaitPE = false;
+});
+document.addEventListener('fullscreenchange', () => { if (enPE()) volontaire = false; });
 document.addEventListener('click', e => {
   if (!arme || enPE() || e.target.closest('#sortirPE')) return;
   arme = false;
@@ -328,7 +347,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '22';
+const TB = '23';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});

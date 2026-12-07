@@ -54,10 +54,10 @@
 <script>
 // Pour ajouter une application : une ligne de plus dans ce tableau (fichier dans le même dossier).
 let V = '6';     // version de secours ; la vraie est lue dans version.json (jamais mis en cache)
-const HUB='4';   // version de cette page d'accueil
+const HUB='5';   // version de cette page d'accueil
 // Ouvert depuis le tableau de bord : c'est le tableau qui gère le plein écran (pas de bouton ici, et on n'en sort jamais).
 const DANS_TABLEAU = new URLSearchParams(location.search).get('dans') === 'tableau';
-if (DANS_TABLEAU) document.addEventListener('DOMContentLoaded', () => { const p = document.getElementById('plein'); if (p) p.style.display = 'none'; });
+if (DANS_TABLEAU) document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('barre'); if (b) b.style.display = 'none'; });
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j['ch1']) V = j['ch1'];
   // page d'accueil périmée dans le cache du téléphone : on recharge la nouvelle, sans ajouter de page à l'historique
@@ -107,14 +107,22 @@ function ouvrir(i, histo = true) {
   vueApp.appendChild(cadre);
   accueil.style.display = 'none'; vueApp.style.display = 'flex';
   if (histo) try { history.pushState({ app: i }, ''); } catch (e) {}
+  if (DANS_TABLEAU) dire({ titre: a.nom });
 }
 function fermer() {
   if (cadre) { cadre.remove(); cadre = null; }      // arrête l'application (calcul, animation)
   vueApp.style.display = 'none'; accueil.style.display = 'flex';
   if (!DANS_TABLEAU && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (DANS_TABLEAU) dire({ titre: null });
 }
 apps.addEventListener('click', ev => { const b = ev.target.closest('.app'); if (b) ouvrir(+b.dataset.i); });
 document.getElementById('retour').onclick = () => { if (history.state && history.state.app !== undefined) history.back(); else fermer(); };
+// Dans le tableau : une seule barre, celle du tableau. Il nous envoie « retour » ; on lui dit le titre et quand rendre la main.
+const dire = m => { try { parent.postMessage(Object.assign({ r103: 'hub' }, m), '*'); } catch (e) {} };
+window.addEventListener('message', ev => {
+  if (!DANS_TABLEAU || !ev.data || ev.data.r103 !== 'retour') return;
+  if (cadre) document.getElementById('retour').click(); else dire({ etat: 'sortir' });
+});
 window.addEventListener('popstate', ev => { if (ev.state && ev.state.app !== undefined) ouvrir(ev.state.app, false); else fermer(); });
 document.getElementById('plein').onclick = () => {
   const el = document.documentElement;
