@@ -375,41 +375,47 @@ document.getElementById('retour2').onclick = fermerVue;
 // 1) on s'assure d'être VRAIMENT en plein écran (le verrouillage d'orientation l'exige) ;
 // 2) on demande au téléphone de tourner l'écran ; s'il refuse, on tourne l'affichage de la vidéo nous-mêmes (CSS).
 // Le retour défait TOUJOURS les deux, quel que soit le chemin pris à l'aller : aucun état ne peut rester bloqué.
-let enPaysage = false;
+let enPaysage = false, verrou = false;          // verrou : une rotation a été demandée au téléphone
 function majPaysage() { const p = document.getElementById('paysage'); p.innerHTML = enPaysage ? '⟲ <span class="long">Revenir en </span>portrait' : '⟳ <span class="long">Plein écran </span>paysage'; }
 const attendrePE = () => new Promise(ok => { if (enPE()) return ok(true); let n = 0; const t = setInterval(() => { if (enPE() || ++n > 20) { clearInterval(t); ok(enPE()); } }, 50); });
+// Certains Android tournent bien l'écran mais ne « répondent » jamais à la demande : on n'attend jamais plus de 1,5 s.
+const auPlus = (p, ms) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error('sans réponse')), ms))]);
+const sens = () => (screen.orientation && screen.orientation.type) || '';
 async function quitterPaysage() {
-  const etait = enPaysage; enPaysage = false; majPaysage();
+  enPaysage = false; majPaysage();
   document.body.classList.remove('paysageCSS');
-  if (!etait || !(screen.orientation && screen.orientation.lock)) return;
-  try { await screen.orientation.lock('portrait-primary'); diag('portrait imposé'); }
-  catch (e) { try { screen.orientation.unlock(); } catch (e2) {} diag('portrait : libéré (' + (e.name || e) + ')'); }
+  if (!verrou) return; verrou = false;
+  try { await auPlus(screen.orientation.lock('portrait-primary'), 1500); diag('portrait imposé'); }
+  catch (e) { if (!sens().startsWith('portrait')) { try { screen.orientation.unlock(); } catch (e2) {} } diag('portrait (' + (e.message || e.name || e) + ', ' + sens() + ')'); }
 }
-// Petit message de contrôle, affiché 4 s en bas de l'écran (aide au réglage sur téléphone)
 function diag(t) { let d = document.getElementById('diag'); if (!d) { d = document.createElement('div'); d.id = 'diag'; d.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:50;background:rgba(29,36,51,.9);color:#fff;font:600 12px Segoe UI,system-ui,sans-serif;padding:6px 12px;border-radius:999px;pointer-events:none'; document.body.appendChild(d); } d.textContent = t + ' · v' + TB; clearTimeout(d._t); d.style.display = ''; d._t = setTimeout(() => d.style.display = 'none', 4000); }
 let paysageEnCours = false;
 document.getElementById('paysage').onclick = async () => {
-  const v = contenu.querySelector('video'); if (!v || paysageEnCours) return;
-  if (enPaysage) return quitterPaysage();
+  const v = contenu.querySelector('video'); if (!v) return;
+  if (enPaysage) return quitterPaysage();          // toujours possible, même si une demande précédente traîne
+  if (paysageEnCours) return;
   paysageEnCours = true;
   try {
     if (peDispo && screen.orientation && screen.orientation.lock) {
       if (!enPE()) await entrerPE();
       await attendrePE();
       document.body.classList.remove('paysageCSS');
-      try { await screen.orientation.lock('landscape'); diag('paysage imposé'); }
-      catch (e) { document.body.classList.add('paysageCSS'); diag('paysage par rotation (' + (e.name || e) + ')'); }
-      enPaysage = true; majPaysage();
+      enPaysage = true; verrou = true; majPaysage();   // l'état est posé AVANT la demande : le retour saura toujours la défaire
+      try { await auPlus(screen.orientation.lock('landscape'), 1500); diag('paysage imposé'); }
+      catch (e) {
+        if (sens().startsWith('landscape')) diag('paysage (' + (e.message || e.name || e) + ')');
+        else { verrou = false; try { screen.orientation.unlock(); } catch (e2) {} document.body.classList.add('paysageCSS'); diag('paysage par rotation (' + (e.message || e.name || e) + ')'); }
+      }
     } else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();     // iPhone : lecteur d'Apple, avec son bouton « OK » pour revenir
     v.play().catch(() => {});
   } finally { paysageEnCours = false; }
 };
-const deverrouiller = () => { if (!enPE()) { document.body.classList.remove('paysageCSS'); try { screen.orientation.unlock(); } catch (e) {} if (enPaysage) { enPaysage = false; majPaysage(); } } };
+const deverrouiller = () => { if (!enPE()) { document.body.classList.remove('paysageCSS'); try { screen.orientation.unlock(); } catch (e) {} verrou = false; if (enPaysage) { enPaysage = false; majPaysage(); } } };
 document.addEventListener('fullscreenchange', deverrouiller); document.addEventListener('webkitfullscreenchange', deverrouiller);
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '33';
+const TB = '34';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
