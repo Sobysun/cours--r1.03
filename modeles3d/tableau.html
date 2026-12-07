@@ -270,7 +270,6 @@ function afficher(i) {
     const i = chCourant + (dx < 0 ? 1 : -1); if (i < 0 || i > CHAP.length) return;
     afficher(i);
     const m = document.querySelector('main'); m.classList.remove('vers-g', 'vers-d'); void m.offsetWidth; m.classList.add(dx < 0 ? 'vers-g' : 'vers-d');
-    const b = document.querySelector('.onglet.actif'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   }, { passive: true });
 })();
 const onglets = document.getElementById('onglets');
@@ -432,7 +431,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '36';
+const TB = '37';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
@@ -451,12 +450,16 @@ afficher(Math.max(0, CHAP.findIndex(ch => ch.n === dem)));
 function egaliser() {
   const m = document.querySelector('main'), garde = chCourant; if (!m || page.style.display === 'none') return;
   m.style.minHeight = ''; let h = 0;
-  for (let i = 0; i <= CHAP.length; i++) { afficher(i); h = Math.max(h, m.offsetHeight); }
+  for (let i = 0; i <= CHAP.length; i++) { afficher(i); h = Math.max(h, Math.ceil(m.getBoundingClientRect().height)); }
   afficher(garde); m.style.minHeight = h + 'px';
 }
 let tEg; const egaliserBientot = () => { clearTimeout(tEg); tEg = setTimeout(egaliser, 150); };
 egaliser(); addEventListener('resize', egaliserBientot); document.addEventListener('fullscreenchange', egaliserBientot);
 if (document.fonts) document.fonts.ready.then(egaliserBientot);
+document.getElementById('ouverture').addEventListener('click', egaliserBientot);
+if (window.ResizeObserver) { let lg = 0; new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w !== lg) { lg = w; egaliserBientot(); } }).observe(page); }
+// Filet de sécurité : si un onglet s'avère plus haut que prévu, la hauteur commune ne fait que grandir (jamais de saut vers le haut).
+const afficher0 = afficher; afficher = i => { afficher0(i); const m = document.querySelector('main'); if (m && m.style.minHeight) { const h = Math.ceil(m.getBoundingClientRect().height); if (h > parseFloat(m.style.minHeight)) m.style.minHeight = h + 'px'; } };
 </script>
 </body>
 </html>
