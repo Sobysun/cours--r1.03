@@ -40,19 +40,23 @@
   body.pe #tuiles { gap: 14px; }
   body.pe .tuile { padding: 18px 8px 14px; gap: 9px; }
   body.pe .pic { width: 64px; height: 64px; font-size: 32px; border-radius: 18px; }
-  body.pe .medaille { width: 74px; height: 74px; }
+  body.pe .medaille { width: 64px; height: 64px; }
   body.pe .nom { font-size: 16px; }
   body.pe .desc { font-size: 13px; display: block; }
   body.pe details.resume { font-size: 15px; }
-  @media (max-width: 639px) { body.pe .pic { width: 52px; height: 52px; font-size: 26px; } body.pe .desc { display: none; } body.pe .nom { font-size: 13px; } body.pe .tuile { padding: 14px 3px 12px; } }
+  @media (max-width: 639px) { body.pe .pic, body.pe .medaille { width: 52px; height: 52px; font-size: 26px; } body.pe .desc { display: none; } body.pe .nom { font-size: 13px; } body.pe .tuile { padding: 14px 3px 12px; } }
   #ouverture { position: absolute; inset: 0; z-index: 8; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
-  #ouverture canvas { width: min(100%, 720px); height: 62%; display: block; }
-  .ouvTxt { text-align: center; padding: 0 14px; }
-  .ouvSur { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--doux); }
-  .ouvTitre { font: 600 clamp(18px, 3.4vw, 26px) Georgia, serif; margin: 3px 0 12px; color: var(--texte); }
-  .ouvTitre b { color: var(--or); font-weight: 600; }
-  .ouvBouton { display: inline-block; font: 700 14px "Segoe UI", system-ui, sans-serif; color: #fff; background: var(--or); border-radius: 999px; padding: 9px 20px; box-shadow: var(--ombre); animation: pouls 1.8s ease-in-out infinite; }
-  @keyframes pouls { 50% { transform: scale(1.06); } }
+  .depart { position: relative; width: 150px; height: 150px; display: grid; place-items: center; margin-bottom: 18px; }
+  .coeur { position: relative; z-index: 2; width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #e8c35a, #a87a12 70%); box-shadow: 0 10px 26px rgba(168,122,18,.38); transition: transform .2s ease; }
+  .coeur svg { margin-left: 5px; }
+  #ouverture:hover .coeur { transform: scale(1.07); }
+  .anneau { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #a87a12; opacity: 0; animation: onde 2.4s ease-out infinite; }
+  .anneau.a2 { animation-delay: 1.2s; }
+  @keyframes onde { 0% { transform: scale(.55); opacity: .55; } 100% { transform: scale(1.15); opacity: 0; } }
+  .orbite { position: absolute; inset: 12px; border-radius: 50%; border: 1.5px dashed rgba(47,111,214,.45); animation: tour 6s linear infinite; }
+  .satellite { position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #2f6fd6; box-shadow: 0 0 0 3px rgba(47,111,214,.18); }
+  @keyframes tour { to { transform: rotate(360deg); } }
+  .ouvBouton { font: 700 15px "Segoe UI", system-ui, sans-serif; color: var(--texte); letter-spacing: .01em; }
   body.ouvert #ouverture { display: none; }
   body:not(.ouvert) #invite { display: none !important; }
   main { max-width: 1000px; margin: 0 auto; padding: 10px 14px 14px; }
@@ -64,17 +68,17 @@
   details.resume summary::-webkit-details-marker { display: none; }
   details.resume[open] summary { margin-bottom: 2px; }
   details.resume b { color: var(--texte); }
-  @media (min-width: 700px) { details.resume[open] { min-height: 86px; } }
+  details.resume[open] { height: 5.9em; overflow-y: auto; }
   #tuiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; padding: 2px; }
   .tuile { position: relative; background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
            box-shadow: 0 1px 2px rgba(20,30,50,.06); transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease; }
   .tuile:hover { box-shadow: var(--ombre); transform: translateY(-2px); border-color: var(--or); }
   .tuile .couvre { position: absolute; inset: 0; border-radius: 14px; z-index: 1; background: none; border: 0; cursor: pointer; }
   .pic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 25px; box-shadow: 0 4px 10px rgba(20,30,50,.2), inset 0 1px 0 rgba(255,255,255,.25); }
-  .medaille { width: 54px; height: 54px; margin: -4px 0; filter: drop-shadow(0 3px 6px rgba(20,30,50,.3)); transition: transform .3s ease; }
+  .medaille { width: 46px; height: 46px; margin: 0; filter: drop-shadow(0 3px 6px rgba(20,30,50,.3)); transition: transform .3s ease; }
   .tuile:hover .medaille { transform: rotate(-8deg) scale(1.06); }
-  .nom { font-weight: 700; font-size: 13.5px; line-height: 1.2; }
-  .desc { color: var(--doux); font-size: 11.5px; line-height: 1.2; margin-top: -3px; }
+  .nom { font-weight: 700; font-size: 13.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .desc { color: var(--doux); font-size: 11.5px; line-height: 1.2; margin-top: -3px; min-height: 2.4em; }
   .dl { position: absolute; top: 6px; right: 6px; z-index: 2; width: 26px; height: 26px; display: grid; place-items: center; font-size: 13px; text-decoration: none; color: var(--doux);
         background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; }
   .dl:hover { color: var(--or); border-color: var(--or); }
@@ -119,7 +123,7 @@
   #cadre { flex: 1; border: 0; width: 100%; display: block; background: transparent; }
   @media (max-width: 480px) { h1 { font-size: 17px; } .onglet { padding: 5px 10px; font-size: 13px; } .desc { display: none; } }
   @media (max-width: 899px) { .desc { display: none; } .tuile { padding: 10px 4px 8px; } }
-  @media (max-width: 639px) { #tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .nom { font-size: 12px; } .pic { width: 40px; height: 40px; font-size: 21px; border-radius: 12px; } .medaille { width: 46px; height: 46px; } .dl { width: 22px; height: 22px; font-size: 11px; top: 3px; right: 3px; } }
+  @media (max-width: 639px) { #tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .nom { font-size: 12px; } .pic { width: 40px; height: 40px; font-size: 21px; border-radius: 12px; } .medaille { width: 40px; height: 40px; } .dl { width: 22px; height: 22px; font-size: 11px; top: 3px; right: 3px; } }
   @media (max-width: 560px) {
     .ligne { flex-wrap: wrap; row-gap: 6px; padding: 8px 10px; }
     .ligne .titreA { flex: 1 1 calc(100% - 40px); }
@@ -147,8 +151,12 @@
   </main>
 </div>
 <div id="ouverture">
-  <canvas id="anim"></canvas>
-  <div class="ouvTxt"><div class="ouvSur">R1.03 · BUT GMP 1 · IUT d'Angoulême</div><div class="ouvTitre">Mathématiques appliquées <b>et outils scientifiques</b></div><div class="ouvBouton" id="ouvBouton">⛶ Cliquez pour entrer</div></div>
+  <div class="depart" aria-label="Commencer">
+    <span class="anneau a1"></span><span class="anneau a2"></span>
+    <span class="orbite"><span class="satellite"></span></span>
+    <span class="coeur"><svg viewBox="0 0 24 24" width="38" height="38"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></span>
+  </div>
+  <div class="ouvBouton" id="ouvBouton">Cliquez ici pour commencer</div>
 </div>
 <div id="invite"><span id="inviteTxt">⛶ Cliquez sur le tableau pour l'ouvrir en plein écran</span></div>
 <div id="vueInterne">
@@ -235,7 +243,7 @@ function afficher(i) {
                       : tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', href: fichier(`Chapitre ${ch.n}/${ch.video}`) });
   for (const d of DOCS) h += tuile({ pic: d.pic, fond: d.fond, nom: d.nom, desc: d.court, pdf: nomDoc(ch, d.cle), dl: fichier(nomDoc(ch, d.cle), true) });
   h += tuile({ pic: '📎', fond: 'linear-gradient(145deg,#5f6b7a,#22272e)', nom: 'Annexes', desc: 'revoir les bases', vue: 'annexes' });
-  h += defi ? tuile({ img: ch.badge, nom: 'Défi du chapitre', desc: `<b>8/10</b> = badge`, href: `${U}/mod/quiz/view.php?id=${defi}`, phare: true })
+  h += defi ? tuile({ img: ch.badge, nom: 'Défi', desc: `<b>8/10</b> = badge`, href: `${U}/mod/quiz/view.php?id=${defi}`, phare: true })
             : tuile({ pic: '🎯', fond: 'linear-gradient(145deg,#9aa0aa,#5f6773)', nom: 'Défi', desc: 'bientôt', href: '#', inactif: true });
   document.getElementById('tuiles').innerHTML = h;
   try { const q = new URLSearchParams(location.search); q.set('ch', ch.n); history.replaceState(null, '', '?' + q.toString()); } catch (e) {}
@@ -313,39 +321,9 @@ document.addEventListener('click', e => {
   else if (tactile && dansUPdago) { e.preventDefault(); e.stopPropagation(); window.open(location.href, '_blank'); }   // iPhone : nouvel onglet
 }, true);
 
-// ── Écran d'accueil : le cercle trigonométrique déroule la sinusoïde ──────────────────────────────
-if (tactile) document.getElementById('ouvBouton').textContent = '👆 Touchez pour entrer';
-const cvA = document.getElementById('anim'), cxA = cvA.getContext('2d'); let idAnim = 0;
-function arretAnim() { cancelAnimationFrame(idAnim); }
-function dessinAnim(t) {
-  const dpr = Math.min(2, devicePixelRatio || 1), W = cvA.clientWidth, H = cvA.clientHeight;
-  if (cvA.width !== Math.round(W * dpr)) { cvA.width = Math.round(W * dpr); cvA.height = Math.round(H * dpr); }
-  const c = cxA; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-  const R = Math.min(H * 0.36, W * 0.16), ox = Math.max(R + 16, W * 0.2), oy = H / 2, th = t / 1400, x0 = ox + R + 30, L = W - x0 - 16;
-  const OR = '#a87a12', BLEU = '#2f6fd6', VIOLET = '#7a5fd6', GRIS = '#c9ced5';
-  const trait = (a, b, cc, d, col, w = 1.5, tir) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(tir || []); c.beginPath(); c.moveTo(a, b); c.lineTo(cc, d); c.stroke(); c.setLineDash([]); };
-  // axes
-  trait(ox - R - 12, oy, ox + R + 12, oy, GRIS); trait(ox, oy - R - 12, ox, oy + R + 12, GRIS); trait(x0, oy, x0 + L, oy, GRIS); trait(x0, oy - R - 8, x0, oy + R + 8, GRIS);
-  // cercle
-  c.strokeStyle = '#1d2433'; c.lineWidth = 2; c.beginPath(); c.arc(ox, oy, R, 0, 2 * Math.PI); c.stroke();
-  const px = ox + R * Math.cos(th), py = oy - R * Math.sin(th);
-  // angle
-  c.strokeStyle = OR; c.lineWidth = 2.5; c.beginPath(); c.arc(ox, oy, R * 0.28, 0, -(th % (2 * Math.PI)), true); c.stroke();
-  trait(ox, oy, px, py, '#1d2433', 2);
-  trait(px, py, px, oy, BLEU, 2, [4, 3]); trait(px, py, ox, py, VIOLET, 2, [4, 3]);
-  // sinusoïde déroulée : y(x) = sin(θ − x)
-  c.strokeStyle = BLEU; c.lineWidth = 2.6; c.beginPath();
-  for (let k = 0; k <= L; k += 2) { const a = th - (k / L) * 2 * Math.PI; const y = oy - R * Math.sin(a); k ? c.lineTo(x0 + k, y) : c.moveTo(x0 + k, y); }
-  c.stroke();
-  trait(px, py, x0, py, 'rgba(47,111,214,.45)', 1.2, [2, 4]);
-  // points
-  const pt = (x, y, col, r) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI); c.fill(); };
-  pt(px, py, OR, 6); pt(x0, py, BLEU, 5);
-  c.font = '600 14px Georgia, serif'; c.fillStyle = OR; c.fillText('θ', ox + R * 0.32, oy - 6);
-  c.fillStyle = BLEU; c.fillText('y = sin θ', x0 + L * 0.62, oy - R - 2);
-  idAnim = requestAnimationFrame(dessinAnim);
-}
-idAnim = requestAnimationFrame(dessinAnim);
+// ── Écran d'accueil : une animation centrée qui invite à commencer ──────────────────────────────
+if (tactile) document.getElementById('ouvBouton').textContent = 'Touchez ici pour commencer';
+function arretAnim() {}
 document.getElementById('ouverture').addEventListener('click', () => { document.body.classList.add('ouvert'); arretAnim(); });
 
 // Vues internes : vidéo du chapitre et liste des annexes
@@ -397,7 +375,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '24';
+const TB = '25';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
