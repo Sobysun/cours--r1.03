@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" style="visibility:hidden">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -375,10 +375,14 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '26';
+const TB = '27';
+// La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
+const montrer = () => { document.documentElement.style.visibility = ''; };
+setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
-  if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
-}).catch(() => {});
+  if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); return; } }
+  montrer();
+}).catch(montrer);
 // Hauteur : la page parente (UPdago) peut ajuster le cadre à la taille exacte du contenu.
 function signalerHauteur() { const visu = vueHub.style.display === 'flex'; const hcont = visu ? 680 : Math.ceil(document.querySelector('main').getBoundingClientRect().bottom + page.scrollTop + 4);
   try { parent.postMessage({ r103: 'hauteur', h: hcont }, '*'); } catch (e) {} }
