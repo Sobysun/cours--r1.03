@@ -107,6 +107,11 @@
   @media (max-width: 480px) { #paysage .long, #bTele .long { display: none; } }
   #contenuInterne { flex: 1; min-height: 0; overflow: auto; }
   @media (orientation: landscape) and (max-height: 500px) { .barre2 { padding: 3px 8px; } .barre2 button, .barre2 a.bb { padding: 4px 10px !important; font-size: 13px !important; } }
+  @media (orientation: portrait) {
+    body.paysageCSS #vueInterne { position: fixed; top: 0; left: 100vw; width: 100vh; height: 100vw; transform-origin: 0 0; transform: rotate(90deg); z-index: 30; background: #000; }
+  }
+  body.paysageCSS #vueInterne { background: #000; }
+  body.paysageCSS .barre2 { background: #fff; }
   #contenuInterne video { display: block; width: 100%; height: 100%; background: #000; object-fit: contain; }
   .liste { max-width: 720px; margin: 0 auto; padding: 8px 12px 12px; }
   .liste .intro { color: var(--doux); font-size: 12.5px; text-align: center; margin: 2px 0 8px; }
@@ -285,7 +290,7 @@ const peDispo = !!(document.fullscreenEnabled || document.webkitFullscreenEnable
 const tactile = matchMedia('(pointer: coarse)').matches;
 const dansUPdago = window.top !== window;
 if (tactile) { document.body.classList.add('tactile'); document.getElementById('inviteTxt').textContent = '👆 Touchez le tableau pour l\'ouvrir en plein écran'; }
-new MutationObserver(() => { document.getElementById('inviteTxt').textContent = document.body.classList.contains('revenir') ? (tactile ? '👆 Touchez pour revenir en plein écran' : '⛶ Cliquez pour revenir en plein écran') : (tactile ? '👆 Touchez le tableau pour l\'ouvrir en plein écran' : '⛶ Cliquez sur le tableau pour l\'ouvrir en plein écran'); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+new MutationObserver(() => { if (!document.getElementById('inviteTxt')) return; document.getElementById('inviteTxt').textContent = document.body.classList.contains('revenir') ? (tactile ? '👆 Touchez pour revenir en plein écran' : '⛶ Cliquez pour revenir en plein écran') : (tactile ? '👆 Touchez le tableau pour l\'ouvrir en plein écran' : '⛶ Cliquez sur le tableau pour l\'ouvrir en plein écran'); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 if (!peDispo && !(tactile && dansUPdago)) document.getElementById('invite').remove();
 if (!peDispo) { document.getElementById('pe2').hidden = true; document.getElementById('plein').style.display = 'none'; }
 const enPE = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -373,6 +378,7 @@ function majPaysage() { const p = document.getElementById('paysage'); p.innerHTM
 // on IMPOSE le portrait tant que le tableau est en plein écran (comme les applis vidéo). La sortie du plein écran libère tout.
 async function quitterPaysage() {
   if (!enPaysage) return; enPaysage = false; majPaysage();
+  if (document.body.classList.contains('paysageCSS')) { document.body.classList.remove('paysageCSS'); diag('retour en portrait'); return; }
   let ok = false;
   for (const o of ['portrait-primary', 'portrait']) { try { await screen.orientation.lock(o); ok = true; break; } catch (e) { diag('portrait refusé : ' + (e.name || e)); } }
   if (!ok) { try { screen.orientation.unlock(); } catch (e2) {} }
@@ -385,17 +391,18 @@ document.getElementById('paysage').onclick = async () => {
   if (enPaysage) return quitterPaysage();
   if (peDispo && screen.orientation && screen.orientation.lock) {
     if (!enPE()) await entrerPE();
-    try { await screen.orientation.lock('landscape'); enPaysage = true; diag('paysage imposé'); } catch (e) { enPaysage = enPE(); diag('paysage refusé : ' + (e.name || e)); }   // ordinateur : le plein écran suffit
+    try { await screen.orientation.lock('landscape'); diag('paysage imposé'); } catch (e) { document.body.classList.add('paysageCSS'); diag('paysage par rotation (' + (e.name || e) + ')'); }
+    enPaysage = true;
     majPaysage();
   } else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();     // iPhone : lecteur d'Apple, avec son bouton « OK » pour revenir
   v.play().catch(() => {});
 };
-const deverrouiller = () => { if (!enPE()) { try { screen.orientation.unlock(); } catch (e) {} if (typeof enPaysage !== 'undefined' && enPaysage) { enPaysage = false; majPaysage(); } } };
+const deverrouiller = () => { if (!enPE()) { try { screen.orientation.unlock(); } catch (e) {} document.body.classList.remove('paysageCSS'); if (typeof enPaysage !== 'undefined' && enPaysage) { enPaysage = false; majPaysage(); } } };
 document.addEventListener('fullscreenchange', deverrouiller); document.addEventListener('webkitfullscreenchange', deverrouiller);
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '31';
+const TB = '32';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
