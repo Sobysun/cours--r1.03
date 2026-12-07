@@ -45,6 +45,16 @@
   body.pe .desc { font-size: 13px; display: block; }
   body.pe details.resume { font-size: 15px; }
   @media (max-width: 639px) { body.pe .pic { width: 52px; height: 52px; font-size: 26px; } body.pe .desc { display: none; } body.pe .nom { font-size: 13px; } body.pe .tuile { padding: 14px 3px 12px; } }
+  #ouverture { position: absolute; inset: 0; z-index: 8; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  #ouverture canvas { width: min(100%, 720px); height: 62%; display: block; }
+  .ouvTxt { text-align: center; padding: 0 14px; }
+  .ouvSur { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--doux); }
+  .ouvTitre { font: 600 clamp(18px, 3.4vw, 26px) Georgia, serif; margin: 3px 0 12px; color: var(--texte); }
+  .ouvTitre b { color: var(--or); font-weight: 600; }
+  .ouvBouton { display: inline-block; font: 700 14px "Segoe UI", system-ui, sans-serif; color: #fff; background: var(--or); border-radius: 999px; padding: 9px 20px; box-shadow: var(--ombre); animation: pouls 1.8s ease-in-out infinite; }
+  @keyframes pouls { 50% { transform: scale(1.06); } }
+  body.ouvert #ouverture { display: none; }
+  body:not(.ouvert) #invite { display: none !important; }
   main { max-width: 1000px; margin: 0 auto; padding: 10px 14px 14px; }
   .titre { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
   .titre h2 { margin: 0; font: 600 clamp(18px, 2.6vw, 22px) Georgia, serif; }
@@ -135,6 +145,10 @@
     <div id="tuiles"></div>
     <p class="note">Touchez une tuile pour l'ouvrir · ⬇ enregistre le PDF sur votre appareil</p>
   </main>
+</div>
+<div id="ouverture">
+  <canvas id="anim"></canvas>
+  <div class="ouvTxt"><div class="ouvSur">R1.03 · BUT GMP 1 · IUT d'Angoulême</div><div class="ouvTitre">Mathématiques appliquées <b>et outils scientifiques</b></div><div class="ouvBouton" id="ouvBouton">⛶ Cliquez pour entrer</div></div>
 </div>
 <div id="invite"><span id="inviteTxt">⛶ Cliquez sur le tableau pour l'ouvrir en plein écran</span></div>
 <div id="vueInterne">
@@ -292,11 +306,47 @@ document.addEventListener('visibilitychange', () => {
 });
 document.addEventListener('fullscreenchange', () => { if (enPE()) volontaire = false; });
 document.addEventListener('click', e => {
-  if (!arme || enPE() || e.target.closest('#sortirPE')) return;
+  if (!document.body.classList.contains('ouvert')) { document.body.classList.add('ouvert'); arretAnim(); }
+  if (!arme || enPE() || e.target.closest('#sortirPE')) { if (e.target.closest('#ouverture')) { e.preventDefault(); e.stopPropagation(); } return; }
   arme = false;
   if (peDispo) { e.preventDefault(); e.stopPropagation(); entrerPE(); }
   else if (tactile && dansUPdago) { e.preventDefault(); e.stopPropagation(); window.open(location.href, '_blank'); }   // iPhone : nouvel onglet
 }, true);
+
+// ── Écran d'accueil : le cercle trigonométrique déroule la sinusoïde ──────────────────────────────
+if (tactile) document.getElementById('ouvBouton').textContent = '👆 Touchez pour entrer';
+const cvA = document.getElementById('anim'), cxA = cvA.getContext('2d'); let idAnim = 0;
+function arretAnim() { cancelAnimationFrame(idAnim); }
+function dessinAnim(t) {
+  const dpr = Math.min(2, devicePixelRatio || 1), W = cvA.clientWidth, H = cvA.clientHeight;
+  if (cvA.width !== Math.round(W * dpr)) { cvA.width = Math.round(W * dpr); cvA.height = Math.round(H * dpr); }
+  const c = cxA; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const R = Math.min(H * 0.36, W * 0.16), ox = Math.max(R + 16, W * 0.2), oy = H / 2, th = t / 1400, x0 = ox + R + 30, L = W - x0 - 16;
+  const OR = '#a87a12', BLEU = '#2f6fd6', VIOLET = '#7a5fd6', GRIS = '#c9ced5';
+  const trait = (a, b, cc, d, col, w = 1.5, tir) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(tir || []); c.beginPath(); c.moveTo(a, b); c.lineTo(cc, d); c.stroke(); c.setLineDash([]); };
+  // axes
+  trait(ox - R - 12, oy, ox + R + 12, oy, GRIS); trait(ox, oy - R - 12, ox, oy + R + 12, GRIS); trait(x0, oy, x0 + L, oy, GRIS); trait(x0, oy - R - 8, x0, oy + R + 8, GRIS);
+  // cercle
+  c.strokeStyle = '#1d2433'; c.lineWidth = 2; c.beginPath(); c.arc(ox, oy, R, 0, 2 * Math.PI); c.stroke();
+  const px = ox + R * Math.cos(th), py = oy - R * Math.sin(th);
+  // angle
+  c.strokeStyle = OR; c.lineWidth = 2.5; c.beginPath(); c.arc(ox, oy, R * 0.28, 0, -(th % (2 * Math.PI)), true); c.stroke();
+  trait(ox, oy, px, py, '#1d2433', 2);
+  trait(px, py, px, oy, BLEU, 2, [4, 3]); trait(px, py, ox, py, VIOLET, 2, [4, 3]);
+  // sinusoïde déroulée : y(x) = sin(θ − x)
+  c.strokeStyle = BLEU; c.lineWidth = 2.6; c.beginPath();
+  for (let k = 0; k <= L; k += 2) { const a = th - (k / L) * 2 * Math.PI; const y = oy - R * Math.sin(a); k ? c.lineTo(x0 + k, y) : c.moveTo(x0 + k, y); }
+  c.stroke();
+  trait(px, py, x0, py, 'rgba(47,111,214,.45)', 1.2, [2, 4]);
+  // points
+  const pt = (x, y, col, r) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI); c.fill(); };
+  pt(px, py, OR, 6); pt(x0, py, BLEU, 5);
+  c.font = '600 14px Georgia, serif'; c.fillStyle = OR; c.fillText('θ', ox + R * 0.32, oy - 6);
+  c.fillStyle = BLEU; c.fillText('y = sin θ', x0 + L * 0.62, oy - R - 2);
+  idAnim = requestAnimationFrame(dessinAnim);
+}
+idAnim = requestAnimationFrame(dessinAnim);
+document.getElementById('ouverture').addEventListener('click', () => { document.body.classList.add('ouvert'); arretAnim(); });
 
 // Vues internes : vidéo du chapitre et liste des annexes
 const vueInterne = document.getElementById('vueInterne'), contenu = document.getElementById('contenuInterne');
@@ -347,7 +397,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '23';
+const TB = '24';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
