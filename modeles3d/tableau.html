@@ -59,7 +59,7 @@
   .ouvBouton { font: 700 15px "Segoe UI", system-ui, sans-serif; color: var(--texte); letter-spacing: .01em; }
   body.ouvert #ouverture { display: none; }
   body:not(.ouvert) #invite { display: none !important; }
-  main { max-width: 1000px; margin: 0 auto; padding: 10px 14px 14px; }
+  main { width: 100%; box-sizing: border-box; max-width: 1000px; margin: 0 auto; padding: 10px 14px 14px; }
   .titre { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
   .titre h2 { margin: 0; font: 600 clamp(18px, 2.6vw, 22px) Georgia, serif; }
   .titre .num { color: var(--or); }
@@ -375,7 +375,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '25';
+const TB = '26';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});
