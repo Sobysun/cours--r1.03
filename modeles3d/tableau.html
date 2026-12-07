@@ -78,6 +78,8 @@
   .barre2 .place { width: 0; }
   #paysage { white-space: nowrap; }
   .barre2 a.bb { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 6px 12px; text-decoration: none; white-space: nowrap; }
+  #pe2 { padding: 6px 10px !important; }
+  #pe2[hidden] { display: none; }
   .barre2 a.bb:hover { border-color: var(--or); color: var(--or); }
   #contenuInterne iframe.pdf { display: block; width: 100%; height: 100%; border: 0; background: #eef0f3; }
   .ligne button.voir { font: 600 12.5px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 5px 10px; white-space: nowrap; cursor: pointer; }
@@ -133,11 +135,11 @@
 </div>
 <div id="invite"><span id="inviteTxt">⛶ Cliquez sur le tableau pour l'ouvrir en plein écran</span></div>
 <div id="vueInterne">
-  <div class="barre2"><button id="retour2">← Retour</button><div id="titreInterne"></div><a id="bTele" class="bb" style="display:none" target="_blank" rel="noopener">⬇ <span class="long">Télécharger</span></a><a id="bOnglet" class="bb" style="display:none" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet">↗</a><button id="paysage" style="display:none">⟳ <span class="long">Plein écran </span>paysage</button><span class="place"></span></div>
+  <div class="barre2"><button id="retour2">← Retour</button><div id="titreInterne"></div><a id="bTele" class="bb" style="display:none" target="_blank" rel="noopener">⬇ <span class="long">Télécharger</span></a><a id="bOnglet" class="bb" style="display:none" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet">↗</a><button id="pe2" class="bascPE" title="Plein écran">⛶</button><button id="paysage" style="display:none">⟳ <span class="long">Plein écran </span>paysage</button><span class="place"></span></div>
   <div id="contenuInterne"></div>
 </div>
 <div id="vueHub">
-  <div id="barre"><button id="retour">← Retour</button><div id="titreHub"></div><button id="plein">⛶ Plein écran</button></div>
+  <div id="barre"><button id="retour">← Retour</button><div id="titreHub"></div><button id="plein" class="bascPE">⛶ Plein écran</button></div>
 </div>
 
 <script>
@@ -232,39 +234,50 @@ document.getElementById('tuiles').addEventListener('click', e => {
   const b = e.target.closest('[data-hub]'); if (!b) return;
   const ch = CHAP[+b.dataset.hub];
   // Les applications ont besoin de place : plein écran si possible, sinon nouvel onglet (iPhone).
-  if (!peDispo && window.top !== window) { window.open(ch.hub, '_blank', 'noopener'); return; }   // iPhone dans UPdago : nouvel onglet
+  if (!peDispo && dansUPdago) { window.open(ch.hub, '_blank', 'noopener'); return; }   // iPhone dans UPdago : nouvel onglet
   if (peDispo && !enPE()) entrerPE();
   document.getElementById('titreHub').textContent = `Visualiser — Chapitre ${ch.n}`;
-  cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true; cadre.src = ch.hub;
+  cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true; cadre.src = ch.hub + '?dans=tableau';
   vueHub.appendChild(cadre); page.style.display = 'none'; vueHub.style.display = 'flex'; signalerHauteur();
 });
 function fermerHub() { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; signalerHauteur(); }
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && cadre) fermerHub(); });
 document.getElementById('retour').onclick = () => fermerHub();
-document.getElementById('plein').onclick = () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
+document.querySelectorAll('.bascPE').forEach(b => b.onclick = () => { if (enPE()) sortirPE(); else entrerPE(); });
 
 
-// Plein écran du tableau : sur écran tactile, le premier toucher ouvre le tableau en plein écran.
+// ── Plein écran du tableau ───────────────────────────────────────────────────────────────────────
+// Règle des navigateurs : le plein écran ne peut être demandé que pendant un « vrai » geste de l'utilisateur.
+// Sur téléphone, le simple appui du doigt (pointerdown) NE compte PAS : seul le « click » (doigt relevé) compte.
+// Le premier click sur le tableau sert donc à passer en plein écran ; s'il échoue, les clics suivants marchent normalement.
 const peDispo = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const tactile = matchMedia('(pointer: coarse)').matches;
+const dansUPdago = window.top !== window;
 if (tactile) { document.body.classList.add('tactile'); document.getElementById('inviteTxt').textContent = '👆 Touchez le tableau pour l\'ouvrir en plein écran'; }
-if (!peDispo && !tactile) document.getElementById('invite').remove();
+if (!peDispo && !(tactile && dansUPdago)) document.getElementById('invite').remove();
+if (!peDispo) { document.getElementById('pe2').hidden = true; document.getElementById('plein').style.display = 'none'; }
 const enPE = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-function entrerPE() { const el = document.documentElement; return (el.requestFullscreen ? el.requestFullscreen() : Promise.resolve(el.webkitRequestFullscreen && el.webkitRequestFullscreen())).catch(() => {}); }
-function sortirPE() { return (document.exitFullscreen ? document.exitFullscreen() : Promise.resolve(document.webkitExitFullscreen && document.webkitExitFullscreen())).catch(() => {}); }
-const majPE = () => document.body.classList.toggle('pe', enPE());
+async function entrerPE() {
+  const el = document.documentElement;
+  try {
+    if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } catch (e) { /* refusé : on reste en mode normal, rien n'est bloqué */ }
+}
+function sortirPE() { try { if (document.exitFullscreen) return document.exitFullscreen().catch(() => {}); if (document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {} }
+let arme = true;                                   // le prochain clic ouvre le plein écran
+function majPE() {
+  document.body.classList.toggle('pe', enPE()); if (!enPE()) arme = true;
+  document.getElementById('plein').textContent = enPE() ? '✕ Réduire' : '⛶ Plein écran';
+  document.getElementById('pe2').textContent = enPE() ? '✕' : '⛶'; document.getElementById('pe2').title = enPE() ? 'Quitter le plein écran' : 'Plein écran';
+}
 document.addEventListener('fullscreenchange', majPE); document.addEventListener('webkitfullscreenchange', majPE);
 document.getElementById('sortirPE').onclick = () => sortirPE();
-// Le premier geste sert seulement à passer en plein écran ; s'il échoue, les clics suivants fonctionnent normalement (jamais bloqué).
-let avale = false, dejaTente = false;
-document.addEventListener('pointerdown', e => {
-  if (enPE() || dejaTente || e.target.closest('#sortirPE')) return;
-  dejaTente = true;
-  if (peDispo) { avale = true; entrerPE(); }
-  else if (tactile && window.top !== window) { avale = true; window.open(location.href, '_blank'); }   // iPhone : nouvel onglet
+document.addEventListener('click', e => {
+  if (!arme || enPE() || e.target.closest('#sortirPE')) return;
+  arme = false;
+  if (peDispo) { e.preventDefault(); e.stopPropagation(); entrerPE(); }
+  else if (tactile && dansUPdago) { e.preventDefault(); e.stopPropagation(); window.open(location.href, '_blank'); }   // iPhone : nouvel onglet
 }, true);
-document.addEventListener('click', e => { if (avale) { avale = false; e.preventDefault(); e.stopPropagation(); } }, true);
-document.addEventListener('fullscreenchange', () => { if (!enPE()) dejaTente = false; });
 
 // Vues internes : vidéo du chapitre et liste des annexes
 const vueInterne = document.getElementById('vueInterne'), contenu = document.getElementById('contenuInterne');
@@ -310,11 +323,12 @@ document.getElementById('paysage').onclick = async () => {
   else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();          // iPhone : lecteur natif, il suffit de tourner le téléphone
   v.play().catch(() => {});
 };
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { try { screen.orientation.unlock(); } catch (e) {} } });
+const deverrouiller = () => { if (!enPE()) { try { screen.orientation.unlock(); } catch (e) {} } };
+document.addEventListener('fullscreenchange', deverrouiller); document.addEventListener('webkitfullscreenchange', deverrouiller);
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '20';
+const TB = '22';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); } }
 }).catch(() => {});

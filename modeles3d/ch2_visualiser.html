@@ -54,11 +54,14 @@
 <script>
 // Pour ajouter une application : une ligne de plus dans ce tableau (fichier dans le même dossier).
 let V = '18';     // version de secours ; la vraie est lue dans version.json (jamais mis en cache)
-const HUB='3';   // version de cette page d'accueil
+const HUB='4';   // version de cette page d'accueil
+// Ouvert depuis le tableau de bord : c'est le tableau qui gère le plein écran (pas de bouton ici, et on n'en sort jamais).
+const DANS_TABLEAU = new URLSearchParams(location.search).get('dans') === 'tableau';
+if (DANS_TABLEAU) document.addEventListener('DOMContentLoaded', () => { const p = document.getElementById('plein'); if (p) p.style.display = 'none'; });
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j['ch2']) V = j['ch2'];
   // page d'accueil périmée dans le cache du téléphone : on recharge la nouvelle, sans ajouter de page à l'historique
-  if (j.hub && j.hub !== HUB && !location.search.includes('h=' + j.hub)) location.replace(location.pathname + '?h=' + j.hub);
+  if (j.hub && j.hub !== HUB && !location.search.includes('h=' + j.hub)) { const q = new URLSearchParams(location.search); q.set('h', j.hub); location.replace(location.pathname + '?' + q.toString()); }
 }).catch(() => {});
 const APPS = [
   { nom: 'Programmer une découpe', section: 'II.1 · Repères et coordonnées', fichier: 'ch2_coordonnees.html', fond: 'linear-gradient(145deg,#1f8a5a,#0e3d28)',
@@ -110,7 +113,7 @@ function ouvrir(i, histo = true) {
 function fermer() {
   if (cadre) { cadre.remove(); cadre = null; }      // arrête l'application (calcul, animation)
   vueApp.style.display = 'none'; accueil.style.display = 'flex';
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (!DANS_TABLEAU && document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
 apps.addEventListener('click', ev => { const b = ev.target.closest('.app'); if (b) ouvrir(+b.dataset.i); });
 document.getElementById('retour').onclick = () => { if (history.state && history.state.app !== undefined) history.back(); else fermer(); };
