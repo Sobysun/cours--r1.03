@@ -136,7 +136,7 @@
   #barre button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
   #barre button:hover { border-color: var(--or); color: var(--or); }
   #titreHub { flex: 1; text-align: center; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #cadre { flex: 1; border: 0; width: 100%; display: block; background: transparent; }
+  #cadre { flex: 1; border: 0; width: 100%; display: block; background: #fff; }
   @media (max-width: 480px) { h1 { font-size: 17px; } .onglet { padding: 5px 10px; font-size: 13px; } .desc { display: none; } }
   @media (max-width: 899px) { .desc { display: none; } .tuile { padding: 10px 4px 8px; } }
   @media (max-width: 639px) { #tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .nom { font-size: 12px; } .pic { width: 40px; height: 40px; font-size: 21px; border-radius: 12px; } .medaille { width: 40px; height: 40px; } .dl { width: 22px; height: 22px; font-size: 11px; top: 3px; right: 3px; } }
@@ -310,7 +310,7 @@ document.getElementById('tuiles').addEventListener('click', e => {
   if (!peDispo && dansUPdago) { window.open(ch.hub, '_blank', 'noopener'); return; }   // iPhone dans UPdago : nouvel onglet
   if (peDispo && !enPE()) entrerPE();
   titreChapitreHub = `Visualiser — Chapitre ${ch.n}`; document.getElementById('titreHub').textContent = titreChapitreHub;
-  cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true; cadre.src = ch.hub + '?dans=tableau';
+  cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true; cadre.src = ch.hub + '?dans=tableau' + (VERS.hub ? '&h=' + VERS.hub : '');
   vueHub.appendChild(cadre); page.style.display = 'none'; vueHub.style.display = 'flex'; signalerHauteur();
 });
 function fermerHub() { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; egaliserBientot(); signalerHauteur(); }
@@ -455,16 +455,19 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '43';
+const TB = '44';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
+let VERS = {};
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
+  VERS = v;
   if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); return; } }
   montrer();
 }).catch(montrer);
 // Hauteur : la page parente (UPdago) peut ajuster le cadre à la taille exacte du contenu.
-function signalerHauteur() { const visu = vueHub.style.display === 'flex'; const hcont = visu ? 680 : Math.ceil(document.querySelector('main').getBoundingClientRect().bottom + page.scrollTop + 4);
+let hauteurPage = 680;   // le cadre garde la hauteur du tableau quand on ouvre Visualiser : pas de saut de taille
+function signalerHauteur() { const visu = vueHub.style.display === 'flex'; if (!visu) hauteurPage = Math.ceil(document.querySelector('main').getBoundingClientRect().bottom + page.scrollTop + 4); const hcont = visu ? Math.max(680, hauteurPage) : hauteurPage;
   try { parent.postMessage({ r103: 'hauteur', h: hcont }, '*'); } catch (e) {} }
 new ResizeObserver(signalerHauteur).observe(document.querySelector('main'));
 addEventListener('resize', signalerHauteur);

@@ -23,6 +23,7 @@
   .nom { font-weight: 700; font-size: clamp(12.5px, 2.4vw, 14.5px); line-height: 1.2; }
   .section { font-size: clamp(10.5px, 2vw, 12px); color: var(--doux); line-height: 1.25; margin-top: -3px; }
   #accueil > * { zoom: var(--z, 1); }
+  #accueil { opacity: 0; transition: opacity .18s ease; } #accueil.pret { opacity: 1; }
   #vueApp { position: absolute; inset: 0; display: none; flex-direction: column; background: #0b0c10; border-radius: 10px; overflow: hidden; }
   #barre { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: var(--barre); color: var(--texte); border-bottom: 1px solid var(--bord); }
   #barre button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
@@ -52,7 +53,7 @@
 <script>
 // Pour ajouter une application : une ligne de plus dans ce tableau (fichier dans le même dossier).
 let V = '18';     // version de secours ; la vraie est lue dans version.json (jamais mis en cache)
-const HUB='9';   // version de cette page d'accueil
+const HUB='10';   // version de cette page d'accueil
 // Ouvert depuis le tableau de bord : c'est le tableau qui gère le plein écran (pas de bouton ici, et on n'en sort jamais).
 const DANS_TABLEAU = new URLSearchParams(location.search).get('dans') === 'tableau';
 if (DANS_TABLEAU) document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('barre'); if (b) b.style.display = 'none'; });
@@ -104,6 +105,7 @@ function ajusterEchelle() {
         haut = enfants.reduce((h, e) => h + e.getBoundingClientRect().height, 0) + 60;
   const z = Math.min((innerWidth - 40) / larg, (innerHeight - 30) / haut, 2.4);
   if (innerWidth >= 700 && z > 1.05) r.style.setProperty('--z', z.toFixed(3));
+  a.classList.add('pret');
 }
 addEventListener('resize', ajusterEchelle); document.addEventListener('fullscreenchange', ajusterEchelle);
 if (document.fonts) document.fonts.ready.then(ajusterEchelle);
