@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>R1.03 · Visualiser — Chapitre IV</title>
 <style>
-  :root { --fond: transparent; --texte: #1d2433; --doux: #5f6773; --or: #a87a12; --barre: #f4f5f7; --bord: #dfe2e8; --bouton: #ffffff;
+  :root { --fond: #ffffff; --texte: #1d2433; --doux: #5f6773; --or: #a87a12; --barre: #f4f5f7; --bord: #dfe2e8; --bouton: #ffffff;
           --ombre: 0 6px 16px rgba(20,30,50,.16), 0 1px 3px rgba(20,30,50,.12); --carte: #ffffff; }
   html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: "Segoe UI", system-ui, sans-serif; overflow: hidden; }
   #accueil { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; }
@@ -51,7 +51,7 @@
 <script>
 // Pour ajouter une application : une ligne de plus dans ce tableau (fichier dans le même dossier).
 let V = '1';     // version de secours ; la vraie est lue dans version.json (jamais mis en cache)
-const HUB='7';   // version de cette page d'accueil
+const HUB='8';   // version de cette page d'accueil
 // Ouvert depuis le tableau de bord : c'est le tableau qui gère le plein écran (pas de bouton ici, et on n'en sort jamais).
 const DANS_TABLEAU = new URLSearchParams(location.search).get('dans') === 'tableau';
 if (DANS_TABLEAU) document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('barre'); if (b) b.style.display = 'none'; });
