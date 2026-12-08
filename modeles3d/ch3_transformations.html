@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R1.03 · Chapitre III — Transformer une courbe</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0c10; color: #f3f1ea; font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
+  #vue { position: fixed; inset: 0; }
+  #vue canvas { display: block; touch-action: none; }
+  .etiquettes { position: absolute; inset: 0; pointer-events: none; }
+  .cote { color: #f3f1ea; font: 600 14px "Segoe UI", system-ui, sans-serif; background: rgba(11,12,16,.55); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  header { position: fixed; top: 0; left: 0; right: 0; padding: 12px 18px; display: flex; justify-content: space-between; align-items: baseline; pointer-events: none;
+           font: 14px "Segoe UI", system-ui, sans-serif; color: #9aa0aa; }
+  header b { color: #e8c35a; font-weight: 600; }
+  #bas { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(900px, 94vw); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #legende { background: rgba(0,0,0,.62); border-radius: 10px; padding: 12px 20px; font-size: clamp(16px, 2.1vw, 22px); line-height: 1.45; text-align: center; }
+  #legende b { color: #fff; }
+  .nav { display: flex; align-items: center; gap: 10px; font: 14px "Segoe UI", system-ui, sans-serif; }
+  .nav button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .nav button { white-space: nowrap; }
+  .nav .point { width: 12px; height: 12px; border-radius: 50%; background: #2c3039; border: none !important; padding: 0 !important; }
+  .nav .point.actif { background: #e8c35a; }
+  .nav .point { background: #3a3f4a; }
+  @media (max-width: 640px) { header span:last-child { display: none; } header { font-size: 13px; } .aide { display: none; } .nav { gap: 6px; } .nav button { padding: 7px 10px; } body.longue #points { display: none !important; } }
+  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
+  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
+  .nom { font: 700 15px Georgia, serif; padding: 1px 7px; border-radius: 5px; background: rgba(11,12,16,.7); }
+  .c-a3 { color: #6fa3ff; } .c-a2b { color: #5fd39a; } .c-ab2 { color: #ffa45e; } .c-b3 { color: #ffd166; }
+  .reglages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; font: 14px 'Segoe UI', system-ui, sans-serif; background: rgba(0,0,0,.45); border-radius: 10px; padding: 8px 14px; }
+  .reglages label { display: flex; align-items: center; gap: 6px; }
+  .reglages input[type=range] { width: 120px; accent-color: #e8c35a; }
+  .reglages button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  #verif { font: 15px Georgia, serif; text-align: center; color: #d9d6cc; }
+  body.mode-special #prec, body.mode-special #suiv, body.mode-special #points, body.mode-special #rejouer { visibility: hidden; }
+  @media (max-width: 640px) { .reglages input[type=range] { width: 90px; } #verif { font-size: 13px; } }
+  #echelle { position: fixed; right: 14px; top: 64px; list-style: none; margin: 0; padding: 8px 10px; background: rgba(0,0,0,.45); border-radius: 10px; font: 13px 'Segoe UI', system-ui, sans-serif; color: #9aa0aa; }
+  #echelle li { padding: 3px 4px; cursor: pointer; border-left: 3px solid transparent; }
+  #echelle li span { color: #6e737d; margin-left: 6px; font-size: 12px; }
+  #echelle li.ici { color: #fff; border-left-color: #e8c35a; }
+  #echelle li.ici span { color: #e8c35a; }
+  @media (max-width: 640px) { #echelle { top: 60px; right: 6px; font-size: 11px; padding: 4px 6px; } #echelle li span { display: none; } }
+  .note { font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #fff; background: rgba(11,12,16,.78); border: 1px solid rgba(232,195,90,.7); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+  #barre { display: flex; align-items: center; gap: 8px; font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; }
+  #barre i { display: block; height: 6px; border: 2px solid #f3f1ea; border-top: none; }
+  @media (max-width: 640px) { .note { font-size: 11px; padding: 1px 5px; } }
+  #credits { position: fixed; left: 10px; bottom: 6px; z-index: 3; font: 11px 'Segoe UI', system-ui, sans-serif; color: #8a8f99; max-width: min(520px, 90vw); }
+  #credits summary { cursor: pointer; }
+  #credits ul { margin: 6px 0 0; padding: 8px 10px 8px 22px; background: rgba(16,18,22,.94); border: 1px solid #333842; border-radius: 6px; line-height: 1.5; color: #c9ccd2; }
+  #credits a { color: #e8b923; }
+  @media (max-width: 640px) { #credits { bottom: auto; top: 30px; left: 18px; } }
+  .aide { position: fixed; top: 38px; left: 18px; font: 12.5px "Segoe UI", system-ui, sans-serif; color: #6e737d; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="vue"></div>
+<header><span><b>R1.03</b> · Chapitre III — Transformations de courbes</span><span>IUT d'Angoulême · GMP</span></header>
+<div class="aide">Faites tourner le modèle avec la souris ou un doigt · molette ou pincement pour zoomer</div>
+<div id="bas">
+  <div id="legende"></div>
+  <div id="jouer" class="reglages" style="display:none">
+    <label>f(x) = <select id="base" style="font:inherit;background:#15171d;color:#f3f1ea;border:1px solid #2c3039;border-radius:6px;padding:3px"><option value="carre">x²</option><option value="racine">√x</option><option value="sinus">sin x</option><option value="abs">|x|</option></select></label>
+    <label style="color:#ffa45e">a <input id="sA" type="range" min="-3" max="3" step="0.1" value="1"><span id="vA">1</span></label>
+    <label style="color:#b18cff">b <input id="sB" type="range" min="-3" max="3" step="0.1" value="1"><span id="vB">1</span></label>
+    <label style="color:#5fd38d">c <input id="sC" type="range" min="-4" max="4" step="0.1" value="0"><span id="vC">0</span></label>
+    <label style="color:#4d9bff">d <input id="sD" type="range" min="-3" max="3" step="0.1" value="0"><span id="vD">0</span></label>
+    <button id="defi">🎯 Défi</button><button id="raz">↺ f</button><span id="bravo" style="color:#5fd38d;font-weight:600"></span>
+  </div>
+  <div id="equation"></div>
+  <div id="retenir"></div>
+  <style>
+    #equation { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); text-align: center; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.5); border-radius: 12px; padding: 7px 22px 8px; white-space: nowrap; z-index: 2; }
+    #equation .eq { font: 600 23px Georgia, serif; color: #f3f1ea; margin: 2px 0; }
+    #equation .eq.gris { color: #8a8f99; font-size: 19px; }
+    #equation .vive { font-variant-numeric: tabular-nums; }
+    #equation .sous { font: 14px 'Segoe UI', system-ui, sans-serif; color: #b9bcc4; margin-top: 2px; }
+    #retenir { position: fixed; right: 14px; top: 150px; width: 340px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; max-height: calc(100vh - 410px); overflow-y: auto; }
+    #retenir .titre { font-weight: 600; color: #e8c35a; margin-bottom: 4px; }
+    #retenir .rnote { color: #b9bcc4; padding: 3px 0 3px 10px; border-left: 2px solid #2c3039; margin: 3px 0; }
+    #retenir .rnote.neuve { color: #f3f1ea; border-left-color: #e8c35a; }
+    #retenir .rnote b { color: #f3f1ea; }
+    
+    @media (max-aspect-ratio: 1/1) {
+      #equation { top: 64px; padding: 4px 10px; max-width: 94vw; white-space: normal; } #equation .eq { font-size: 15px; } #equation .eq.gris { font-size: 13px; } #equation .sous { font-size: 11.5px; }
+      #retenir { top: 30px; right: 8px; width: auto; max-width: 70vw; font-size: 12.5px; padding: 4px 9px; cursor: pointer; max-height: 60vh; }
+      #retenir .rnote { display: none; } #retenir.ouvert .rnote { display: block; } #retenir .titre { margin: 0; } #retenir .titre::after { content: ' ▾'; }
+      .reglages input[type=range] { width: 70px; }
+    }
+    body.compact .aide { display: none; }
+    body.compact #retenir { top: 34px !important; right: 8px; left: auto !important; width: auto; max-width: min(420px, 60vw); max-height: 70vh !important; font-size: 13px; padding: 4px 10px; cursor: pointer; z-index: 3; }
+    body.compact #retenir .rnote { display: none; } body.compact #retenir.ouvert .rnote { display: block; } body.compact #retenir .titre { margin: 0; } body.compact #retenir .titre::after { content: ' ▾'; } body.compact #retenir.ouvert .titre::after { content: ' ▴'; } body.compact #retenir.ouvert { background: rgba(11,12,16,.97); box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+  </style>
+
+  <div class="nav">
+    <button id="prec">◀ Précédent</button>
+    <span id="points" style="display:flex;gap:8px"></span>
+    <button id="suiv">Suivant ▶</button>
+    <button id="rejouer">↺ Rejouer</button>
+  </div>
+</div>
+<script>(()=>{var M=(e,t=0)=>{let n=Math.abs(e)<.5*10**-t?0:e;return(t?n.toFixed(t):String(Math.round(n))).replace(".",",").replace(/^-/,"\u2212")},re=e=>e<=0?0:e>=1?1:e*e*(3-2*e),C=(e,t,n)=>re((e-t)/(n-t)),F="#e8c35a",ce="#f3f1ea",w="#8a8f99",A="#4d9bff",D="#5fd38d";var E="#b18cff",V="#ffa45e",b=e=>document.getElementById(e),x={ctx:null,W:0,H:0,DPR:1},j=b("vue"),k=document.createElement("canvas");j.appendChild(k);x.ctx=k.getContext("2d");function _(){x.DPR=Math.min(2,devicePixelRatio||1),x.W=j.clientWidth,x.H=j.clientHeight,k.width=x.W*x.DPR,k.height=x.H*x.DPR,k.style.width=x.W+"px",k.style.height=x.H+"px"}addEventListener("resize",_);"ResizeObserver"in window&&new ResizeObserver(_).observe(j);_();var m={etape:0,t0:performance.now()},B=b("equation"),W=b("retenir");document.body.append(B,W);function z(e,t,n=()=>{}){let a=b("legende"),o=b("points");o.innerHTML=e.map((l,r)=>`<button class="point" aria-label="\xC9tape ${r+1}"></button>`).join("");let c=[...o.children];function i(l){m.etape=Math.max(0,Math.min(e.length-1,l)),a.innerHTML=e[m.etape].txt,c.forEach((r,u)=>r.classList.toggle("actif",u===m.etape)),b("prec").disabled=m.etape===0,b("suiv").disabled=m.etape===e.length-1,m.t0=performance.now(),W.innerHTML='<div class="titre">\u{1F4CC} \xC0 retenir</div>'+t.slice(0,m.etape+1).map((r,u)=>r.map($=>`<div class="rnote${u===m.etape?" neuve":""}">${$}</div>`).join("")).join(""),b("jouer").style.display=m.etape===e.length-1?"flex":"none",n(m.etape)}return b("prec").onclick=()=>i(m.etape-1),b("suiv").onclick=()=>i(m.etape+1),b("rejouer").onclick=()=>i(0),c.forEach((l,r)=>l.onclick=()=>i(r)),W.addEventListener("click",()=>W.classList.toggle("ouvert")),document.querySelector(".aide").textContent="Suivez les \xE9tapes avec les boutons du bas",window.__aller=i,i}function ee(e){B.innerHTML!==e&&(B.innerHTML=e)}var le=()=>(performance.now()-m.t0)/1e3;function te(){let{W:e,H:t}=x,n=e<t,a=!n&&(e<1100||t<700);document.body.classList.toggle("compact",a);let o=(B.innerHTML?B.getBoundingClientRect().bottom:40)+12,c=b("bas").getBoundingClientRect().top-10,i=n||a?e-8:e-370;return{x:8,y:o,w:i-8,h:Math.max(80,c-o),portrait:n,compact:a}}function T(e,t,n,a=ce,o=14,c="center",i=600,l='"Segoe UI", system-ui, sans-serif'){let r=x.ctx;r.fillStyle=a,r.font=`${i} ${o}px ${l}`,r.textAlign=c,r.textBaseline="middle",r.fillText(e,t,n)}function I(e,t,n,a,o,c=1,i=null){let l=x.ctx;l.strokeStyle=o,l.lineWidth=c,l.setLineDash(i||[]),l.beginPath(),l.moveTo(e,t),l.lineTo(n,a),l.stroke(),l.setLineDash([])}function P(e,t,n,a,o,c=2){let i=Math.hypot(n-e,a-t);if(i<2)return;let l=x.ctx,r=Math.atan2(a-t,n-e),u=Math.min(10,i*.45);I(e,t,n-u*.7*Math.cos(r),a-u*.7*Math.sin(r),o,c),l.fillStyle=o,l.beginPath(),l.moveTo(n,a),l.lineTo(n-u*Math.cos(r-.42),a-u*Math.sin(r-.42)),l.lineTo(n-u*Math.cos(r+.42),a-u*Math.sin(r+.42)),l.fill()}function J(e,t,n,a,o=12,c="center"){let i=x.ctx;i.font=`700 ${o}px "Segoe UI", system-ui, sans-serif`;let l=i.measureText(e).width+14,r=Math.max(4,Math.min(x.W-l-4,c==="left"?t:c==="right"?t-l:t-l/2));i.fillStyle="rgba(11,12,16,.9)",i.strokeStyle=a,i.lineWidth=1.2,i.beginPath(),i.roundRect(r,n-11,l,22,7),i.fill(),i.stroke(),T(e,r+l/2,n,a,o,"center",700)}function K(e,t,n,a=6){let o=x.ctx;o.beginPath(),o.arc(e,t,a,0,Math.PI*2),o.fillStyle=n,o.fill(),o.strokeStyle="#0b0c10",o.lineWidth=2,o.stroke()}function be(e,t=10,n="rgba(15,17,22,.6)"){let a=x.ctx;a.fillStyle=n,a.beginPath(),a.roundRect(e.x,e.y,e.w,e.h,t),a.fill()}function ne(e,t,n,a,o,{pasX:c=1,pasY:i=1,nomX:l="x",nomY:r="y",marge:u=26,egal:$=!1,graduer:S=!0}={}){let g=(e.w-2*u)/(n-t),s=(e.h-2*u)/(o-a);$&&(g=s=Math.min(g,s));let Y=e.x+e.w/2-g*(t+n)/2,p=e.y+e.h/2+s*(a+o)/2,h={X:f=>Y+g*f,Y:f=>p-s*f,sx:g,sy:s,x1:(e.x+4-Y)/g,x2:(e.x+e.w-4-Y)/g,y1:(p-e.y-e.h+4)/s,y2:(p-e.y-4)/s};be(e);let L=x.ctx;if(L.save(),L.beginPath(),L.rect(e.x,e.y,e.w,e.h),L.clip(),S){for(let f=Math.ceil(h.x1/c)*c;f<=h.x2;f+=c)I(h.X(f),e.y,h.X(f),e.y+e.h,"rgba(255,255,255,.06)",1);for(let f=Math.ceil(h.y1/i)*i;f<=h.y2;f+=i)I(e.x,h.Y(f),e.x+e.w,h.Y(f),"rgba(255,255,255,.06)",1)}let R=Math.max(e.y+10,Math.min(e.y+e.h-10,h.Y(0))),d=Math.max(e.x+10,Math.min(e.x+e.w-10,h.X(0)));if(P(e.x+4,R,e.x+e.w-6,R,w,1.3),P(d,e.y+e.h-4,d,e.y+6,w,1.3),S){let f=v=>Math.abs(v)<1e-9?"":M(v,Math.abs(c-Math.round(c))>1e-9?1:0);for(let v=Math.ceil(h.x1/c)*c;v<=h.x2-c*.3;v+=c){let q=f(v);q&&T(q,h.X(v),R+11,w,10.5,"center",500)}for(let v=Math.ceil(h.y1/i)*i;v<=h.y2-i*.3;v+=i){let q=Math.abs(v)<1e-9?"":M(v,Math.abs(i-Math.round(i))>1e-9?1:0);q&&T(q,d-6,h.Y(v),w,10.5,"right",500)}}return T(l,e.x+e.w-10,R-12,w,12,"right",700),T(r,d+8,e.y+14,w,12,"left",700),L.restore(),h}function U(e,t,n,a,o,c=2.6,i=null,l=240){let r=x.ctx;r.strokeStyle=o,r.lineWidth=c,r.setLineDash(i||[]),r.beginPath();let u=!0;for(let $=0;$<=l;$++){let S=n+(a-n)*$/l,g=t(S);if(!isFinite(g)||Math.abs(e.Y(g))>1e5){u=!0;continue}r[u?"moveTo":"lineTo"](e.X(S),e.Y(g)),u=!1}r.stroke(),r.setLineDash([])}function ae(e,t){let n=x.ctx;n.save(),n.beginPath(),n.rect(e.x,e.y,e.w,e.h),n.clip(),t(),n.restore()}function oe(e){function t(){let{ctx:n,DPR:a,W:o,H:c}=x;o&&c&&(n.setTransform(a,0,0,a,0,0),n.clearRect(0,0,o,c),e(le())),requestAnimationFrame(t)}requestAnimationFrame(t)}var Q={carre:{f:e=>e*e,nom:"x\xB2",pt:0,fen:[-6,6,-4,7],ecrire:e=>`(${e})\xB2`,pas:[1,1]},racine:{f:e=>e>=0?Math.sqrt(e):NaN,nom:"\u221Ax",pt:4,fen:[-6,8,-4,5],ecrire:e=>`\u221A(${e})`,pas:[1,1]},sinus:{f:Math.sin,nom:"sin x",pt:Math.PI/2,fen:[-7,7,-3.6,3.6],ecrire:e=>`sin(${e})`,pas:[1,1]},abs:{f:Math.abs,nom:"|x|",pt:0,fen:[-6,6,-4,6],ecrire:e=>`|${e}|`,pas:[1,1]}},fe={a:1,b:1,c:0,d:0},y={a:1,b:1,c:0,d:0,base:"carre"},X=null,O=!1,xe=[["<b>y = f(x) + d</b> : translation <b>verticale</b> de d (vers le haut si d > 0, vers le bas si d < 0)."],["<b>y = f(x \u2212 c)</b> : translation <b>horizontale</b> de c, vers la <b>droite</b> si c > 0.","Pi\xE8ge : f(x \u2212 2) est d\xE9cal\xE9e de <b>+2</b> ; le sommet est atteint quand x \u2212 2 = 0, donc en x = 2."],["<b>y = a\xB7f(x)</b> : \xE9tirement <b>vertical</b> de facteur a (les hauteurs sont multipli\xE9es par a).","Si <b>a < 0</b>, la courbe est retourn\xE9e : sym\xE9trie par rapport \xE0 l'axe des abscisses."],["<b>y = f(bx)</b> : compression <b>horizontale</b> de facteur b ; pour sin(bx), la p\xE9riode devient <b>2\u03C0/b</b>.","Si <b>b < 0</b> : sym\xE9trie par rapport \xE0 l'axe des ordonn\xE9es."],["Dans <b>y = a\xB7f(b(x \u2212 c)) + d</b> : c et b agissent sur les abscisses (\xAB dans \xBB f), a et d sur les ordonn\xE9es (\xAB hors \xBB de f).","En usinage, d\xE9caler l'origine programme de c revient \xE0 remplacer x par x \u2212 c."]],G=[{txt:"On <b>ajoute d</b> \xE0 la fonction : chaque point de la courbe monte (ou descend) de d. La courbe grise est f(x) = x\xB2."},{txt:"On remplace x par <b>x \u2212 c</b> : la courbe glisse <b>horizontalement</b>\u2026 dans le sens contraire de ce que le signe sugg\xE8re."},{txt:"On <b>multiplie</b> la fonction par a : les hauteurs sont \xE9tir\xE9es ; avec a n\xE9gatif, la courbe se retourne."},{txt:"On remplace x par <b>bx</b> : la courbe est comprim\xE9e horizontalement (la vague de sin x se resserre)."},{txt:"<b>\xC0 vous de jouer</b> : r\xE9glez a, b, c, d et choisissez la fonction. \u{1F3AF} <b>D\xE9fi</b> : superposez votre courbe sur la courbe cible violette."}],he=z(G,xe,e=>{e===G.length-1&&Z()}),H={a:b("sA"),b:b("sB"),c:b("sC"),d:b("sD")};function Z(){for(let e in H)H[e].value=y[e],b("v"+e.toUpperCase()).textContent=M(y[e],1);b("base").value=y.base}for(let e in H)H[e].oninput=()=>{y[e]=+H[e].value,e==="b"&&Math.abs(y.b)<.05&&(y.b=y.b<0?-.1:.1),Z()};b("base").onchange=()=>{y.base=b("base").value,X=null,O=!1,b("bravo").textContent=""};b("defi").onclick=()=>{let e=n=>n[Math.floor(Math.random()*n.length)],t=y.base;do X={a:e([-2,-1,-.5,.5,2,1.5]),b:e(t==="carre"||t==="abs"?[1]:[-1,.5,2,1]),c:e([-3,-2,-1,1,2,3]),d:e([-2,-1,0,1,2])};while(ie(X)<.3);O=!1,b("bravo").textContent=""};b("raz").onclick=()=>{y={...y,a:1,b:1,c:0,d:0},Z()};function ie(e){let t=Q[y.base],n=0,a=0;for(let o=t.fen[0];o<=t.fen[1];o+=.25){let c=N(t.f,e)(o),i=N(t.f,y)(o);isFinite(c)&&isFinite(i)?(n+=Math.min(25,(c-i)**2),a++):isFinite(c)!==isFinite(i)&&(n+=4,a++)}return a?Math.sqrt(n/a):9}var N=(e,t)=>n=>t.a*e(t.b*(n-t.c))+t.d;function ue(e){let t=m.etape;if(t===0)return[{a:1,b:1,c:0,d:2.5*Math.sin(C(e,.3,1.6)*Math.PI/2+Math.max(0,e-1.6)*.8)},"carre"];if(t===1)return[{a:1,b:1,c:2*Math.sin(C(e,.3,1.6)*Math.PI/2+Math.max(0,e-1.6)*.7),d:0},"carre"];if(t===2)return[{a:2*Math.cos(Math.max(0,e-1)*.6)*C(e,0,1)+(1-C(e,0,1)),b:1,c:0,d:0},"sinus"];if(t===3){let n=Math.max(0,e-.8)*.55;return[{a:1,b:1+.9*Math.sin(n),c:0,d:0},"sinus"]}return[y,y.base]}function de(e,t=1){return e<0?`\u2212 ${M(-e,t)}`:`+ ${M(e,t)}`}function pe(e){let t=Math.abs(e.c)<.05?"x":`x ${e.c>0?"\u2212":"+"} ${M(Math.abs(e.c),1)}`;return Math.abs(e.b-1)<.05?t:Math.abs(e.b+1)<.05?Math.abs(e.c)<.05?"\u2212x":`\u2212(${t})`:Math.abs(e.c)<.05?`${M(e.b,2)}x`:`${M(e.b,2)}(${t})`}function se(e,t){let n=Q[t],a=pe(e),o=n.ecrire(a);t==="carre"&&a==="x"&&(o="x\xB2"),t==="racine"&&a==="x"&&(o="\u221Ax"),t==="abs"&&a==="x"&&(o="|x|");let c=Math.abs(e.a-1)<.05?"":Math.abs(e.a+1)<.05?"\u2212":M(e.a,2)+" ",i=Math.abs(e.d)<.05?"":" "+de(e.d,2);return`y = ${c}${o}${i}`}oe(e=>{let[t,n]=ue(e);fe=t;let a=Q[n],o=m.etape,c=p=>({a:V,b:E,c:D,d:A})[p],i=`<span style="color:${c("a")}">a</span>\xB7f(<span style="color:${c("b")}">b</span>(x \u2212 <span style="color:${c("c")}">c</span>)) + <span style="color:${c("d")}">d</span>`,l=["a","b","c","d"].map(p=>`<b style="color:${c(p)}">${p} = ${M(t[p],2)}</b>`).join(" \xB7 ");ee(`<div class="eq">${se(t,n)}</div><div class="sous">y = ${i} avec f(x) = ${a.nom} &nbsp;\xB7&nbsp; ${l}</div>`);let r=te(),[u,$,S,g]=a.fen,s=ne(r,u,$,S,g,{pasX:1,pasY:1}),Y=N(a.f,t);if(ae(r,()=>{U(s,a.f,s.x1,s.x2,"rgba(200,205,215,.55)",2,[6,5],600),o===G.length-1&&X&&U(s,N(a.f,X),s.x1,s.x2,E,3.2,[10,6],600),U(s,Y,s.x1,s.x2,F,3,null,600);let p=a.pt,h=a.f(p),L=t.c+p/t.b,R=t.a*h+t.d;if(K(s.X(p),s.Y(h),w,5),o===0)for(let d of[-2,0,2])P(s.X(d),s.Y(a.f(d)),s.X(d),s.Y(a.f(d)+t.d),A,2);if(o===1&&(P(s.X(0),s.Y(0)+14,s.X(t.c),s.Y(0)+14,D,2.4),I(s.X(t.c),s.Y(0),s.X(t.c),s.Y(s.y2),"rgba(95,211,141,.35)",1,[4,4]),J(`x \u2212 ${M(t.c,1)} = 0  \u27FA  x = ${M(t.c,1)}`.replace("\u2212 \u2212","+ "),s.X(t.c),s.Y(0)+38,D,12)),o===2)for(let d of[Math.PI/2,-Math.PI/2,3*Math.PI/2])P(s.X(d),s.Y(a.f(d)),s.X(d),s.Y(t.a*a.f(d)),V,2);if(o===3){let d=2*Math.PI/Math.abs(t.b),f=s.Y(-1.6);P(s.X(0),f,s.X(d),f,E,2),P(s.X(d),f,s.X(0),f,E,2),J(`p\xE9riode 2\u03C0/b = ${M(d,2)}`,s.X(d/2),f+22,E,12)}isFinite(R)&&((o>=4||o===1||o===0)&&I(s.X(p),s.Y(h),s.X(L),s.Y(R),"rgba(255,255,255,.25)",1.2,[4,4]),K(s.X(L),s.Y(R),F,6))}),T(`f(x) = ${a.nom}`,r.x+14,r.y+16,w,13,"left",700),T(se(t,n),r.x+14,r.y+36,F,13,"left",700),o===G.length-1&&X){let p=ie(X);p<.12&&!O&&(O=!0,b("bravo").textContent="\u2705 Bravo, les courbes se superposent !"),T(O?"\u2705 D\xE9fi r\xE9ussi":`\xE9cart moyen : ${M(p,2)}`,r.x+r.w-14,r.y+16,O?D:E,13,"right",700)}});he(0);})();
+</script>
+</body>
+</html>

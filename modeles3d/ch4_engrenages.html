@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R1.03 · Chapitre IV — Les engrenages de la composée</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0c10; color: #f3f1ea; font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
+  #vue { position: fixed; inset: 0; }
+  #vue canvas { display: block; touch-action: none; }
+  .etiquettes { position: absolute; inset: 0; pointer-events: none; }
+  .cote { color: #f3f1ea; font: 600 14px "Segoe UI", system-ui, sans-serif; background: rgba(11,12,16,.55); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  header { position: fixed; top: 0; left: 0; right: 0; padding: 12px 18px; display: flex; justify-content: space-between; align-items: baseline; pointer-events: none;
+           font: 14px "Segoe UI", system-ui, sans-serif; color: #9aa0aa; }
+  header b { color: #e8c35a; font-weight: 600; }
+  #bas { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(900px, 94vw); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #legende { background: rgba(0,0,0,.62); border-radius: 10px; padding: 12px 20px; font-size: clamp(16px, 2.1vw, 22px); line-height: 1.45; text-align: center; }
+  #legende b { color: #fff; }
+  .nav { display: flex; align-items: center; gap: 10px; font: 14px "Segoe UI", system-ui, sans-serif; }
+  .nav button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .nav button { white-space: nowrap; }
+  .nav .point { width: 12px; height: 12px; border-radius: 50%; background: #2c3039; border: none !important; padding: 0 !important; }
+  .nav .point.actif { background: #e8c35a; }
+  .nav .point { background: #3a3f4a; }
+  @media (max-width: 640px) { header span:last-child { display: none; } header { font-size: 13px; } .aide { display: none; } .nav { gap: 6px; } .nav button { padding: 7px 10px; } body.longue #points { display: none !important; } }
+  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
+  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
+  .nom { font: 700 15px Georgia, serif; padding: 1px 7px; border-radius: 5px; background: rgba(11,12,16,.7); }
+  .c-a3 { color: #6fa3ff; } .c-a2b { color: #5fd39a; } .c-ab2 { color: #ffa45e; } .c-b3 { color: #ffd166; }
+  .reglages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; font: 14px 'Segoe UI', system-ui, sans-serif; background: rgba(0,0,0,.45); border-radius: 10px; padding: 8px 14px; }
+  .reglages label { display: flex; align-items: center; gap: 6px; }
+  .reglages input[type=range] { width: 120px; accent-color: #e8c35a; }
+  .reglages button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  #verif { font: 15px Georgia, serif; text-align: center; color: #d9d6cc; }
+  body.mode-special #prec, body.mode-special #suiv, body.mode-special #points, body.mode-special #rejouer { visibility: hidden; }
+  @media (max-width: 640px) { .reglages input[type=range] { width: 90px; } #verif { font-size: 13px; } }
+  #echelle { position: fixed; right: 14px; top: 64px; list-style: none; margin: 0; padding: 8px 10px; background: rgba(0,0,0,.45); border-radius: 10px; font: 13px 'Segoe UI', system-ui, sans-serif; color: #9aa0aa; }
+  #echelle li { padding: 3px 4px; cursor: pointer; border-left: 3px solid transparent; }
+  #echelle li span { color: #6e737d; margin-left: 6px; font-size: 12px; }
+  #echelle li.ici { color: #fff; border-left-color: #e8c35a; }
+  #echelle li.ici span { color: #e8c35a; }
+  @media (max-width: 640px) { #echelle { top: 60px; right: 6px; font-size: 11px; padding: 4px 6px; } #echelle li span { display: none; } }
+  .note { font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #fff; background: rgba(11,12,16,.78); border: 1px solid rgba(232,195,90,.7); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+  #barre { display: flex; align-items: center; gap: 8px; font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; }
+  #barre i { display: block; height: 6px; border: 2px solid #f3f1ea; border-top: none; }
+  @media (max-width: 640px) { .note { font-size: 11px; padding: 1px 5px; } }
+  #credits { position: fixed; left: 10px; bottom: 6px; z-index: 3; font: 11px 'Segoe UI', system-ui, sans-serif; color: #8a8f99; max-width: min(520px, 90vw); }
+  #credits summary { cursor: pointer; }
+  #credits ul { margin: 6px 0 0; padding: 8px 10px 8px 22px; background: rgba(16,18,22,.94); border: 1px solid #333842; border-radius: 6px; line-height: 1.5; color: #c9ccd2; }
+  #credits a { color: #e8b923; }
+  @media (max-width: 640px) { #credits { bottom: auto; top: 30px; left: 18px; } }
+  .aide { position: fixed; top: 38px; left: 18px; font: 12.5px "Segoe UI", system-ui, sans-serif; color: #6e737d; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="vue"></div>
+<header><span><b>R1.03</b> · Chapitre IV — Dérivée d'une composée</span><span>IUT d'Angoulême · GMP</span></header>
+<div class="aide">Faites tourner le modèle avec la souris ou un doigt · molette ou pincement pour zoomer</div>
+<div id="bas">
+  <div id="legende"></div>
+  <div id="jouer" class="reglages" style="display:none">
+    <label>y = <select id="compo" style="font:inherit;background:#15171d;color:#f3f1ea;border:1px solid #2c3039;border-radius:6px;padding:3px"><option value="sinx2">sin(x²)</option><option value="carre">(3x − 1)²</option><option value="racine">√(4x + 1)</option><option value="ln">ln(3x + 1)</option></select></label>
+    <label>x <input id="sX" type="range" min="0" max="2" step="0.01" value="1.2"><span id="vX">1,20</span></label>
+    <label>Δx <input id="sH" type="range" min="0.01" max="0.5" step="0.01" value="0.1"><span id="vH">0,10</span></label>
+  </div>
+  <div id="equation"></div>
+  <div id="retenir"></div>
+  <style>
+    #equation { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); text-align: center; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.5); border-radius: 12px; padding: 7px 22px 8px; white-space: nowrap; z-index: 2; }
+    #equation .eq { font: 600 23px Georgia, serif; color: #f3f1ea; margin: 2px 0; }
+    #equation .eq.gris { color: #8a8f99; font-size: 19px; }
+    #equation .vive { font-variant-numeric: tabular-nums; }
+    #equation .sous { font: 14px 'Segoe UI', system-ui, sans-serif; color: #b9bcc4; margin-top: 2px; }
+    #retenir { position: fixed; right: 14px; top: 150px; width: 340px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; max-height: calc(100vh - 410px); overflow-y: auto; }
+    #retenir .titre { font-weight: 600; color: #e8c35a; margin-bottom: 4px; }
+    #retenir .rnote { color: #b9bcc4; padding: 3px 0 3px 10px; border-left: 2px solid #2c3039; margin: 3px 0; }
+    #retenir .rnote.neuve { color: #f3f1ea; border-left-color: #e8c35a; }
+    #retenir .rnote b { color: #f3f1ea; }
+    
+    @media (max-aspect-ratio: 1/1) {
+      #equation { top: 64px; padding: 4px 10px; max-width: 94vw; white-space: normal; } #equation .eq { font-size: 15px; } #equation .eq.gris { font-size: 13px; } #equation .sous { font-size: 11.5px; }
+      #retenir { top: 30px; right: 8px; width: auto; max-width: 70vw; font-size: 12.5px; padding: 4px 9px; cursor: pointer; max-height: 60vh; }
+      #retenir .rnote { display: none; } #retenir.ouvert .rnote { display: block; } #retenir .titre { margin: 0; } #retenir .titre::after { content: ' ▾'; }
+      .reglages input[type=range] { width: 70px; }
+    }
+    body.compact .aide { display: none; }
+    body.compact #retenir { top: 34px !important; right: 8px; left: auto !important; width: auto; max-width: min(420px, 60vw); max-height: 70vh !important; font-size: 13px; padding: 4px 10px; cursor: pointer; z-index: 3; }
+    body.compact #retenir .rnote { display: none; } body.compact #retenir.ouvert .rnote { display: block; } body.compact #retenir .titre { margin: 0; } body.compact #retenir .titre::after { content: ' ▾'; } body.compact #retenir.ouvert .titre::after { content: ' ▴'; } body.compact #retenir.ouvert { background: rgba(11,12,16,.97); box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+  </style>
+
+  <div class="nav">
+    <button id="prec">◀ Précédent</button>
+    <span id="points" style="display:flex;gap:8px"></span>
+    <button id="suiv">Suivant ▶</button>
+    <button id="rejouer">↺ Rejouer</button>
+  </div>
+</div>
+<script>(()=>{var M=(t,e=0)=>{let r=Math.abs(t)<.5*10**-e?0:t;return(e?r.toFixed(e):String(Math.round(r))).replace(".",",").replace(/^-/,"\u2212")},lt=t=>t<=0?0:t>=1?1:t*t*(3-2*t),nt=(t,e,r)=>lt((t-e)/(r-e)),K="#e8c35a",k="#f3f1ea",J="#8a8f99";var O="#5fd38d",Q="#ff4a3c";var W="#ffa45e",g=t=>document.getElementById(t),f={ctx:null,W:0,H:0,DPR:1},_=g("vue"),I=document.createElement("canvas");_.appendChild(I);f.ctx=I.getContext("2d");function z(){f.DPR=Math.min(2,devicePixelRatio||1),f.W=_.clientWidth,f.H=_.clientHeight,I.width=f.W*f.DPR,I.height=f.H*f.DPR,I.style.width=f.W+"px",I.style.height=f.H+"px"}addEventListener("resize",z);"ResizeObserver"in window&&new ResizeObserver(z).observe(_);z();var y={etape:0,t0:performance.now()},A=g("equation"),N=g("retenir");document.body.append(A,N);function ot(t,e,r=()=>{}){let i=g("legende"),a=g("points");a.innerHTML=t.map((n,c)=>`<button class="point" aria-label="\xC9tape ${c+1}"></button>`).join("");let s=[...a.children];function o(n){y.etape=Math.max(0,Math.min(t.length-1,n)),i.innerHTML=t[y.etape].txt,s.forEach((c,p)=>c.classList.toggle("actif",p===y.etape)),g("prec").disabled=y.etape===0,g("suiv").disabled=y.etape===t.length-1,y.t0=performance.now(),N.innerHTML='<div class="titre">\u{1F4CC} \xC0 retenir</div>'+e.slice(0,y.etape+1).map((c,p)=>c.map(x=>`<div class="rnote${p===y.etape?" neuve":""}">${x}</div>`).join("")).join(""),g("jouer").style.display=y.etape===t.length-1?"flex":"none",r(y.etape)}return g("prec").onclick=()=>o(y.etape-1),g("suiv").onclick=()=>o(y.etape+1),g("rejouer").onclick=()=>o(0),s.forEach((n,c)=>n.onclick=()=>o(c)),N.addEventListener("click",()=>N.classList.toggle("ouvert")),document.querySelector(".aide").textContent="Suivez les \xE9tapes avec les boutons du bas",window.__aller=o,o}function tt(t){A.innerHTML!==t&&(A.innerHTML=t)}var xt=()=>(performance.now()-y.t0)/1e3;function rt(){let{W:t,H:e}=f,r=t<e,i=!r&&(t<1100||e<700);document.body.classList.toggle("compact",i);let a=(A.innerHTML?A.getBoundingClientRect().bottom:40)+12,s=g("bas").getBoundingClientRect().top-10,o=r||i?t-8:t-370;return{x:8,y:a,w:o-8,h:Math.max(80,s-a),portrait:r,compact:i}}function D(t,e,r,i=k,a=14,s="center",o=600,n='"Segoe UI", system-ui, sans-serif'){let c=f.ctx;c.fillStyle=i,c.font=`${o} ${a}px ${n}`,c.textAlign=s,c.textBaseline="middle",c.fillText(t,e,r)}function j(t,e,r,i,a,s=1,o=null){let n=f.ctx;n.strokeStyle=a,n.lineWidth=s,n.setLineDash(o||[]),n.beginPath(),n.moveTo(t,e),n.lineTo(r,i),n.stroke(),n.setLineDash([])}function it(t,e,r,i,a,s=2){let o=Math.hypot(r-t,i-e);if(o<2)return;let n=f.ctx,c=Math.atan2(i-e,r-t),p=Math.min(10,o*.45);j(t,e,r-p*.7*Math.cos(c),i-p*.7*Math.sin(c),a,s),n.fillStyle=a,n.beginPath(),n.moveTo(r,i),n.lineTo(r-p*Math.cos(c-.42),i-p*Math.sin(c-.42)),n.lineTo(r-p*Math.cos(c+.42),i-p*Math.sin(c+.42)),n.fill()}function E(t,e,r,i,a=12,s="center"){let o=f.ctx;o.font=`700 ${a}px "Segoe UI", system-ui, sans-serif`;let n=o.measureText(t).width+14,c=Math.max(4,Math.min(f.W-n-4,s==="left"?e:s==="right"?e-n:e-n/2));o.fillStyle="rgba(11,12,16,.9)",o.strokeStyle=i,o.lineWidth=1.2,o.beginPath(),o.roundRect(c,r-11,n,22,7),o.fill(),o.stroke(),D(t,c+n/2,r,i,a,"center",700)}function at(t,e,r,i=6){let a=f.ctx;a.beginPath(),a.arc(t,e,i,0,Math.PI*2),a.fillStyle=r,a.fill(),a.strokeStyle="#0b0c10",a.lineWidth=2,a.stroke()}function st(t,e=10,r="rgba(15,17,22,.6)"){let i=f.ctx;i.fillStyle=r,i.beginPath(),i.roundRect(t.x,t.y,t.w,t.h,e),i.fill()}function ct(t){function e(){let{ctx:r,DPR:i,W:a,H:s}=f;a&&s&&(r.setTransform(i,0,0,i,0,0),r.clearRect(0,0,a,s),t(xt())),requestAnimationFrame(e)}requestAnimationFrame(e)}var ut=[["Deux roues qui engr\xE8nent : si la menante a <b>nA</b> dents et la men\xE9e <b>nB</b>, la men\xE9e tourne <b>nA/nB</b> fois plus vite.","Ici : u = 3x (36/12) puis y = 2u (24/12)."],["Le rapport global d'un train d'engrenages est le <b>produit</b> des rapports : y = 2 \xD7 3 x = 6x.","C'est la r\xE8gle de la compos\xE9e : <b>(f\u2218g)\u2032(x) = f\u2032(g(x)) \xD7 g\u2032(x)</b>, les \xAB vitesses \xBB se multiplient."],["Quand les fonctions ne sont pas affines, le rapport change avec x : un petit intervalle \u0394x est multipli\xE9 par <b>g\u2032(x)</b>, puis par <b>f\u2032(u)</b>, avec u = g(x).","Pour y = sin(x\xB2) : y\u2032 = cos(x\xB2) \xD7 2x. On d\xE9rive \xAB de l'ext\xE9rieur vers l'int\xE9rieur \xBB et on multiplie."],["Si un facteur est <b>n\xE9gatif</b>, l'intervalle est retourn\xE9 : la fonction d\xE9cro\xEEt \xE0 cet endroit."]],ft=[{txt:"Un <b>train d'engrenages</b> : la roue x entra\xEEne la roue u, solidaire de la roue qui entra\xEEne y. Comptez les tours de chaque roue."},{txt:"Les rapports se <b>multiplient</b> : 3 tours de u par tour de x, 2 tours de y par tour de u, donc <b>6</b> tours de y par tour de x."},{txt:"Pour y = sin(x\xB2), le \xAB rapport \xBB varie : regardez comment un petit intervalle <b>\u0394x</b> est \xE9tir\xE9 par g\u2032(x) = 2x puis par f\u2032(u) = cos u."},{txt:"<b>\xC0 vous de jouer</b> : choisissez la fonction compos\xE9e, d\xE9placez x et comparez \u0394y/\u0394x au produit g\u2032(x) \xD7 f\u2032(u)."}],pt=ot(ft,ut,t=>{t===3&&Y()}),U={sinx2:{nom:"sin(x\xB2)",g:t=>t*t,gp:t=>2*t,gn:"x\xB2",gpn:"2x",f:Math.sin,fp:Math.cos,fn:"sin u",fpn:"cos u",xr:[-.3,2.6],ur:[-.3,6.8],yr:[-1.3,1.3]},carre:{nom:"(3x \u2212 1)\xB2",g:t=>3*t-1,gp:()=>3,gn:"3x \u2212 1",gpn:"3",f:t=>t*t,fp:t=>2*t,fn:"u\xB2",fpn:"2u",xr:[-.3,1.2],ur:[-2,2.8],yr:[-.3,7.5]},racine:{nom:"\u221A(4x + 1)",g:t=>4*t+1,gp:()=>4,gn:"4x + 1",gpn:"4",f:t=>Math.sqrt(Math.max(0,t)),fp:t=>.5/Math.sqrt(Math.max(1e-6,t)),fn:"\u221Au",fpn:"1/(2\u221Au)",xr:[-.2,2.2],ur:[0,9.2],yr:[0,3.2]},ln:{nom:"ln(3x + 1)",g:t=>3*t+1,gp:()=>3,gn:"3x + 1",gpn:"3",f:t=>Math.log(Math.max(1e-6,t)),fp:t=>1/t,fn:"ln u",fpn:"1/u",xr:[-.2,2.2],ur:[0,7.8],yr:[-.5,2.2]}},m={c:"sinx2",x:1.2,h:.1},q=g("sX"),et=g("sH");function Y(){let t=U[m.c];q.min=t.xr[0]+.1,q.max=t.xr[1]-.3,m.x=Math.min(+q.max,Math.max(+q.min,m.x)),q.value=m.x,et.value=m.h,g("vX").textContent=M(m.x,2),g("vH").textContent=M(m.h,2),g("compo").value=m.c}q.oninput=()=>{m.x=+q.value,Y()};et.oninput=()=>{m.h=+et.value,Y()};g("compo").onchange=()=>{m.c=g("compo").value,m.x=(U[m.c].xr[0]+U[m.c].xr[1])/2,Y()};function Z(t,e,r,i,a,s,o){let n=f.ctx,c=r*i/2,p=c+r,x=c-1.25*r,d=2*Math.PI/i;n.beginPath();for(let u=0;u<i;u++){let h=a+u*d;[[x,h-d*.5],[x,h-d*.28],[p,h-d*.14],[p,h+d*.14],[x,h+d*.28]].forEach(([v,T],P)=>n[u===0&&P===0?"moveTo":"lineTo"](t+v*Math.cos(T),e+v*Math.sin(T)))}n.closePath(),n.fillStyle=s,n.fill(),n.strokeStyle=o,n.lineWidth=1.2,n.stroke(),n.beginPath(),n.arc(t,e,Math.max(3,x*.7),0,2*Math.PI),n.fillStyle="rgba(11,12,16,.35)",n.fill(),n.strokeStyle=k,n.lineWidth=2.5,n.beginPath(),n.moveTo(t,e),n.lineTo(t+x*.85*Math.cos(a),e+x*.85*Math.sin(a)),n.stroke(),at(t+x*.85*Math.cos(a),e+x*.85*Math.sin(a),k,4),n.beginPath(),n.arc(t,e,Math.max(3,r*.9),0,2*Math.PI),n.fillStyle="#2c3039",n.fill()}function ht(t,e){let o=Math.min(t.w/72,(t.h-70)/42),n=o*36/2,c=o*12/2,p=o*24/2,x=o*12/2,d=n+(n+c)+(p+x)+x+2*o,u=t.x+(t.w-d)/2+n+o,h=t.y+18+n+o,S=u,v=S+n+c,T=v+p+x,P=Math.max(0,e-.6)*.12,R=-2*Math.PI*P,L=Math.PI+Math.PI/12-36/12*R,G=Math.PI+Math.PI/12-24/12*L;Z(S,h,o,36,R,"#3a6fd0","#9cc0ff"),Z(v,h,o,24,L,"#2f8f5b","#9be3b9"),Z(v,h,o,12,L,"#c07a2a","#ffd29b"),Z(T,h,o,12,G,"#9b3b3b","#ffb0a8");let H=h+n+o+22,C=t.w<500?11.5:13;D("x \xB7 36 dents",S,H,"#9cc0ff",C,"center",700),D("u \xB7 12 + 24 dents",v,h+p+o+22,"#ffd29b",C,"center",700),D("y \xB7 12 dents",T,h-x-o-14,"#ffb0a8",C,"center",700);let B=Math.min(t.y+t.h-16,H+28);if(E(`x : ${M(P,2)} tour   \u2192   u : ${M(3*P,2)} tours   \u2192   y : ${M(6*P,2)} tours`,t.x+t.w/2,B,K,13),y.etape===1){let l=nt(e,.5,1.5),b=f.ctx;b.globalAlpha=l,E("\xD7 36/12 = \xD7 3",(S+v)/2,h-n-4,W,13),E("\xD7 24/12 = \xD7 2",(v+T)/2+x*.3,h-p-34,O,13),b.globalAlpha=1}return P}function gt(t,e,r,i,a){let s=f.ctx,o=Math.max(e.xr[1]-e.xr[0],e.ur[1]-e.ur[0],e.yr[1]-e.yr[0]),n=t.x+60,c=(t.w-90)/o,p=[{nom:"x",r:e.xr,c:"#9cc0ff"},{nom:"u = "+e.gn,r:e.ur,c:"#ffd29b"},{nom:"y = "+e.fn,r:e.yr,c:"#ffb0a8"}],x=Math.min(150,(t.h-60)/2.6),d=t.y+Math.max(34,(t.h-2*x)/2-10),u=(l,b)=>n+c*(b-p[l].r[0]);p.forEach((l,b)=>{let w=d+b*x;it(u(b,l.r[0])-6,w,u(b,l.r[1])+10,w,J,1.4),D(l.nom,t.x+6,w-14,l.c,13,"left",700);for(let $=Math.ceil(l.r[0]);$<=l.r[1];$++)j(u(b,$),w-4,u(b,$),w+4,J,1),D(String($).replace("-","\u2212"),u(b,$),w+14,J,10.5,"center",500)});let h=r-i/2,S=r+i/2,v=e.g(h),T=e.g(S),P=e.f(v),R=e.f(T),L=(l,b,w,$)=>{let V=d+l*x;s.fillStyle=$,s.globalAlpha=.85,s.fillRect(Math.min(u(l,b),u(l,w)),V-6,Math.max(2,Math.abs(u(l,w)-u(l,b))),12),s.globalAlpha=1},G=(l,b,w,$,V)=>{let F=d+l*x+7,X=d+(l+1)*x-7;s.fillStyle="rgba(232,195,90,.13)",s.beginPath(),s.moveTo(u(l,b),F),s.lineTo(u(l,w),F),s.lineTo(u(l+1,V),X),s.lineTo(u(l+1,$),X),s.closePath(),s.fill(),j(u(l,b),F,u(l+1,$),X,"rgba(232,195,90,.55)",1),j(u(l,w),F,u(l+1,V),X,"rgba(232,195,90,.55)",1)};G(0,h,S,v,T),G(1,v,T,P,R),L(0,h,S,"#4d9bff"),L(1,v,T,T>=v?W:Q),L(2,P,R,(R-P)*(S-h)>=0?O:Q);let H=e.gp(r),C=e.fp(e.g(r)),B=t.x+t.w-8;return E(`\u0394x = ${M(i,2)}`,B,d-16,"#9cc0ff",12,"right"),E(`\xD7 g\u2032(x) = ${e.gpn} = ${M(H,2)}`,B,d+x/2,W,12,"right"),E(`\xD7 f\u2032(u) = ${e.fpn} = ${M(C,2)}`,B,d+1.5*x,C>=0?O:Q,12,"right"),E(`\u0394y = ${M(R-P,3)}`,B,d+2*x+22,"#ffb0a8",12,"right"),{gp:H,fp:C,mes:(R-P)/i,u1:e.g(r)}}ct(t=>{let e=y.etape,r=rt();if(st(r),e<=1){ht(r,t),tt(e===0?'<div class="eq">u = 3x &nbsp;\xB7&nbsp; y = 2u</div><div class="sous">chaque engr\xE8nement multiplie la vitesse de rotation par le rapport des nombres de dents</div>':`<div class="eq">y = 2 \xD7 (3x) = 6x &nbsp;\u27F9&nbsp; dy/dx = <span style="color:${O}">2</span> \xD7 <span style="color:${W}">3</span> = 6</div><div class="sous">(f\u2218g)\u2032(x) = f\u2032(g(x)) \xD7 g\u2032(x) : les rapports se multiplient</div>`);return}let i,a,s;e===2?(i=U.sinx2,a=.35+1.75*(.5-.5*Math.cos(Math.max(0,t-.8)*.35)),s=.1):(i=U[m.c],a=m.x,s=m.h);let o=gt(r,i,a,s,t);tt(`<div class="eq">y = ${i.nom} : y\u2032(x) = f\u2032(u) \xD7 g\u2032(x) = ${i.fpn} \xD7 ${i.gpn}</div><div class="sous">en x = ${M(a,2)} : u = ${M(o.u1,2)} \xB7 f\u2032(u) \xD7 g\u2032(x) = ${M(o.fp,2)} \xD7 ${M(o.gp,2)} = <b style="color:${K}">${M(o.fp*o.gp,3)}</b> \xB7 mesur\xE9 : \u0394y/\u0394x = ${M(o.mes,3)} <i>(les deux se rejoignent quand \u0394x \u2192 0)</i></div>`)});pt(0);})();
+</script>
+</body>
+</html>

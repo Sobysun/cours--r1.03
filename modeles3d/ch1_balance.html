@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R1.03 · Chapitre I — La balance de l'équation</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0c10; color: #f3f1ea; font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
+  #vue { position: fixed; inset: 0; }
+  #vue canvas { display: block; touch-action: none; }
+  .etiquettes { position: absolute; inset: 0; pointer-events: none; }
+  .cote { color: #f3f1ea; font: 600 14px "Segoe UI", system-ui, sans-serif; background: rgba(11,12,16,.55); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  header { position: fixed; top: 0; left: 0; right: 0; padding: 12px 18px; display: flex; justify-content: space-between; align-items: baseline; pointer-events: none;
+           font: 14px "Segoe UI", system-ui, sans-serif; color: #9aa0aa; }
+  header b { color: #e8c35a; font-weight: 600; }
+  #bas { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(900px, 94vw); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #legende { background: rgba(0,0,0,.62); border-radius: 10px; padding: 12px 20px; font-size: clamp(16px, 2.1vw, 22px); line-height: 1.45; text-align: center; }
+  #legende b { color: #fff; }
+  .nav { display: flex; align-items: center; gap: 10px; font: 14px "Segoe UI", system-ui, sans-serif; }
+  .nav button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .nav button { white-space: nowrap; }
+  .nav .point { width: 12px; height: 12px; border-radius: 50%; background: #2c3039; border: none !important; padding: 0 !important; }
+  .nav .point.actif { background: #e8c35a; }
+  .nav .point { background: #3a3f4a; }
+  @media (max-width: 640px) { header span:last-child { display: none; } header { font-size: 13px; } .aide { display: none; } .nav { gap: 6px; } .nav button { padding: 7px 10px; } body.longue #points { display: none !important; } }
+  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
+  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
+  .nom { font: 700 15px Georgia, serif; padding: 1px 7px; border-radius: 5px; background: rgba(11,12,16,.7); }
+  .c-a3 { color: #6fa3ff; } .c-a2b { color: #5fd39a; } .c-ab2 { color: #ffa45e; } .c-b3 { color: #ffd166; }
+  .reglages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; font: 14px 'Segoe UI', system-ui, sans-serif; background: rgba(0,0,0,.45); border-radius: 10px; padding: 8px 14px; }
+  .reglages label { display: flex; align-items: center; gap: 6px; }
+  .reglages input[type=range] { width: 120px; accent-color: #e8c35a; }
+  .reglages button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  #verif { font: 15px Georgia, serif; text-align: center; color: #d9d6cc; }
+  body.mode-special #prec, body.mode-special #suiv, body.mode-special #points, body.mode-special #rejouer { visibility: hidden; }
+  @media (max-width: 640px) { .reglages input[type=range] { width: 90px; } #verif { font-size: 13px; } }
+  #echelle { position: fixed; right: 14px; top: 64px; list-style: none; margin: 0; padding: 8px 10px; background: rgba(0,0,0,.45); border-radius: 10px; font: 13px 'Segoe UI', system-ui, sans-serif; color: #9aa0aa; }
+  #echelle li { padding: 3px 4px; cursor: pointer; border-left: 3px solid transparent; }
+  #echelle li span { color: #6e737d; margin-left: 6px; font-size: 12px; }
+  #echelle li.ici { color: #fff; border-left-color: #e8c35a; }
+  #echelle li.ici span { color: #e8c35a; }
+  @media (max-width: 640px) { #echelle { top: 60px; right: 6px; font-size: 11px; padding: 4px 6px; } #echelle li span { display: none; } }
+  .note { font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #fff; background: rgba(11,12,16,.78); border: 1px solid rgba(232,195,90,.7); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+  #barre { display: flex; align-items: center; gap: 8px; font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; }
+  #barre i { display: block; height: 6px; border: 2px solid #f3f1ea; border-top: none; }
+  @media (max-width: 640px) { .note { font-size: 11px; padding: 1px 5px; } }
+  #credits { position: fixed; left: 10px; bottom: 6px; z-index: 3; font: 11px 'Segoe UI', system-ui, sans-serif; color: #8a8f99; max-width: min(520px, 90vw); }
+  #credits summary { cursor: pointer; }
+  #credits ul { margin: 6px 0 0; padding: 8px 10px 8px 22px; background: rgba(16,18,22,.94); border: 1px solid #333842; border-radius: 6px; line-height: 1.5; color: #c9ccd2; }
+  #credits a { color: #e8b923; }
+  @media (max-width: 640px) { #credits { bottom: auto; top: 30px; left: 18px; } }
+  .aide { position: fixed; top: 38px; left: 18px; font: 12.5px "Segoe UI", system-ui, sans-serif; color: #6e737d; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="vue"></div>
+<header><span><b>R1.03</b> · Chapitre I — Équations et inéquations</span><span>IUT d'Angoulême · GMP</span></header>
+<div class="aide">Faites tourner le modèle avec la souris ou un doigt · molette ou pincement pour zoomer</div>
+<div id="bas">
+  <div id="legende"></div>
+  <div id="jouer" class="reglages" style="display:none">
+    <button id="bMoins">− b des deux côtés</button><button id="bTriche" style="border-color:#7a2a24">− b à gauche seulement</button><button id="bDiv">÷ a des deux côtés</button><button id="bRaz">↺</button><button id="bNouv">🎲 Nouvelle équation</button>
+  </div>
+  <div id="equation"></div>
+  <div id="retenir"></div>
+  <style>
+    #equation { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); text-align: center; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.5); border-radius: 12px; padding: 7px 22px 8px; white-space: nowrap; z-index: 2; }
+    #equation .eq { font: 600 23px Georgia, serif; color: #f3f1ea; margin: 2px 0; }
+    #equation .eq.gris { color: #8a8f99; font-size: 19px; }
+    #equation .vive { font-variant-numeric: tabular-nums; }
+    #equation .sous { font: 14px 'Segoe UI', system-ui, sans-serif; color: #b9bcc4; margin-top: 2px; }
+    #retenir { position: fixed; right: 14px; top: 150px; width: 340px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; max-height: calc(100vh - 410px); overflow-y: auto; }
+    #retenir .titre { font-weight: 600; color: #e8c35a; margin-bottom: 4px; }
+    #retenir .rnote { color: #b9bcc4; padding: 3px 0 3px 10px; border-left: 2px solid #2c3039; margin: 3px 0; }
+    #retenir .rnote.neuve { color: #f3f1ea; border-left-color: #e8c35a; }
+    #retenir .rnote b { color: #f3f1ea; }
+    
+    @media (max-aspect-ratio: 1/1) {
+      #equation { top: 64px; padding: 4px 10px; max-width: 94vw; white-space: normal; } #equation .eq { font-size: 15px; } #equation .eq.gris { font-size: 13px; } #equation .sous { font-size: 11.5px; }
+      #retenir { top: 30px; right: 8px; width: auto; max-width: 70vw; font-size: 12.5px; padding: 4px 9px; cursor: pointer; max-height: 60vh; }
+      #retenir .rnote { display: none; } #retenir.ouvert .rnote { display: block; } #retenir .titre { margin: 0; } #retenir .titre::after { content: ' ▾'; }
+      .reglages input[type=range] { width: 70px; }
+    }
+    body.compact .aide { display: none; }
+    body.compact #retenir { top: 34px !important; right: 8px; left: auto !important; width: auto; max-width: min(420px, 60vw); max-height: 70vh !important; font-size: 13px; padding: 4px 10px; cursor: pointer; z-index: 3; }
+    body.compact #retenir .rnote { display: none; } body.compact #retenir.ouvert .rnote { display: block; } body.compact #retenir .titre { margin: 0; } body.compact #retenir .titre::after { content: ' ▾'; } body.compact #retenir.ouvert .titre::after { content: ' ▴'; } body.compact #retenir.ouvert { background: rgba(11,12,16,.97); box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+  </style>
+
+  <div class="nav">
+    <button id="prec">◀ Précédent</button>
+    <span id="points" style="display:flex;gap:8px"></span>
+    <button id="suiv">Suivant ▶</button>
+    <button id="rejouer">↺ Rejouer</button>
+  </div>
+</div>
+<script>(()=>{var N=(e,o=0)=>{let n=Math.abs(e)<.5*10**-o?0:e;return(o?n.toFixed(o):String(Math.round(n))).replace(".",",").replace(/^-/,"\u2212")},ne=e=>e<=0?0:e>=1?1:e*e*(3-2*e),w=(e,o,n)=>ne((e-o)/(n-o)),I="#e8c35a",E="#f3f1ea",j="#8a8f99";var B="#5fd38d",v="#ff4a3c";var V="#ffa45e",p=e=>document.getElementById(e),b={ctx:null,W:0,H:0,DPR:1},H=p("vue"),R=document.createElement("canvas");H.appendChild(R);b.ctx=R.getContext("2d");function _(){b.DPR=Math.min(2,devicePixelRatio||1),b.W=H.clientWidth,b.H=H.clientHeight,R.width=b.W*b.DPR,R.height=b.H*b.DPR,R.style.width=b.W+"px",R.style.height=b.H+"px"}addEventListener("resize",_);"ResizeObserver"in window&&new ResizeObserver(_).observe(H);_();var m={etape:0,t0:performance.now()},P=p("equation"),A=p("retenir");document.body.append(P,A);function K(e,o,n=()=>{}){let i=p("legende"),l=p("points");l.innerHTML=e.map((r,c)=>`<button class="point" aria-label="\xC9tape ${c+1}"></button>`).join("");let s=[...l.children];function a(r){m.etape=Math.max(0,Math.min(e.length-1,r)),i.innerHTML=e[m.etape].txt,s.forEach((c,u)=>c.classList.toggle("actif",u===m.etape)),p("prec").disabled=m.etape===0,p("suiv").disabled=m.etape===e.length-1,m.t0=performance.now(),A.innerHTML='<div class="titre">\u{1F4CC} \xC0 retenir</div>'+o.slice(0,m.etape+1).map((c,u)=>c.map(g=>`<div class="rnote${u===m.etape?" neuve":""}">${g}</div>`).join("")).join(""),p("jouer").style.display=m.etape===e.length-1?"flex":"none",n(m.etape)}return p("prec").onclick=()=>a(m.etape-1),p("suiv").onclick=()=>a(m.etape+1),p("rejouer").onclick=()=>a(0),s.forEach((r,c)=>r.onclick=()=>a(c)),A.addEventListener("click",()=>A.classList.toggle("ouvert")),document.querySelector(".aide").textContent="Suivez les \xE9tapes avec les boutons du bas",window.__aller=a,a}function $(e){P.innerHTML!==e&&(P.innerHTML=e)}var ae=()=>(performance.now()-m.t0)/1e3;function Q(){let{W:e,H:o}=b,n=e<o,i=!n&&(e<1100||o<700);document.body.classList.toggle("compact",i);let l=(P.innerHTML?P.getBoundingClientRect().bottom:40)+12,s=p("bas").getBoundingClientRect().top-10,a=n||i?e-8:e-370;return{x:8,y:l,w:a-8,h:Math.max(80,s-l),portrait:n,compact:i}}function D(e,o,n,i=E,l=14,s="center",a=600,r='"Segoe UI", system-ui, sans-serif'){let c=b.ctx;c.fillStyle=i,c.font=`${a} ${l}px ${r}`,c.textAlign=s,c.textBaseline="middle",c.fillText(e,o,n)}function k(e,o,n,i,l,s=1,a=null){let r=b.ctx;r.strokeStyle=l,r.lineWidth=s,r.setLineDash(a||[]),r.beginPath(),r.moveTo(e,o),r.lineTo(n,i),r.stroke(),r.setLineDash([])}function J(e,o,n,i,l,s=2){let a=Math.hypot(n-e,i-o);if(a<2)return;let r=b.ctx,c=Math.atan2(i-o,n-e),u=Math.min(10,a*.45);k(e,o,n-u*.7*Math.cos(c),i-u*.7*Math.sin(c),l,s),r.fillStyle=l,r.beginPath(),r.moveTo(n,i),r.lineTo(n-u*Math.cos(c-.42),i-u*Math.sin(c-.42)),r.lineTo(n-u*Math.cos(c+.42),i-u*Math.sin(c+.42)),r.fill()}function U(e,o,n,i,l=12,s="center"){let a=b.ctx;a.font=`700 ${l}px "Segoe UI", system-ui, sans-serif`;let r=a.measureText(e).width+14,c=Math.max(4,Math.min(b.W-r-4,s==="left"?o:s==="right"?o-r:o-r/2));a.fillStyle="rgba(11,12,16,.9)",a.strokeStyle=i,a.lineWidth=1.2,a.beginPath(),a.roundRect(c,n-11,r,22,7),a.fill(),a.stroke(),D(e,c+r/2,n,i,l,"center",700)}function X(e,o,n,i=6){let l=b.ctx;l.beginPath(),l.arc(e,o,i,0,Math.PI*2),l.fillStyle=n,l.fill(),l.strokeStyle="#0b0c10",l.lineWidth=2,l.stroke()}function Z(e,o=10,n="rgba(15,17,22,.6)"){let i=b.ctx;i.fillStyle=n,i.beginPath(),i.roundRect(e.x,e.y,e.w,e.h,o),i.fill()}function Y(e){function o(){let{ctx:n,DPR:i,W:l,H:s}=b;l&&s&&(n.setTransform(i,0,0,i,0,0),n.clearRect(0,0,l,s),e(ae())),requestAnimationFrame(o)}requestAnimationFrame(o)}var ie=[["Une \xE9quation est une <b>balance en \xE9quilibre</b> : les deux membres \xAB p\xE8sent \xBB la m\xEAme chose.","Toucher \xE0 un seul plateau rompt l'\xE9quilibre : l'\xE9galit\xE9 devient fausse."],["On peut <b>ajouter ou retirer</b> la m\xEAme quantit\xE9 <b>des deux c\xF4t\xE9s</b> : 3x + 5 = 20 \u27FA 3x = 15."],["On peut <b>multiplier ou diviser</b> les deux membres par le m\xEAme nombre <b>non nul</b> : 3x = 15 \u27FA x = 5.","V\xE9rification : 3 \xD7 5 + 5 = 20 \u2714"],["Pour une <b>in\xE9quation</b>, multiplier ou diviser par un nombre <b>n\xE9gatif</b> retourne l'ordre : 2 < 5 mais \u22122 > \u22125.","Exemple : \u22122x < 6 \u27FA x <b>></b> \u22123 (division par \u22122, le sens change)."],["M\xE9thode : <b>1)</b> regrouper les x d'un c\xF4t\xE9, les nombres de l'autre ; <b>2)</b> diviser par le coefficient ; <b>3)</b> v\xE9rifier en rempla\xE7ant."]],oe=[{txt:"La balance est <b>en \xE9quilibre</b> : 3 bo\xEEtes de masse x et 5 poids de 1 d'un c\xF4t\xE9, 20 poids de 1 de l'autre. Que se passe-t-il si on retire des poids d'un seul c\xF4t\xE9 ?"},{txt:"On retire <b>5 poids de chaque c\xF4t\xE9</b> : la balance reste en \xE9quilibre. Il reste 3x = 15."},{txt:"On partage chaque plateau en <b>3 parts \xE9gales</b> et on en garde une : la balance reste en \xE9quilibre, et x = 5."},{txt:"Avec une <b>in\xE9galit\xE9</b>, multiplier par \u22121 fait passer chaque nombre de l'autre c\xF4t\xE9 de z\xE9ro : l'ordre se <b>retourne</b>."},{txt:"<b>\xC0 vous de jouer</b> : r\xE9solvez l'\xE9quation en gardant la balance en \xE9quilibre. Essayez aussi de tricher\u2026 pour voir."}],t={a:3,X:5,b:5,G:3,g:5,d:20,partage:0,msg:""},f=null;function ee(){let e=2+Math.floor(Math.random()*4),o=1+Math.floor(Math.random()*6),n=1+Math.floor(Math.random()*9);t={a:e,X:o,b:n,G:e,g:n,d:e*o+n,partage:0,msg:""},f=null,O()}var se=K(oe,ie,e=>{e===4?ee():t={a:3,X:5,b:5,G:3,g:5,d:20,partage:0,msg:""}});function O(){p("bMoins").textContent=`\u2212 ${t.g||t.b} des deux c\xF4t\xE9s`,p("bMoins").disabled=t.g===0,p("bTriche").textContent=`\u2212 ${t.g||t.b} \xE0 gauche seulement`,p("bTriche").disabled=t.g===0,p("bDiv").textContent=`\xF7 ${t.G} des deux c\xF4t\xE9s`,p("bDiv").disabled=t.G<=1}p("bMoins").onclick=()=>{t.g&&(f={type:"moins",n:t.g,t0:performance.now()},t.d-=t.g,t.g=0,t.msg="\u2714 Toujours en \xE9quilibre.",O())};p("bTriche").onclick=()=>{t.g&&(f={type:"triche",n:t.g,t0:performance.now()},t.g=0,t.msg="\u2718 D\xE9s\xE9quilibre : l'\xE9galit\xE9 est devenue fausse !",O())};p("bDiv").onclick=()=>{if(!(t.G<=1)){if(t.g>0){t.msg="Retirez d'abord les poids libres du plateau de gauche.";return}if(Math.abs(z("d")-z("g"))>.01){t.msg="La balance n'est plus en \xE9quilibre : recommencez (\u21BA).";return}t.d=t.d/t.G,t.G=1,f={type:"div",t0:performance.now()},t.msg=`\u2714 x = ${t.d} \u2014 v\xE9rifiez : ${t.a} \xD7 ${t.d} + ${t.b} = ${t.a*t.d+t.b}`,O()}};p("bNouv").onclick=()=>ee();p("bRaz").onclick=()=>{t={...t,G:t.a,g:t.b,d:t.a*t.X+t.b,msg:""},f=null,O()};var z=e=>e==="g"?t.G*t.X+t.g:t.d,F=0;function re(e,o,n,i,l=[]){let a=b.ctx;n.forEach((r,c)=>{let u=Math.floor(c/6),g=c%6,d=Math.min(6,n.length-u*6),h=e+(g-(d-1)/2)*(i+3),x=o-i/2-2-u*(i+3);a.globalAlpha=l[c]??1,r==="x"?(a.fillStyle="#3a6fd0",a.strokeStyle="#9cc0ff",a.lineWidth=1.5,a.beginPath(),a.roundRect(h-i/2,x-i/2,i,i,4),a.fill(),a.stroke(),D("x",h,x+1,E,i*.55,"center",700,"Georgia, serif")):(a.fillStyle=r.c||"#c9a23c",a.strokeStyle="#ffe199",a.lineWidth=1,a.beginPath(),a.roundRect(h-i*.36,x-i*.36,i*.72,i*.72,3),a.fill(),a.stroke(),D("1",h,x+1,"#2a1e05",i*.4,"center",800)),a.globalAlpha=1})}function C(e,o,n,i,l={}){let s=b.ctx;F+=(i-F)*.08;let a=Math.max(12,Math.min(28,e.w/34)),r=6*(a+3)+16,c=F,u=e.x+e.w/2,g=Math.min(e.w/2-r/2-10,380),d=e.y+e.h*.3;s.fillStyle="#3a3f4a",s.beginPath(),s.moveTo(u-10,d),s.lineTo(u+10,d),s.lineTo(u+34,e.y+e.h-12),s.lineTo(u-34,e.y+e.h-12),s.fill(),s.fillRect(u-70,e.y+e.h-14,140,8);let h=u-g*Math.cos(c),x=d-g*Math.sin(c),M=u+g*Math.cos(c),y=d+g*Math.sin(c);s.strokeStyle="#c9ced5",s.lineWidth=7,s.lineCap="round",s.beginPath(),s.moveTo(h,x),s.lineTo(M,y),s.stroke(),s.lineCap="butt",k(u,d,u+60*Math.sin(c),d-60*Math.cos(c),Math.abs(i)<.003?B:v,3),X(u,d,I,7);let q=Math.min(e.h*.42,150);for(let[T,L,S,te,ce]of[[h,x,o,l.alphaG,"gauche"],[M,y,n,l.alphaD,"droite"]]){let W=L+q;k(T,L,T-r/2,W,"rgba(200,205,215,.5)",1.2),k(T,L,T+r/2,W,"rgba(200,205,215,.5)",1.2),s.fillStyle="#8a8f99",s.beginPath(),s.ellipse(T,W,r/2,7,0,0,Math.PI*2),s.fill(),re(T,W-4,S,a,te||[])}return{cx:u,py:d,s:a,yBas:d+q}}var G=(e,o,n=null)=>[...Array(e).fill("x"),...Array(Math.round(o)).fill(n?{c:n}:1)];function le(e,o){let n=w(o,1.2,3.2),i=b.ctx,l=e.y+e.h*.5,s=e.x+e.w/2,a=Math.min(e.w/16,60);J(e.x+20,l,e.x+e.w-20,l,j,1.6);for(let d=-7;d<=7;d++){let h=s+d*a;h<e.x+24||h>e.x+e.w-26||(k(h,l-6,h,l+6,j,1.2),D(String(d).replace("-","\u2212"),h,l+20,d?j:E,12,"center",d?500:700))}let r=d=>s+d*(1-2*n)*a,c=2,u=5;for(let[d,h,x]of[[c,B,-1],[u,V,1]]){let M=r(d),y=Math.sin(Math.PI*n)*40*x;X(M,l+y,h,8),U(N(d*(1-2*n),n>0&&n<1?1:0),M,l+y+(x>0?26:-26),h,13)}let g=n<.5?"2 < 5":"\u22122 > \u22125";return U(n<.02?"a = 2 < b = 5":n>.98?"apr\xE8s \xD7 (\u22121) :  \u22122 > \u22125  l'ordre est retourn\xE9":"\xD7 (\u22121) \u2026",s,e.y+e.h*.22,n>.98?v:I,15),g}Y(e=>{let o=m.etape,n=Q();if(Z(n),o===3){le(n,e),$(`<div class="eq">2 < 5 &nbsp;\u27F9&nbsp; \u22122 <span style="color:${v}">></span> \u22125</div><div class="sous">\u22122x < 6 \u27FA x <b style="color:${v}">></b> \u22123 : on divise par \u22122, le sens de l'in\xE9galit\xE9 change</div>`);return}if(o===0){let d=w(e,4,5)*(1-w(e,8.5,9.5)),h=5*(1-d),x=[...Array(3).fill(1),...Array(5).fill(0).map((y,q)=>q<Math.round(h)?1:.15)],M=15+h-20;C(n,G(3,5),G(0,20),Math.max(-.25,Math.min(.25,-M*.04)),{alphaG:x}),$(d>.5?`<div class="eq" style="color:${v}">3x \u2260 20 &nbsp;\u2718</div><div class="sous">5 poids retir\xE9s \xE0 gauche seulement : la balance penche</div>`:'<div class="eq">3x + 5 = 20</div><div class="sous">les deux plateaux ont la m\xEAme masse</div>');return}if(o===1){let d=w(e,1,2.2),h=x=>[...Array(x).fill(0)].map((M,y)=>y<5?1-d*.92:1);C(n,G(3,5),G(0,20,null),0,{alphaG:[1,1,1,...h(5)],alphaD:h(20)}),$(`<div class="eq">3x + 5 <span style="color:${v}">\u2212 5</span> = 20 <span style="color:${v}">\u2212 5</span> &nbsp;\u27FA&nbsp; 3x = 15</div><div class="sous">m\xEAme op\xE9ration sur les deux membres : l'\xE9quilibre est conserv\xE9</div>`);return}if(o===2){let d=w(e,1,2),h=w(e,2.6,3.6),x=["#c9a23c","#4fa36e","#b85a8e"],M=["x","x","x"],y=Array(15).fill(0).map((L,S)=>({c:d>.5?x[Math.floor(S/5)]:"#c9a23c"})),q=[1,1-h*.9,1-h*.9],T=y.map((L,S)=>S<5?1:1-h*.9);C(n,M,y,0,{alphaG:q,alphaD:T}),$(`<div class="eq">3x = 15 &nbsp;\u27FA&nbsp; <span style="color:${v}">3x \xF7 3</span> = <span style="color:${v}">15 \xF7 3</span> &nbsp;\u27FA&nbsp; x = 5</div><div class="sous">on garde une part sur trois de chaque plateau</div>`);return}let i=[],l=[],s=t.g,a=t.d,r=t.G;if(f&&f.type!=="div"){let d=w((performance.now()-f.t0)/1e3,0,.8);s=f.n*(1-d)>.5?f.n:0,i=[...Array(r).fill(1),...Array(f.n).fill(1-d)],f.type==="moins"&&(a=t.d+f.n,l=Array(a).fill(1).map((h,x)=>x>=t.d?1-d:1)),d>=1&&(f=null,s=t.g,a=t.d,i=[],l=[])}let c=r*t.X+(f&&f.type==="triche",0)+t.g-t.d;C(n,G(r,s),G(0,a),Math.max(-.25,Math.min(.25,-c*.03)),{alphaG:i,alphaD:l});let u=`${r>1?r:""}x${t.g?" + "+t.g:""}`,g=Math.abs(c)<.01;$(`<div class="eq" style="color:${g?E:v}">${u} ${g?"=":"\u2260"} ${t.d}</div><div class="sous">${t.msg||`\xE9quation de d\xE9part : ${t.a}x + ${t.b} = ${t.a*t.X+t.b}`}</div>`)});se(0);})();
+</script>
+</body>
+</html>

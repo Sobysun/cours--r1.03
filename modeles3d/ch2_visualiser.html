@@ -11,12 +11,12 @@
     :root { --fond: #121419; --texte: #f3f1ea; --doux: #9aa0aa; --or: #e8c35a; --barre: #181b21; --bord: #2c3039; --bouton: #1f232b;
             --ombre: 0 8px 22px rgba(0,0,0,.5); --carte: #181b21; } }
   html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: "Segoe UI", system-ui, sans-serif; overflow: hidden; }
-  #accueil { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; }
+  #accueil { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; }
   .chapitre { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--doux); }
   h1 { margin: 0; font: 600 clamp(22px, 4vw, 30px) Georgia, serif; text-align: center; }
   h1 b { color: var(--or); font-weight: 600; }
   .consigne { color: var(--doux); font-size: 14px; margin: 2px 0 22px; text-align: center; }
-  #apps { display: flex; gap: clamp(14px, 4vw, 44px); justify-content: center; max-width: 100%; overflow-x: auto; padding: 6px 4px 14px; }
+  #apps { display: flex; flex-wrap: wrap; gap: clamp(14px, 3.4vw, 40px) clamp(14px, 4vw, 44px); justify-content: center; max-width: min(100%, 980px); padding: 6px 4px 14px; }
   .app { display: flex; flex-direction: column; align-items: center; gap: 8px; width: clamp(78px, 19vw, 130px); background: none; border: 0; color: inherit; cursor: pointer; padding: 0; font: inherit; }
   .icone { width: clamp(64px, 16vw, 104px); aspect-ratio: 1; border-radius: 24%; display: grid; place-items: center; box-shadow: var(--ombre), inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.08);
            transition: transform .15s ease, box-shadow .15s ease; }
@@ -54,7 +54,7 @@
 <script>
 // Pour ajouter une application : une ligne de plus dans ce tableau (fichier dans le même dossier).
 let V = '18';     // version de secours ; la vraie est lue dans version.json (jamais mis en cache)
-const HUB='5';   // version de cette page d'accueil
+const HUB='6';   // version de cette page d'accueil
 // Ouvert depuis le tableau de bord : c'est le tableau qui gère le plein écran (pas de bouton ici, et on n'en sort jamais).
 const DANS_TABLEAU = new URLSearchParams(location.search).get('dans') === 'tableau';
 if (DANS_TABLEAU) document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('barre'); if (b) b.style.display = 'none'; });
