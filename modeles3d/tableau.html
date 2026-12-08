@@ -146,6 +146,8 @@
   @keyframes glisseG { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes glisseD { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
   #page { touch-action: pan-y; }
+  /* Grands écrans d'ordinateur : tout le tableau est agrandi pour remplir l'écran */
+  #page > header, #page > main { zoom: var(--z, 1); }
   .gl { display: none; } body.tactile .gl { display: inline; }
 </style>
 </head>
@@ -297,7 +299,7 @@ document.getElementById('tuiles').addEventListener('click', e => {
   cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true; cadre.src = ch.hub + '?dans=tableau';
   vueHub.appendChild(cadre); page.style.display = 'none'; vueHub.style.display = 'flex'; signalerHauteur();
 });
-function fermerHub() { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; signalerHauteur(); }
+function fermerHub() { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = 'block'; egaliserBientot(); signalerHauteur(); }
 document.getElementById('retour').onclick = () => { if (cadre && cadre.contentWindow) cadre.contentWindow.postMessage({ r103: 'retour' }, '*'); else fermerHub(); };
 let titreChapitreHub = '';
 window.addEventListener('message', ev => {
@@ -439,7 +441,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '39';
+const TB = '40';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
@@ -457,9 +459,20 @@ afficher(Math.max(0, CHAP.findIndex(ch => ch.n === dem)));
 // Même hauteur pour tous les onglets : le bloc reste centré au même endroit, le titre ne bouge plus d'un chapitre à l'autre.
 function egaliser() {
   const m = document.querySelector('main'), garde = chCourant; if (!m || page.style.display === 'none') return;
-  m.style.minHeight = ''; let h = 0;
+  document.documentElement.style.setProperty('--z', '1'); m.style.minHeight = ''; let h = 0;
   for (let i = 0; i <= CHAP.length; i++) { afficher(i); h = Math.max(h, Math.ceil(m.getBoundingClientRect().height)); }
   afficher(garde); m.style.minHeight = h + 'px';
+  ajusterEchelle();
+}
+// Sur ordinateur, on agrandit le tableau à la taille de l'écran (jusqu'à ×2,4), sans jamais le réduire.
+const zoomActuel = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1;
+function ajusterEchelle() {
+  const R = document.documentElement.style; R.setProperty('--z', '1');
+  if (tactile || page.style.display === 'none') return;
+  const hd = page.querySelector(':scope > header'), m = page.querySelector(':scope > main');
+  const hauteur = hd.getBoundingClientRect().height + m.getBoundingClientRect().height;
+  const z = Math.min((innerWidth - 40) / 1000, (innerHeight - 24) / hauteur, 2.4);
+  if (z > 1.05) R.setProperty('--z', z.toFixed(3));
 }
 let tEg; const egaliserBientot = () => { clearTimeout(tEg); tEg = setTimeout(egaliser, 150); };
 egaliser(); addEventListener('resize', egaliserBientot); document.addEventListener('fullscreenchange', egaliserBientot);
@@ -467,7 +480,7 @@ if (document.fonts) document.fonts.ready.then(egaliserBientot);
 document.getElementById('ouverture').addEventListener('click', egaliserBientot);
 if (window.ResizeObserver) { let lg = 0; new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w !== lg) { lg = w; egaliserBientot(); } }).observe(page); }
 // Filet de sécurité : si un onglet s'avère plus haut que prévu, la hauteur commune ne fait que grandir (jamais de saut vers le haut).
-const afficher0 = afficher; afficher = i => { afficher0(i); const m = document.querySelector('main'); if (m && m.style.minHeight) { const h = Math.ceil(m.getBoundingClientRect().height); if (h > parseFloat(m.style.minHeight)) m.style.minHeight = h + 'px'; } };
+const afficher0 = afficher; afficher = i => { afficher0(i); const m = document.querySelector('main'); if (m && m.style.minHeight) { const h = Math.ceil(m.getBoundingClientRect().height / zoomActuel()); if (h > parseFloat(m.style.minHeight)) m.style.minHeight = h + 'px'; } };
 </script>
 </body>
 </html>
