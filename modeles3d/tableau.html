@@ -187,7 +187,7 @@
 // ------------------------------------------------------------------------------------------------
 const U = 'https://updago.univ-poitiers.fr';
 const COURS = {
-  test: { dossier: 463554, regles: 149420, points: 149422, defis: { I: 149412 } },
+  test: { dossier: 463554, regles: 149420, points: 149422, defis: { I: 149412, II: 150523, III: 150524, IV: 150525, V: 150526 } },
 };
 const CHAP = [
   { n: 'I', nom: 'Outils scientifiques', hub: 'ch1_visualiser.html', suffixe: 'Outils_scientifiques',
@@ -197,16 +197,20 @@ const CHAP = [
     annexes: [['Calcul littéral', 'Calcul_litteral'], ['Fractions', 'Fractions'], ['Puissances', 'Puissances'], ['Proportionnalité', 'Proportionnalite'],
               ['Inéquations', 'Inequations'], ['Valeur absolue', 'Valeur_absolue'], ['Grandeurs et unités', 'Grandeurs_unites']] },
   { n: 'II', nom: 'Géométrie et analyse', hub: 'ch2_visualiser.html', suffixe: 'Geometrie_et_analyse', video: 'R103_Ch2_Geometrie_analyse_720p.mp4', videoGithub: '../videos/R103_Ch2_720p.mp4',
+    badge: '../badges/ch2_antenne.png', nomBadge: "Pointeur d'antenne",
     resume: "<b>Objectifs :</b> se repérer dans le plan et dans l'espace, résoudre un triangle, projeter et décomposer un vecteur, calculer un moment, un travail et une puissance.<br><b>Prérequis :</b> chapitre I (calcul algébrique, équations).",
     annexes: [['Coordonnées', 'Coordonnees'], ['Droites', 'Droites'], ['Trigonométrie', 'Trigonometrie'], ['Vecteurs', 'Vecteurs'], ['Produit scalaire', 'Produit_scalaire']] },
   { n: 'III', nom: 'Fonctions', hub: 'ch3_visualiser.html', suffixe: 'Fonctions', video: 'R103_Ch3_Fonctions_720p.mp4', videoGithub: '../videos/R103_Ch3_720p.mp4',
+    badge: '../badges/ch3_ombre.png', nomBadge: "Gardien de l'ombre",
     resume: "<b>Objectifs :</b> lire et tracer une courbe, étudier une fonction, choisir et ajuster un modèle de fonction à partir de données, résoudre un problème d'optimisation simple.<br><b>Prérequis :</b> chapitres I et II.",
     annexes: [['Généralités sur les fonctions', 'Generalites'], ['Fonctions affines', 'Fonctions_affines'], ['Fonctions puissances', 'Fonctions_puissances']] },
   { n: 'IV', nom: 'Dérivation', hub: 'ch4_visualiser.html', suffixe: 'Derivation', video: 'R103_Ch4_Derivation_720p.mp4', videoGithub: '../videos/R103_Ch4_720p.mp4',
+    badge: '../badges/ch4_poussee.png', nomBadge: 'Pilote de la poussée',
     resume: "<b>Objectifs :</b> calculer une dérivée, en déduire les variations d'une fonction, approcher une valeur, résoudre un problème d'optimisation issu d'une situation technique.<br><b>Prérequis :</b> chapitre III (fonctions usuelles, sens de variation).",
     annexes: [['Taux de variation et nombre dérivé', 'Taux_et_nombre_derive'], ['Calcul de dérivées', 'Calcul_de_derivees'], ['Tangente et approximation', 'Tangente_approximation'],
               ['Variations et convexité', 'Variations_convexite'], ['Optimisation', 'Optimisation']] },
   { n: 'V', nom: 'Probabilités et statistiques', hub: 'ch5_visualiser.html', suffixe: 'Probabilites_Statistiques', video: 'R103_Ch5_Probabilites_Statistiques_720p.mp4', videoGithub: '../videos/R103_Ch5_720p.mp4',
+    badge: '../badges/ch5_donnees.png', nomBadge: 'Analyste des données',
     resume: "<b>Objectifs :</b> résumer et représenter une série de données, calculer des probabilités dans une situation industrielle, ajuster un modèle sur des mesures et en évaluer la qualité.<br><b>Prérequis :</b> chapitres I et III (calcul algébrique, fonctions affines et exponentielles).",
     annexes: [['Statistique descriptive', 'Statistique_descriptive'], ['Représentations graphiques', 'Representations_graphiques'], ['Dénombrement et variables aléatoires', 'Denombrement_variables_aleatoires'],
               ['Probabilités conditionnelles et fiabilité', 'Probabilites_conditionnelles_fiabilite'], ['Régression linéaire', 'Regression_lineaire']] },
@@ -431,7 +435,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '37';
+const TB = '38';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent

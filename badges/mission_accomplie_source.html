@@ -1,0 +1,27 @@
+<html><body style="margin:0;background:transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+<defs>
+ <radialGradient id="ciel" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#1f2a4d"/><stop offset="1" stop-color="#0a0e1c"/></radialGradient>
+ <linearGradient id="or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a1"/><stop offset=".5" stop-color="#e8b93a"/><stop offset="1" stop-color="#9c6a10"/></linearGradient>
+ <radialGradient id="mars" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#ffb07a"/><stop offset=".55" stop-color="#d0542a"/><stop offset="1" stop-color="#6e1f0e"/></radialGradient>
+ <radialGradient id="terre" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#9fd4ff"/><stop offset=".55" stop-color="#2f78d6"/><stop offset="1" stop-color="#0d2a5c"/></radialGradient>
+ <linearGradient id="flamme" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffab2e"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></linearGradient>
+ <path id="arcH" d="M110 300 A190 190 0 0 1 490 300"/>
+ <path id="arcB" d="M128 318 A172 172 0 0 0 472 318"/>
+</defs>
+<circle cx="300" cy="300" r="282" fill="url(#or)"/>
+<circle cx="300" cy="300" r="262" fill="#3a2a08" opacity=".35"/>
+<circle cx="300" cy="300" r="252" fill="url(#ciel)" stroke="#ffe7a1" stroke-width="4"/>
+<g fill="#fff" opacity=".85"><circle cx="190" cy="210" r="2"/><circle cx="420" cy="190" r="2.5"/><circle cx="380" cy="420" r="1.8"/><circle cx="215" cy="400" r="1.6"/><circle cx="330" cy="170" r="1.5"/><circle cx="455" cy="330" r="1.7"/><circle cx="160" cy="320" r="1.5"/></g>
+
+<circle cx="190" cy="340" r="44" fill="url(#terre)"/>
+<circle cx="410" cy="330" r="38" fill="url(#mars)"/>
+<path d="M232 318 Q300 230 374 306" fill="none" stroke="#ffd36b" stroke-width="3.5" stroke-dasharray="10 8"/>
+<g transform="translate(300 270) rotate(12) scale(0.9)">
+  <rect x="-34" y="-9" width="24" height="18" fill="#5aa0ff" stroke="#cfe3ff" stroke-width="2"/>
+  <rect x="10" y="-9" width="24" height="18" fill="#5aa0ff" stroke="#cfe3ff" stroke-width="2"/>
+  <rect x="-10" y="-13" width="20" height="26" rx="3" fill="#e9edf3" stroke="#fff" stroke-width="2"/></g>
+<polygon points="300.0,174.0 308.2,196.7 332.3,197.5 313.3,212.3 320.0,235.5 300.0,222.0 280.0,235.5 286.7,212.3 267.7,197.5 291.8,196.7" fill="#ffd36b" stroke="#fff3b0" stroke-width="2"/>
+<text font-family="Georgia, serif" font-weight="700" font-size="34" fill="#ffe7a1" letter-spacing="3"><textPath href="#arcH" startOffset="50%" text-anchor="middle">MISSION ACCOMPLIE</textPath></text>
+<text font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="24" fill="#ffe7a1" letter-spacing="4"><textPath href="#arcB" startOffset="50%" text-anchor="middle">R1.03 · CINQ DÉFIS RÉUSSIS</textPath></text>
+</svg></body></html>
