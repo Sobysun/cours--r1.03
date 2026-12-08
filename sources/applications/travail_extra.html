@@ -1,0 +1,13 @@
+  <div id="jouer" class="reglages" style="display:none">
+    <label>F <input id="iF" type="range" min="50" max="400" step="10" value="200"><span id="vF">200 N</span></label>
+    <label>α <input id="iA" type="range" min="0" max="180" step="5" value="30"><span id="vA">30°</span></label>
+    <label>d <input id="iD" type="range" min="1" max="6" step="0.5" value="5"><span id="vD">5,0 m</span></label>
+    <button id="tirer">▶ Tirer</button>
+  </div>
+  <div id="equation"></div>
+  <div id="retenir"></div>
+  <style>
+    #retenir { position: fixed; right: 14px; top: 150px; width: 340px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; max-height: calc(100vh - 380px); overflow-y: auto; }
+    .reglages button#tirer { border-color: #e8c35a; color: #e8c35a; }
+  
+  </style>

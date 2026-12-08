@@ -1,0 +1,188 @@
+{
+ "ch1": {
+  "libelle": "Chapitre I — Outils scientifiques",
+  "apps": [
+   {
+    "nom": "Du m³ au cm³",
+    "section": "I.1 · Unités et conversions",
+    "fichier": "ch1_metre_cube.html",
+    "fond": "linear-gradient(145deg,#2f6fd6,#163a7a)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke-linejoin=\"round\"> <path d=\"M32 8 54 20 54 44 32 56 10 44 10 20Z\" fill=\"rgba(255,255,255,.12)\" stroke=\"#fff\" stroke-width=\"2.5\"/> <path d=\"M10 20 32 32 54 20M32 32V56\" stroke=\"#fff\" stroke-width=\"2.5\"/> <path d=\"M17.3 24v24M24.7 28v24M39.3 28v24M46.7 24v24M10 28l22 12 22-12M10 36l22 12 22-12\" stroke=\"rgba(255,255,255,.45)\" stroke-width=\"1.2\"/> <path d=\"M17.3 16 39.3 28M24.7 12 46.7 24M24.7 28 46.7 16M17.3 24 39.3 12\" stroke=\"rgba(255,255,255,.45)\" stroke-width=\"1.2\"/></svg>"
+   },
+   {
+    "nom": "Puissances de dix",
+    "section": "I.2 · Ordres de grandeur",
+    "fichier": "ch1_puissances_de_dix.html",
+    "fond": "linear-gradient(145deg,#d9a21b,#7a5408)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <circle cx=\"27\" cy=\"27\" r=\"16\" fill=\"rgba(255,255,255,.15)\" stroke=\"#fff\" stroke-width=\"4\"/> <path d=\"M39 39 54 54\" stroke=\"#fff\" stroke-width=\"7\" stroke-linecap=\"round\"/> <text x=\"27\" y=\"32.5\" text-anchor=\"middle\" fill=\"#fff\" font-family=\"Georgia,serif\" font-size=\"14\" font-weight=\"700\">10<tspan dy=\"-6\" font-size=\"9\">n</tspan></text></svg>"
+   },
+   {
+    "nom": "Le cube (a + b)³",
+    "section": "I.3 · Calcul littéral",
+    "fichier": "ch1_a_plus_b_cube.html",
+    "fond": "linear-gradient(145deg,#2a2f3a,#14161c)",
+    "svg": "<svg viewBox=\"0 0 64 64\" stroke=\"#0b0c10\" stroke-width=\"1.2\" stroke-linejoin=\"round\"> <path d=\"M8 30 24 22 40 30 24 38Z\" fill=\"#7fb0ff\"/><path d=\"M8 30V50L24 58V38Z\" fill=\"#2b6fd6\"/><path d=\"M24 38V58L40 50V30Z\" fill=\"#1d4f9e\"/> <path d=\"M42 24 52 19 62 24 52 29Z\" fill=\"#ffd36b\"/><path d=\"M42 24V36L52 41V29Z\" fill=\"#f0b429\"/><path d=\"M52 29V41L62 36V24Z\" fill=\"#b88512\"/> <path d=\"M30 12 40 7 50 12 40 17Z\" fill=\"#7ad6a3\"/><path d=\"M30 12V22L40 27V17Z\" fill=\"#2fae6a\"/><path d=\"M40 17V27L50 22V12Z\" fill=\"#1f7a49\"/> <path d=\"M44 46 52 42 60 46 52 50Z\" fill=\"#ffb27a\"/><path d=\"M44 46V56L52 60V50Z\" fill=\"#e8823a\"/><path d=\"M52 50V60L60 56V46Z\" fill=\"#a95a22\"/></svg>"
+   },
+   {
+    "nom": "Le pendule",
+    "section": "I.4 · Analyse dimensionnelle",
+    "fichier": "ch1_pendule.html",
+    "fond": "linear-gradient(145deg,#6b4fb8,#2e1f5e)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M14 8H50\" stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\"/> <path d=\"M18 50 A 40 40 0 0 0 46 50\" stroke=\"#ffd36b\" stroke-width=\"2\" stroke-dasharray=\"3 3\"/> <path d=\"M32 9 42 50\" stroke=\"#fff\" stroke-width=\"2\"/> <circle cx=\"42.5\" cy=\"51\" r=\"7\" fill=\"#e8e8ee\"/><circle cx=\"40\" cy=\"48.5\" r=\"2.2\" fill=\"#fff\"/></svg>"
+   },
+   {
+    "nom": "La balance",
+    "section": "I.4 · Équations et inéquations",
+    "fichier": "ch1_balance.html",
+    "fond": "linear-gradient(145deg,#2f8f6a,#0f3325)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><path d=\"M32 14V52M22 54H42\" stroke=\"#e6e9ed\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M10 20 54 16\" stroke=\"#ffd36b\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"18\" r=\"3.5\" fill=\"#ffd36b\"/><path d=\"M10 20 4 36M10 20 16 36M54 16 48 32M54 16 60 32\" stroke=\"rgba(255,255,255,.6)\" stroke-width=\"1.2\"/><path d=\"M3 36H17M47 32H61\" stroke=\"#e6e9ed\" stroke-width=\"3\" stroke-linecap=\"round\"/><rect x=\"6\" y=\"27\" width=\"7.5\" height=\"7.5\" rx=\"1.5\" fill=\"#6fa3ff\"/><rect x=\"50.5\" y=\"24.5\" width=\"6\" height=\"6\" rx=\"1.5\" fill=\"#c9a23c\"/></svg>"
+   }
+  ]
+ },
+ "ch2": {
+  "libelle": "Chapitre II — Géométrie et analyse",
+  "apps": [
+   {
+    "nom": "Programmer une découpe",
+    "section": "II.1 · Repères et coordonnées",
+    "fichier": "ch2_coordonnees.html",
+    "fond": "linear-gradient(145deg,#1f8a5a,#0e3d28)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M8 56H58M8 56V6\" stroke=\"#fff\" stroke-width=\"2.5\"/><path d=\"M58 56l-6-3v6zM8 6l-3 6h6z\" fill=\"#fff\"/> <path d=\"M14 46H24Q30 46 31 40H44Q45 46 51 46\" stroke=\"rgba(255,255,255,.55)\" stroke-width=\"2\"/> <path d=\"M38 22V56M8 22H38\" stroke=\"#ffd36b\" stroke-width=\"1.8\" stroke-dasharray=\"3 3\"/><circle cx=\"38\" cy=\"22\" r=\"5\" fill=\"#ffd36b\"/></svg>"
+   },
+   {
+    "nom": "Le cercle trigonométrique",
+    "section": "II.3 · Trigonométrie",
+    "fichier": "ch2_cercle_trigo.html",
+    "fond": "linear-gradient(145deg,#2a2f3a,#14161c)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M4 32H60M32 4V60\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\"1.5\"/> <circle cx=\"32\" cy=\"32\" r=\"22\" stroke=\"#fff\" stroke-width=\"2.5\"/> <path d=\"M32 32 47.6 16.4\" stroke=\"#fff\" stroke-width=\"2.5\"/> <path d=\"M32 32H47.6\" stroke=\"#4d9bff\" stroke-width=\"4\"/><path d=\"M32 32V16.4\" stroke=\"#ff9a3c\" stroke-width=\"4\"/> <circle cx=\"47.6\" cy=\"16.4\" r=\"3.5\" fill=\"#fff\"/><path d=\"M40 32A8 8 0 0 0 37.7 26.3\" stroke=\"#e8c35a\" stroke-width=\"2\"/></svg>"
+   },
+   {
+    "nom": "Les forces sont des vecteurs",
+    "section": "II.4 · Vecteurs",
+    "fichier": "ch2_forces.html",
+    "fond": "linear-gradient(145deg,#b8461f,#5a1c0a)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M32 6V16\" stroke=\"#fff\" stroke-width=\"2.5\"/><path d=\"M32 16c-6 0-8 6-4 10\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/> <path d=\"M32 28 12 52M32 28 52 50M32 28V54\" stroke=\"rgba(255,255,255,.45)\" stroke-width=\"1.6\" stroke-dasharray=\"2 2\"/> <path d=\"M32 28 18 45\" stroke=\"#ffd36b\" stroke-width=\"3.2\"/><path d=\"M14 50l2-8 6 4z\" fill=\"#ffd36b\"/> <path d=\"M32 28V10\" stroke=\"#ff9a6a\" stroke-width=\"2.4\"/></svg>"
+   },
+   {
+    "nom": "Le travail d\\'une force",
+    "section": "II.5 · Produit scalaire",
+    "fichier": "ch2_travail.html",
+    "fond": "linear-gradient(145deg,#2a6fb0,#123459)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M4 50H60\" stroke=\"rgba(255,255,255,.5)\" stroke-width=\"2\"/> <rect x=\"10\" y=\"30\" width=\"18\" height=\"16\" rx=\"2\" fill=\"#e04a3a\"/><circle cx=\"14\" cy=\"48\" r=\"2.5\" fill=\"#fff\"/><circle cx=\"24\" cy=\"48\" r=\"2.5\" fill=\"#fff\"/> <path d=\"M28 38 52 18\" stroke=\"#ff9a3c\" stroke-width=\"3\"/><path d=\"M54 16l-8 1 4 5z\" fill=\"#ff9a3c\"/> <path d=\"M28 38H50\" stroke=\"#5fd38d\" stroke-width=\"3\"/><path d=\"M52 38l-6-3v6z\" fill=\"#5fd38d\"/> <path d=\"M46 20V38\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-dasharray=\"2 2\"/></svg>"
+   }
+  ]
+ },
+ "ch3": {
+  "libelle": "Chapitre III — Fonctions",
+  "apps": [
+   {
+    "nom": "Du tableau à la courbe",
+    "section": "III.1 · Notion de fonction",
+    "fichier": "ch3_ressort.html",
+    "fond": "linear-gradient(145deg,#8a6a1f,#3d2c0a)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M6 6H30\" stroke=\"#fff\" stroke-width=\"3\"/> <path d=\"M18 6V11L11 14 25 18 11 22 25 26 11 30 25 34 18 37V41\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/> <rect x=\"11\" y=\"42\" width=\"14\" height=\"5\" rx=\"1.5\" fill=\"#ffd36b\"/><rect x=\"11\" y=\"48\" width=\"14\" height=\"5\" rx=\"1.5\" fill=\"#ffd36b\"/> <path d=\"M34 58H60M34 58V30\" stroke=\"rgba(255,255,255,.6)\" stroke-width=\"1.8\"/> <path d=\"M34 58 58 34\" stroke=\"#ffd36b\" stroke-width=\"2.5\"/> <circle cx=\"40\" cy=\"52\" r=\"2.6\" fill=\"#fff\"/><circle cx=\"46\" cy=\"46\" r=\"2.6\" fill=\"#fff\"/><circle cx=\"52\" cy=\"40\" r=\"2.6\" fill=\"#fff\"/></svg>"
+   },
+   {
+    "nom": "Transformer une courbe",
+    "section": "III.1 · Transformations de courbes",
+    "fichier": "ch3_transformations.html",
+    "fond": "linear-gradient(145deg,#6a4bc4,#21143f)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><path d=\"M6 54H60M10 58V6\" stroke=\"rgba(255,255,255,.6)\" stroke-width=\"2\"/><path d=\"M12 12C18 46 26 46 32 12\" stroke=\"rgba(255,255,255,.55)\" stroke-width=\"2.5\" stroke-dasharray=\"4 3\"/><path d=\"M30 20C36 54 44 54 50 20\" stroke=\"#ffd36b\" stroke-width=\"3\"/><path d=\"M22 40H35\" stroke=\"#5fd38d\" stroke-width=\"2.5\"/><path d=\"M40 40 34 36.5V43.5Z\" fill=\"#5fd38d\"/></svg>"
+   },
+   {
+    "nom": "Le seuil de rentabilité",
+    "section": "III.2 · Fonctions affines",
+    "fichier": "ch3_seuil.html",
+    "fond": "linear-gradient(145deg,#1f8a5a,#0e3d28)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M8 56H60M8 56V6\" stroke=\"rgba(255,255,255,.7)\" stroke-width=\"2\"/> <path d=\"M8 56 30 40 L8 30Z\" fill=\"rgba(255,74,60,.45)\"/><path d=\"M30 40 58 20 58 31Z\" fill=\"rgba(95,211,141,.45)\"/> <path d=\"M8 30 58 31\" stroke=\"#ff9a3c\" stroke-width=\"3\"/><path d=\"M8 56 58 20\" stroke=\"#5fd38d\" stroke-width=\"3\"/> <circle cx=\"31\" cy=\"39.5\" r=\"4.5\" fill=\"#ffd36b\"/></svg>"
+   },
+   {
+    "nom": "Le jet de la buse",
+    "section": "III.3 · Second degré",
+    "fichier": "ch3_jet.html",
+    "fond": "linear-gradient(145deg,#1f5fae,#0c2648)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M4 56H60\" stroke=\"rgba(255,255,255,.7)\" stroke-width=\"2\"/> <rect x=\"7\" y=\"40\" width=\"5\" height=\"16\" fill=\"#c9ced5\"/><circle cx=\"9.5\" cy=\"40\" r=\"3\" fill=\"#ffd36b\"/> <path d=\"M10 39C18 14 40 8 55 55\" stroke=\"#8cc8ff\" stroke-width=\"4.5\" stroke-linecap=\"round\"/> <path d=\"M29.5 19V56\" stroke=\"#5fd38d\" stroke-width=\"1.8\" stroke-dasharray=\"3 3\"/><circle cx=\"29.5\" cy=\"19.5\" r=\"3.6\" fill=\"#5fd38d\"/></svg>"
+   },
+   {
+    "nom": "La pièce qui refroidit",
+    "section": "III.4 · Exponentielle et logarithme",
+    "fichier": "ch3_four.html",
+    "fond": "linear-gradient(145deg,#c2410c,#4a1505)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M8 56H60M8 56V6\" stroke=\"rgba(255,255,255,.7)\" stroke-width=\"2\"/> <path d=\"M8 52H58\" stroke=\"#8cc8ff\" stroke-width=\"1.6\" stroke-dasharray=\"3 3\"/> <path d=\"M9 9C16 34 26 46 58 50\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/> <path d=\"M9 9C11 16 13 21 15 25\" stroke=\"#ffb347\" stroke-width=\"3.4\" stroke-linecap=\"round\"/> <rect x=\"34\" y=\"14\" width=\"18\" height=\"11\" rx=\"1.5\" fill=\"#ff6a1a\"/><path d=\"M34 14 38 10H56L52 14Z\" fill=\"#ffb347\"/><path d=\"M52 14 56 10V21L52 25Z\" fill=\"#b8400f\"/></svg>"
+   }
+  ]
+ },
+ "ch4": {
+  "libelle": "Chapitre IV — Dérivation",
+  "apps": [
+   {
+    "nom": "Le décollage",
+    "section": "IV.2–3 · Vitesse et accélération",
+    "fichier": "ch4_avion.html",
+    "fond": "linear-gradient(145deg,#2b5fae,#0d1f3d)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M4 52H60\" stroke=\"rgba(255,255,255,.6)\" stroke-width=\"2\"/> <path d=\"M10 44C24 43 36 38 52 26\" stroke=\"#ffd36b\" stroke-width=\"2\" stroke-dasharray=\"3 3\"/> <g transform=\"translate(34 24) rotate(-18)\"><path d=\"M-14 0H12C15 0 16 2 14 3H-12Z\" fill=\"#fff\"/><path d=\"M-2 0L-8 -9H-4L4 0Z\" fill=\"#dfe6ee\"/><path d=\"M-12 0L-15 -6H-12L-8 0Z\" fill=\"#dfe6ee\"/></g> <path d=\"M44 40H58\" stroke=\"#4d9bff\" stroke-width=\"3\"/><path d=\"M58 40L53 37V43Z\" fill=\"#4d9bff\"/></svg>"
+   },
+   {
+    "nom": "Le microscope",
+    "section": "IV.2–5 · Tangente et approximation",
+    "fichier": "ch4_microscope.html",
+    "fond": "linear-gradient(145deg,#2c6f8f,#0d2633)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><path d=\"M3 50C12 12 28 10 36 30\" stroke=\"#ffd36b\" stroke-width=\"2.5\"/><circle cx=\"15\" cy=\"25\" r=\"4\" stroke=\"#4d9bff\" stroke-width=\"2\"/><path d=\"M18 22 36 16M18 28 36 48\" stroke=\"rgba(77,155,255,.55)\" stroke-width=\"1\"/><circle cx=\"44\" cy=\"32\" r=\"17\" fill=\"#10131a\" stroke=\"#9aa3ad\" stroke-width=\"3\"/><path d=\"M33 42 55 22\" stroke=\"#ffd36b\" stroke-width=\"3\"/><path d=\"M32 43 56 21\" stroke=\"#4d9bff\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\"/></svg>"
+   },
+   {
+    "nom": "Les engrenages",
+    "section": "IV.4 · Dérivée d\\'une composée",
+    "fichier": "ch4_engrenages.html",
+    "fond": "linear-gradient(145deg,#a35a22,#3a1a08)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><circle cx=\"24\" cy=\"32\" r=\"14\" stroke=\"#6fa3ff\" stroke-width=\"7\" stroke-dasharray=\"3.6 3.7\"/><circle cx=\"24\" cy=\"32\" r=\"11\" fill=\"#3a6fd0\"/><circle cx=\"24\" cy=\"32\" r=\"3\" fill=\"#1c2129\"/><circle cx=\"46.5\" cy=\"44\" r=\"8\" stroke=\"#ffb0a8\" stroke-width=\"6\" stroke-dasharray=\"3.1 3.2\"/><circle cx=\"46.5\" cy=\"44\" r=\"6\" fill=\"#9b3b3b\"/><circle cx=\"46.5\" cy=\"44\" r=\"2\" fill=\"#1c2129\"/><text x=\"48\" y=\"20\" fill=\"#ffd36b\" font-size=\"13\" font-family=\"Georgia,serif\" font-weight=\"700\" text-anchor=\"middle\">f∘g</text></svg>"
+   },
+   {
+    "nom": "La tangente qui roule",
+    "section": "IV.5 · Dérivée et variations",
+    "fichier": "ch4_tangente.html",
+    "fond": "linear-gradient(145deg,#7a3fb0,#2a1240)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M6 54H60M8 56V6\" stroke=\"rgba(255,255,255,.6)\" stroke-width=\"2\"/> <path d=\"M10 48C16 14 26 14 32 30S48 46 58 12\" stroke=\"#ffd36b\" stroke-width=\"3\"/> <path d=\"M12 18H34\" stroke=\"#e8c35a\" stroke-width=\"2\" stroke-dasharray=\"3 3\"/> <path d=\"M33 22 51 44\" stroke=\"#ff4a3c\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"42\" cy=\"33\" r=\"4\" fill=\"#ff4a3c\"/></svg>"
+   },
+   {
+    "nom": "La boîte en tôle",
+    "section": "IV.6 · Optimisation",
+    "fichier": "ch4_boite.html",
+    "fond": "linear-gradient(145deg,#4b5563,#1c2129)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M32 20 52 30 32 40 12 30Z\" fill=\"#5d6670\"/><path d=\"M12 30V40L32 50V40Z\" fill=\"#c9ced5\"/><path d=\"M52 30V40L32 50V40Z\" fill=\"#9aa3ad\"/> <path d=\"M12 30 32 20 52 30\" stroke=\"#e6e9ed\" stroke-width=\"1.5\"/> <path d=\"M8 14C16 2 24 2 30 10\" stroke=\"#ffd36b\" stroke-width=\"2.5\"/><circle cx=\"19\" cy=\"5.5\" r=\"3\" fill=\"#5fd38d\"/></svg>"
+   }
+  ]
+ },
+ "ch5": {
+  "libelle": "Chapitre V — Probabilités et statistiques",
+  "apps": [
+   {
+    "nom": "La série de pièces",
+    "section": "V.1–3 · Statistiques",
+    "fichier": "ch5_serie.html",
+    "fond": "linear-gradient(145deg,#6d4bd1,#22154a)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M6 54H58\" stroke=\"rgba(255,255,255,.7)\" stroke-width=\"2\"/> <rect x=\"12\" y=\"44\" width=\"6\" height=\"10\" fill=\"#dfe6ee\"/><rect x=\"19\" y=\"34\" width=\"6\" height=\"20\" fill=\"#dfe6ee\"/><rect x=\"26\" y=\"20\" width=\"6\" height=\"34\" fill=\"#dfe6ee\"/><rect x=\"33\" y=\"24\" width=\"6\" height=\"30\" fill=\"#dfe6ee\"/><rect x=\"40\" y=\"38\" width=\"6\" height=\"16\" fill=\"#dfe6ee\"/><rect x=\"47\" y=\"47\" width=\"6\" height=\"7\" fill=\"#ff7a6c\"/> <path d=\"M8 52C20 50 22 14 32 14S44 50 56 52\" stroke=\"#b48cff\" stroke-width=\"2.5\"/><path d=\"M32 10V54\" stroke=\"#ffd36b\" stroke-width=\"2\"/></svg>"
+   },
+   {
+    "nom": "La capabilité machine",
+    "section": "V.2 · Contrôle qualité",
+    "fichier": "ch5_capabilite.html",
+    "fond": "linear-gradient(145deg,#2f7d4f,#0e2a19)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><path d=\"M4 52H60\" stroke=\"rgba(255,255,255,.6)\" stroke-width=\"2\"/><path d=\"M16 12V52M48 12V52\" stroke=\"#5fd38d\" stroke-width=\"2.5\"/><path d=\"M16 52V45C12 49 9 50.5 5 51.2V52Z M48 52V45C52 49 55 50.5 59 51.2V52Z\" fill=\"#ff4a3c\"/><path d=\"M5 51.2C16 50 22 14 32 14S48 50 59 51.2\" stroke=\"#ffd36b\" stroke-width=\"3\"/></svg>"
+   },
+   {
+    "nom": "D'où vient le défaut ?",
+    "section": "V.4–5 · Probabilités",
+    "fichier": "ch5_bayes.html",
+    "fond": "linear-gradient(145deg,#b4232a,#3d0c10)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M10 32C20 32 18 16 28 16M10 32C20 32 18 48 28 48\" stroke=\"#fff\" stroke-width=\"3\"/> <path d=\"M34 16C42 16 40 8 50 8M34 16C42 16 40 24 50 24M34 48C42 48 40 40 50 40M34 48C42 48 40 56 50 56\" stroke=\"rgba(255,255,255,.6)\" stroke-width=\"2\"/> <circle cx=\"10\" cy=\"32\" r=\"4\" fill=\"#ffd36b\"/><circle cx=\"30\" cy=\"16\" r=\"4\" fill=\"#ff8a3c\"/><circle cx=\"30\" cy=\"48\" r=\"4\" fill=\"#4d9bff\"/> <circle cx=\"53\" cy=\"8\" r=\"3.5\" fill=\"#ff4a3c\"/><circle cx=\"53\" cy=\"40\" r=\"3.5\" fill=\"#ff4a3c\"/></svg>"
+   },
+   {
+    "nom": "La droite des moindres carrés",
+    "section": "V.6 · Régression",
+    "fichier": "ch5_regression.html",
+    "fond": "linear-gradient(145deg,#1f9d6b,#0c3a28)",
+    "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M8 56V8M8 56H58\" stroke=\"rgba(255,255,255,.7)\" stroke-width=\"2\"/> <rect x=\"15\" y=\"40\" width=\"7\" height=\"7\" fill=\"rgba(255,255,255,.25)\" stroke=\"#fff\" stroke-width=\"1\"/><rect x=\"38\" y=\"20\" width=\"8\" height=\"8\" fill=\"rgba(255,255,255,.25)\" stroke=\"#fff\" stroke-width=\"1\"/> <path d=\"M10 50L56 14\" stroke=\"#5fd38d\" stroke-width=\"3\"/> <circle cx=\"15\" cy=\"40\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"26\" cy=\"38\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"38\" cy=\"28\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"50\" cy=\"20\" r=\"3.5\" fill=\"#fff\"/> <path d=\"M33 26L37 30L33 34L29 30Z\" fill=\"#ffd36b\"/></svg>"
+   }
+  ]
+ }
+}

@@ -1,0 +1,36 @@
+  <div id="jouer" class="reglages" style="display:none">
+    <button id="effacer">Effacer</button>
+    <button id="couper">✂ Découper</button>
+  </div>
+  <div id="tableau"></div>
+  <div id="equation" style="display:none"></div>
+  <div id="retenir"></div>
+  <style>
+    #tableau { position: fixed; font: 15px ui-monospace, "Cascadia Mono", Consolas, monospace; background: linear-gradient(180deg,#0d1512,#0a0f0d); border: 1px solid #23412f; box-shadow: 0 0 0 1px #0a0f0d, 0 10px 30px rgba(0,0,0,.5), inset 0 0 24px rgba(95,211,141,.06); border-radius: 10px; padding: 8px 10px 10px; min-width: 250px; color: #cfe9d9; }
+    #tableau .titre { font: 600 11.5px 'Segoe UI', system-ui, sans-serif; letter-spacing: .14em; color: #5fd38d; padding: 2px 4px 6px; border-bottom: 1px solid #1d3326; margin-bottom: 4px; }
+    #tableau table { border-collapse: collapse; width: 100%; }
+    #tableau th { color: #e8c35a; font-weight: 600; padding: 3px 10px; text-align: right; font-size: 13px; }
+    #tableau th:first-child, #tableau td:first-child { text-align: left; }
+    #tableau td { padding: 3px 10px; text-align: right; font-variant-numeric: tabular-nums; transition: background .3s, color .3s; }
+    #tableau td:first-child { color: #e8c35a; }
+    #tableau tr.nouvelle td { animation: entre .5s ease-out; }
+    @keyframes entre { from { opacity: 0; transform: translateX(-8px); background: rgba(95,211,141,.25); } to { opacity: 1; transform: none; } }
+    #tableau tr.active td { background: rgba(232,195,90,.18); color: #fff; }
+    #tableau tr.active td:first-child { box-shadow: inset 3px 0 0 #e8c35a; }
+    #tableau td.change { color: #5fd38d; font-weight: 700; }
+    #tableau input { width: 58px; font: inherit; text-align: right; background: #07100b; color: #e9f5ee; border: 1px solid #23412f; border-radius: 5px; padding: 2px 5px; }
+    #tableau .vide, #tableau .fin { color: #8fb9a0; text-align: center !important; font-family: 'Segoe UI', system-ui, sans-serif; padding: 8px; }
+    #tableau .fin { color: #5fd38d; font-weight: 600; }
+    #equation { position: fixed; transform: translateX(-50%); text-align: center; background: rgba(11,12,16,.86); border: 1px solid rgba(95,211,141,.5); border-radius: 12px; padding: 8px 22px 9px; white-space: nowrap; }
+    #equation .eq { display: inline-block; font: 600 26px Georgia, serif; margin: 0 14px; color: #f3f1ea; }
+    #equation .eq.gris { color: #6e737d; }
+    #equation .vive { color: #5fd38d; display: inline-block; min-width: 1.3em; text-align: left; font-variant-numeric: tabular-nums; }
+    #retenir { position: fixed; right: 14px; max-width: 420px; overflow-y: auto; font: 14px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; }
+    #retenir .rnote.neuve { color: #f3f1ea; border-left-color: #e8c35a; animation: entre .6s ease-out; }
+    @media (max-aspect-ratio: 1/1) {
+      #tableau { transform: translateX(-50%); font-size: 13px; min-width: 210px; padding: 5px 8px 7px; } #tableau td, #tableau th { padding: 2px 8px; }
+      #equation { padding: 5px 12px; } #equation .eq { font-size: 19px; margin: 0 6px; } #equation .sous { font-size: 12px; }
+      #retenir { top: 34px; right: 8px; left: auto !important; max-width: 70vw; font-size: 12.5px; padding: 4px 9px; cursor: pointer; z-index: 3; }
+    }
+  
+  </style>

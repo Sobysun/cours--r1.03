@@ -1,0 +1,31 @@
+  <div id="jouer" class="reglages" style="display:none">
+    <label>accroche du brin 1 <input id="iPhi" type="range" min="150" max="280" step="1" value="217"><span id="vPhi">217°</span></label>
+    <label>hauteur O → plaque <input id="iH" type="range" min="0.35" max="2" step="0.05" value="1.2"><span id="vH">1,20 m</span></label>
+  </div>
+  <div id="equation" style="display:none"></div>
+  <div id="tableau" style="display:none"></div>
+  <div id="retenir"></div>
+  <style>
+    #equation { position: fixed; left: 50%; top: 40px; transform: translateX(-50%); text-align: center; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.5); border-radius: 12px; padding: 7px 20px 8px; white-space: nowrap; z-index: 2; }
+    #equation .eq { font: 600 24px Georgia, serif; color: #f3f1ea; margin: 2px 0; }
+    #equation .vive { color: #ff9a3c; }
+    #tableau { position: fixed; right: 14px; top: 120px; font: 14px ui-monospace, "Cascadia Mono", Consolas, monospace; background: linear-gradient(180deg,#0d1512,#0a0f0d); border: 1px solid #23412f; border-radius: 10px; padding: 7px 10px 9px; color: #cfe9d9; z-index: 2; }
+    #tableau .titre { font: 600 11.5px 'Segoe UI', system-ui, sans-serif; letter-spacing: .12em; color: #5fd38d; padding: 2px 4px 6px; border-bottom: 1px solid #1d3326; margin-bottom: 4px; }
+    #tableau table { border-collapse: collapse; } #tableau th { color: #e8c35a; font-weight: 600; padding: 2px 9px; text-align: right; }
+    #tableau td { padding: 2px 9px; text-align: right; font-variant-numeric: tabular-nums; } #tableau td:first-child { color: #e8c35a; text-align: left; }
+    #tableau tr.somme td { border-top: 1px solid #2c4a37; color: #fff; font-weight: 700; } #tableau tr.crochet td { color: #ff9a6a; }
+    #tableau .repli { display: none; } @media (max-width: 900px) { #tableau .repli { display: inline; } }
+    #tableau .alerte { margin-top: 6px; color: #ff6b5b; font: 600 12.5px 'Segoe UI', system-ui, sans-serif; max-width: 300px; }
+    #retenir { position: fixed; left: 14px; top: 62px; max-width: 360px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; }
+    @media (max-width: 900px) {
+      #equation { top: 84px; padding: 4px 10px; } #equation .eq { font-size: 13px; } #equation { max-width: 64vw; white-space: normal; } #equation .sous { font-size: 11px; white-space: normal; }
+      #tableau { top: 52px; bottom: auto; left: 6px; right: auto; font-size: 11px; padding: 4px 8px; cursor: pointer; } #tableau th, #tableau td { padding: 1px 5px; }
+      #tableau table, #tableau .alerte { display: none; } #tableau.ouvert table, #tableau.ouvert .alerte { display: table; } #tableau.ouvert .alerte { display: block; }
+      #tableau .titre { border: 0; margin: 0; padding: 1px 2px; font-size: 11px; } #tableau .titre::before { content: '📊 '; }
+      #retenir { top: 34px; left: auto; right: 6px; max-width: 70vw; font-size: 12.5px; padding: 4px 9px; cursor: pointer; }
+      #retenir .rnote { display: none; } #retenir.ouvert .rnote { display: block; } #retenir .titre { margin: 0; } #retenir .titre::after { content: ' ▾'; }
+    }
+  
+  </style>
+  <script>document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('#retenir'); if (r) r.classList.toggle('ouvert'); });</script>
+  <div id="credits"><details><summary>Sources et crédits</summary><ul><li>Crochet de levage 7 t : modèle CAO de la communauté <a href="https://grabcad.com/library" target="_blank" rel="noopener">GrabCAD</a> (usage pédagogique non commercial)</li></ul></details></div>

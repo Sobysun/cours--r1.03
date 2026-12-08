@@ -2,35 +2,64 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>R1.03 · Visualiser — Chapitre IV</title>
+<!--
+  Menu « Visualiser » d'un chapitre (page générée : ne pas modifier à la main).
+  Source : sources/hubs/gabarit_hub.html + sources/hubs/applications.json → construire_hubs.py
+  Deux façons d'ouvrir cette page :
+   • depuis le tableau de bord (?dans=tableau) : le tableau fournit la barre « ← Retour » et gère le plein écran ;
+     on lui envoie le titre de l'application ouverte et on lui rend la main quand on revient au menu ;
+   • seule (lien direct) : cette page affiche sa propre barre avec « ← Retour » et « Plein écran ».
+-->
 <style>
-  :root { --fond: #ffffff; --texte: #1d2433; --doux: #5f6773; --or: #a87a12; --barre: #f4f5f7; --bord: #dfe2e8; --bouton: #ffffff;
-          --ombre: 0 6px 16px rgba(20,30,50,.16), 0 1px 3px rgba(20,30,50,.12); --carte: #ffffff; }
-  html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: "Segoe UI", system-ui, sans-serif; overflow: hidden; }
-  #accueil { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; }
-  .chapitre { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--doux); }
-  h1 { margin: 0; font: 600 clamp(22px, 4vw, 30px) Georgia, serif; text-align: center; }
+  /* ── Couleurs et polices : les mêmes que le tableau de bord ───────────────────────────────── */
+  :root { --fond: #ffffff; --texte: #1d2433; --doux: #5f6773; --or: #a87a12; --barre: #f4f5f7; --bord: #dfe2e8; --carte: #ffffff;
+          --ombre: 0 6px 16px rgba(20,30,50,.16), 0 1px 3px rgba(20,30,50,.12);
+          --ui: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --serif: Georgia, "Times New Roman", serif; }
+  html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: var(--ui); overflow: hidden;
+               -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  /* ── Menu des applications : aligné en haut, comme le tableau de bord ─────────────────────── */
+  #accueil { position: absolute; inset: 0; overflow-y: auto; box-sizing: border-box; padding: 14px 12px 18px;
+             display: flex; flex-direction: column; align-items: center; opacity: 0; transition: opacity .18s ease; }
+  #accueil.pret { opacity: 1; }                       /* affiché seulement une fois la taille calculée : pas de saut */
+  #accueil > * { zoom: var(--z, 1); }                 /* grands écrans : agrandi par ajusterEchelle() */
+  .chapitre { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--doux); text-align: center; }
+  h1 { margin: 4px 0 2px; font: 600 clamp(21px, 4vw, 30px) var(--serif); text-align: center; }
   h1 b { color: var(--or); font-weight: 600; }
-  .consigne { color: var(--doux); font-size: 13px; margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--bord); min-width: min(100%, 520px); text-align: center; }
-  #apps { display: flex; flex-wrap: wrap; gap: clamp(8px, 1.6vw, 14px); justify-content: center; max-width: min(100%, 860px); padding: 6px 4px 14px; }
-  .app { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; width: clamp(104px, 22vw, 150px); background: var(--carte); border: 1px solid var(--bord); border-radius: 14px;
-         padding: 14px 8px 12px; color: inherit; cursor: pointer; font: inherit; text-align: center; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .consigne { color: var(--doux); font-size: 13px; margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--bord);
+              width: min(100%, 560px); text-align: center; }
+  #apps { display: flex; flex-wrap: wrap; gap: clamp(8px, 1.6vw, 14px); justify-content: center; max-width: min(100%, 860px); padding: 2px 2px 6px; }
+  .app { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; box-sizing: border-box;
+         width: clamp(104px, 22vw, 150px); padding: 14px 8px 12px; background: var(--carte); border: 1px solid var(--bord); border-radius: 14px;
+         color: inherit; font: inherit; text-align: center; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
   .app:hover, .app:focus-visible { box-shadow: var(--ombre); transform: translateY(-2px); border-color: var(--or); outline: none; }
   .app:active { transform: scale(.97); }
-  .icone { width: clamp(52px, 13vw, 68px); aspect-ratio: 1; border-radius: 18px; display: grid; place-items: center; box-shadow: 0 4px 10px rgba(20,30,50,.2), inset 0 1px 0 rgba(255,255,255,.25); }
+  .icone { width: clamp(52px, 13vw, 68px); aspect-ratio: 1; border-radius: 18px; display: grid; place-items: center;
+           box-shadow: 0 4px 10px rgba(20,30,50,.2), inset 0 1px 0 rgba(255,255,255,.25); }
   .icone svg { width: 74%; height: 74%; }
   .nom { font-weight: 700; font-size: clamp(12.5px, 2.4vw, 14.5px); line-height: 1.2; }
-  .section { font-size: clamp(10.5px, 2vw, 12px); color: var(--doux); line-height: 1.25; margin-top: -3px; }
-  #accueil > * { zoom: var(--z, 1); }
-  #accueil { opacity: 0; transition: opacity .18s ease; } #accueil.pret { opacity: 1; }
-  #vueApp { position: absolute; inset: 0; display: none; flex-direction: column; background: #0b0c10; border-radius: 10px; overflow: hidden; }
-  #barre { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: var(--barre); color: var(--texte); border-bottom: 1px solid var(--bord); }
-  #barre button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  .section { font-size: clamp(11px, 2vw, 12px); color: var(--doux); line-height: 1.25; margin-top: -3px; }
+
+  /* ── Application ouverte (dans un cadre) ──────────────────────────────────────────────────── */
+  #vueApp { position: absolute; inset: 0; display: none; flex-direction: column; background: #0b0c10; }
+  #barre { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: var(--barre); border-bottom: 1px solid var(--bord); }
+  #barre button { font: 600 14px var(--ui); color: var(--texte); background: #fff; border: 1px solid var(--bord); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
   #barre button:hover { border-color: var(--or); color: var(--or); }
   #titreApp { flex: 1; text-align: center; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #cadre { flex: 1; border: 0; width: 100%; display: block; background: #0b0c10; }
-  @media (max-width: 480px) { #barre button { padding: 6px 9px; font-size: 13px; } #plein span { display: none; } }
+  body.dansTableau #barre { display: none; }          /* dans le tableau, seule sa barre à lui est visible */
+
+  /* ── Téléphones ───────────────────────────────────────────────────────────────────────────── */
+  @media (max-width: 480px) {
+    #barre button { padding: 6px 9px; font-size: 13px; } #plein span { display: none; }
+    .chapitre { font-size: 11px; letter-spacing: .08em; }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {   /* paysage : une seule rangée d'applications si possible */
+    #accueil { padding-top: 8px; } .consigne { margin-bottom: 8px; padding-bottom: 8px; }
+    .app { width: clamp(96px, 17vw, 140px); padding: 10px 6px 9px; } .icone { width: 48px; }
+  }
 </style>
 </head>
 <body>
@@ -51,92 +80,122 @@
 </div>
 
 <script>
-// Pour ajouter une application : une ligne de plus dans ce tableau (fichier dans le même dossier).
-let V = '1';     // version de secours ; la vraie est lue dans version.json (jamais mis en cache)
-const HUB='10';   // version de cette page d'accueil
-// Ouvert depuis le tableau de bord : c'est le tableau qui gère le plein écran (pas de bouton ici, et on n'en sort jamais).
-const DANS_TABLEAU = new URLSearchParams(location.search).get('dans') === 'tableau';
-if (DANS_TABLEAU) document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('barre'); if (b) b.style.display = 'none'; });
-fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
-  if (j['ch4']) V = j['ch4'];
-  // page d'accueil périmée dans le cache du téléphone : on recharge la nouvelle, sans ajouter de page à l'historique
-  if (j.hub && j.hub !== HUB && !location.search.includes('h=' + j.hub)) { const q = new URLSearchParams(location.search); q.set('h', j.hub); location.replace(location.pathname + '?' + q.toString()); }
-}).catch(() => {});
+'use strict';
+// ── Données du chapitre (générées depuis applications.json) ─────────────────────────────────────
+const CLE = 'ch4';                 // clé de ce chapitre dans version.json (version des applications)
+const HUB = '11';                 // version de ce menu ; version.json.hub plus récent ⇒ rechargement
 const APPS = [
-  { nom: 'Le décollage', section: 'IV.2–3 · Vitesse et accélération', fichier: 'ch4_avion.html', fond: 'linear-gradient(145deg,#2b5fae,#0d1f3d)',
-    svg: `<svg viewBox="0 0 64 64" fill="none">
-      <path d="M4 52H60" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
-      <path d="M10 44C24 43 36 38 52 26" stroke="#ffd36b" stroke-width="2" stroke-dasharray="3 3"/>
-      <g transform="translate(34 24) rotate(-18)"><path d="M-14 0H12C15 0 16 2 14 3H-12Z" fill="#fff"/><path d="M-2 0L-8 -9H-4L4 0Z" fill="#dfe6ee"/><path d="M-12 0L-15 -6H-12L-8 0Z" fill="#dfe6ee"/></g>
-      <path d="M44 40H58" stroke="#4d9bff" stroke-width="3"/><path d="M58 40L53 37V43Z" fill="#4d9bff"/></svg>` },
-  { nom: 'Le microscope', section: 'IV.2–5 · Tangente et approximation', fichier: 'ch4_microscope.html', fond: 'linear-gradient(145deg,#2c6f8f,#0d2633)',
-    svg: `<svg viewBox="0 0 64 64" fill="none"><path d="M3 50C12 12 28 10 36 30" stroke="#ffd36b" stroke-width="2.5"/><circle cx="15" cy="25" r="4" stroke="#4d9bff" stroke-width="2"/><path d="M18 22 36 16M18 28 36 48" stroke="rgba(77,155,255,.55)" stroke-width="1"/><circle cx="44" cy="32" r="17" fill="#10131a" stroke="#9aa3ad" stroke-width="3"/><path d="M33 42 55 22" stroke="#ffd36b" stroke-width="3"/><path d="M32 43 56 21" stroke="#4d9bff" stroke-width="1.5" stroke-dasharray="3 3"/></svg>` },
-  { nom: 'Les engrenages', section: 'IV.4 · Dérivée d\'une composée', fichier: 'ch4_engrenages.html', fond: 'linear-gradient(145deg,#a35a22,#3a1a08)',
-    svg: `<svg viewBox="0 0 64 64" fill="none"><circle cx="24" cy="32" r="14" stroke="#6fa3ff" stroke-width="7" stroke-dasharray="3.6 3.7"/><circle cx="24" cy="32" r="11" fill="#3a6fd0"/><circle cx="24" cy="32" r="3" fill="#1c2129"/><circle cx="46.5" cy="44" r="8" stroke="#ffb0a8" stroke-width="6" stroke-dasharray="3.1 3.2"/><circle cx="46.5" cy="44" r="6" fill="#9b3b3b"/><circle cx="46.5" cy="44" r="2" fill="#1c2129"/><text x="48" y="20" fill="#ffd36b" font-size="13" font-family="Georgia,serif" font-weight="700" text-anchor="middle">f∘g</text></svg>` },
-  { nom: 'La tangente qui roule', section: 'IV.5 · Dérivée et variations', fichier: 'ch4_tangente.html', fond: 'linear-gradient(145deg,#7a3fb0,#2a1240)',
-    svg: `<svg viewBox="0 0 64 64" fill="none">
-      <path d="M6 54H60M8 56V6" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
-      <path d="M10 48C16 14 26 14 32 30S48 46 58 12" stroke="#ffd36b" stroke-width="3"/>
-      <path d="M12 18H34" stroke="#e8c35a" stroke-width="2" stroke-dasharray="3 3"/>
-      <path d="M33 22 51 44" stroke="#ff4a3c" stroke-width="3.2" stroke-linecap="round"/><circle cx="42" cy="33" r="4" fill="#ff4a3c"/></svg>` },
-  { nom: 'La boîte en tôle', section: 'IV.6 · Optimisation', fichier: 'ch4_boite.html', fond: 'linear-gradient(145deg,#4b5563,#1c2129)',
-    svg: `<svg viewBox="0 0 64 64" fill="none">
-      <path d="M32 20 52 30 32 40 12 30Z" fill="#5d6670"/><path d="M12 30V40L32 50V40Z" fill="#c9ced5"/><path d="M52 30V40L32 50V40Z" fill="#9aa3ad"/>
-      <path d="M12 30 32 20 52 30" stroke="#e6e9ed" stroke-width="1.5"/>
-      <path d="M8 14C16 2 24 2 30 10" stroke="#ffd36b" stroke-width="2.5"/><circle cx="19" cy="5.5" r="3" fill="#5fd38d"/></svg>` },
+ {
+  "nom": "Le décollage",
+  "section": "IV.2–3 · Vitesse et accélération",
+  "fichier": "ch4_avion.html",
+  "fond": "linear-gradient(145deg,#2b5fae,#0d1f3d)",
+  "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M4 52H60\" stroke=\"rgba(255,255,255,.6)\" stroke-width=\"2\"/> <path d=\"M10 44C24 43 36 38 52 26\" stroke=\"#ffd36b\" stroke-width=\"2\" stroke-dasharray=\"3 3\"/> <g transform=\"translate(34 24) rotate(-18)\"><path d=\"M-14 0H12C15 0 16 2 14 3H-12Z\" fill=\"#fff\"/><path d=\"M-2 0L-8 -9H-4L4 0Z\" fill=\"#dfe6ee\"/><path d=\"M-12 0L-15 -6H-12L-8 0Z\" fill=\"#dfe6ee\"/></g> <path d=\"M44 40H58\" stroke=\"#4d9bff\" stroke-width=\"3\"/><path d=\"M58 40L53 37V43Z\" fill=\"#4d9bff\"/></svg>"
+ },
+ {
+  "nom": "Le microscope",
+  "section": "IV.2–5 · Tangente et approximation",
+  "fichier": "ch4_microscope.html",
+  "fond": "linear-gradient(145deg,#2c6f8f,#0d2633)",
+  "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><path d=\"M3 50C12 12 28 10 36 30\" stroke=\"#ffd36b\" stroke-width=\"2.5\"/><circle cx=\"15\" cy=\"25\" r=\"4\" stroke=\"#4d9bff\" stroke-width=\"2\"/><path d=\"M18 22 36 16M18 28 36 48\" stroke=\"rgba(77,155,255,.55)\" stroke-width=\"1\"/><circle cx=\"44\" cy=\"32\" r=\"17\" fill=\"#10131a\" stroke=\"#9aa3ad\" stroke-width=\"3\"/><path d=\"M33 42 55 22\" stroke=\"#ffd36b\" stroke-width=\"3\"/><path d=\"M32 43 56 21\" stroke=\"#4d9bff\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\"/></svg>"
+ },
+ {
+  "nom": "Les engrenages",
+  "section": "IV.4 · Dérivée d\\'une composée",
+  "fichier": "ch4_engrenages.html",
+  "fond": "linear-gradient(145deg,#a35a22,#3a1a08)",
+  "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"><circle cx=\"24\" cy=\"32\" r=\"14\" stroke=\"#6fa3ff\" stroke-width=\"7\" stroke-dasharray=\"3.6 3.7\"/><circle cx=\"24\" cy=\"32\" r=\"11\" fill=\"#3a6fd0\"/><circle cx=\"24\" cy=\"32\" r=\"3\" fill=\"#1c2129\"/><circle cx=\"46.5\" cy=\"44\" r=\"8\" stroke=\"#ffb0a8\" stroke-width=\"6\" stroke-dasharray=\"3.1 3.2\"/><circle cx=\"46.5\" cy=\"44\" r=\"6\" fill=\"#9b3b3b\"/><circle cx=\"46.5\" cy=\"44\" r=\"2\" fill=\"#1c2129\"/><text x=\"48\" y=\"20\" fill=\"#ffd36b\" font-size=\"13\" font-family=\"Georgia,serif\" font-weight=\"700\" text-anchor=\"middle\">f∘g</text></svg>"
+ },
+ {
+  "nom": "La tangente qui roule",
+  "section": "IV.5 · Dérivée et variations",
+  "fichier": "ch4_tangente.html",
+  "fond": "linear-gradient(145deg,#7a3fb0,#2a1240)",
+  "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M6 54H60M8 56V6\" stroke=\"rgba(255,255,255,.6)\" stroke-width=\"2\"/> <path d=\"M10 48C16 14 26 14 32 30S48 46 58 12\" stroke=\"#ffd36b\" stroke-width=\"3\"/> <path d=\"M12 18H34\" stroke=\"#e8c35a\" stroke-width=\"2\" stroke-dasharray=\"3 3\"/> <path d=\"M33 22 51 44\" stroke=\"#ff4a3c\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"42\" cy=\"33\" r=\"4\" fill=\"#ff4a3c\"/></svg>"
+ },
+ {
+  "nom": "La boîte en tôle",
+  "section": "IV.6 · Optimisation",
+  "fichier": "ch4_boite.html",
+  "fond": "linear-gradient(145deg,#4b5563,#1c2129)",
+  "svg": "<svg viewBox=\"0 0 64 64\" fill=\"none\"> <path d=\"M32 20 52 30 32 40 12 30Z\" fill=\"#5d6670\"/><path d=\"M12 30V40L32 50V40Z\" fill=\"#c9ced5\"/><path d=\"M52 30V40L32 50V40Z\" fill=\"#9aa3ad\"/> <path d=\"M12 30 32 20 52 30\" stroke=\"#e6e9ed\" stroke-width=\"1.5\"/> <path d=\"M8 14C16 2 24 2 30 10\" stroke=\"#ffd36b\" stroke-width=\"2.5\"/><circle cx=\"19\" cy=\"5.5\" r=\"3\" fill=\"#5fd38d\"/></svg>"
+ }
 ];
 
-const apps = document.getElementById('apps');
+const $ = id => document.getElementById(id);
+const accueil = $('accueil'), vueApp = $('vueApp'), apps = $('apps');
+const DANS_TABLEAU = new URLSearchParams(location.search).get('dans') === 'tableau';
+document.body.classList.toggle('dansTableau', DANS_TABLEAU);
+
+// ── Versions : les applications sont appelées avec ?v=<version> pour ne jamais servir une copie périmée ──
+let V = '0';
+fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
+  if (j[CLE]) V = j[CLE];
+  // menu lui-même périmé dans le cache du téléphone : on recharge la version récente, sans ajouter de page à l'historique
+  if (j.hub && j.hub !== HUB && !location.search.includes('h=' + j.hub)) {
+    const q = new URLSearchParams(location.search); q.set('h', j.hub); location.replace(location.pathname + '?' + q.toString());
+  }
+}).catch(() => {});
+
+// ── Menu ─────────────────────────────────────────────────────────────────────────────────────────
 apps.innerHTML = APPS.map((a, i) => `<button class="app" data-i="${i}">
   <span class="icone" style="background:${a.fond}">${a.svg}</span>
   <span class="nom">${a.nom}</span><span class="section">${a.section}</span></button>`).join('');
 
-
-// Grands écrans : l'accueil grandit avec la fenêtre (comme le tableau de bord)
+// Grands écrans : le menu grandit avec la fenêtre (jusqu'à ×2,4), comme le tableau de bord ; jamais réduit.
 function ajusterEchelle() {
-  const r = document.documentElement, a = document.getElementById('accueil');
-  r.style.setProperty('--z', '1');
-  if (a.style.display === 'none') return;
-  const enfants = [...a.children], larg = Math.max(...enfants.map(e => e.getBoundingClientRect().width)),
-        haut = enfants.reduce((h, e) => h + e.getBoundingClientRect().height, 0) + 60;
+  const racine = document.documentElement;
+  racine.style.setProperty('--z', '1');
+  if (accueil.style.display === 'none') return;
+  const enfants = [...accueil.children];
+  const larg = Math.max(...enfants.map(e => e.getBoundingClientRect().width));
+  const haut = enfants.reduce((h, e) => h + e.getBoundingClientRect().height, 0) + 60;
   const z = Math.min((innerWidth - 40) / larg, (innerHeight - 30) / haut, 2.4);
-  if (innerWidth >= 700 && z > 1.05) r.style.setProperty('--z', z.toFixed(3));
-  a.classList.add('pret');
+  if (innerWidth >= 700 && z > 1.05) racine.style.setProperty('--z', z.toFixed(3));
+  accueil.classList.add('pret');
 }
-addEventListener('resize', ajusterEchelle); document.addEventListener('fullscreenchange', ajusterEchelle);
+addEventListener('resize', ajusterEchelle);
+document.addEventListener('fullscreenchange', ajusterEchelle);
 if (document.fonts) document.fonts.ready.then(ajusterEchelle);
 ajusterEchelle();
-const accueil = document.getElementById('accueil'), vueApp = document.getElementById('vueApp');
+
+// ── Ouverture / fermeture d'une application ──────────────────────────────────────────────────────
+// Le cadre est recréé à chaque ouverture : changer l'adresse d'un cadre existant ajouterait une page
+// à l'historique (il fallait alors appuyer deux fois sur Retour). Le supprimer arrête aussi l'animation.
 let cadre = null;
-// le cadre est recréé à chaque ouverture : changer l'adresse d'un cadre existant ajoute une page à l'historique (il fallait alors appuyer 2 fois sur Retour)
-function ouvrir(i, histo = true) {
+function ouvrir(i, historique = true) {
   const a = APPS[i];
-  document.getElementById('titreApp').textContent = a.nom;
+  $('titreApp').textContent = a.nom;
   if (cadre) cadre.remove();
   cadre = document.createElement('iframe');
   cadre.id = 'cadre'; cadre.title = a.nom; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true;
-  cadre.src = `${a.fichier}?v=${V}`;              // chargée seulement à l'ouverture
+  cadre.src = `${a.fichier}?v=${V}`;
   vueApp.appendChild(cadre);
   accueil.style.display = 'none'; vueApp.style.display = 'flex';
-  if (histo) try { history.pushState({ app: i }, ''); } catch (e) {}
+  if (historique) try { history.pushState({ app: i }, ''); } catch (e) {}
   if (DANS_TABLEAU) dire({ titre: a.nom });
 }
 function fermer() {
-  if (cadre) { cadre.remove(); cadre = null; }      // arrête l'application (calcul, animation)
+  if (cadre) { cadre.remove(); cadre = null; }
   vueApp.style.display = 'none'; accueil.style.display = 'flex'; ajusterEchelle();
   if (!DANS_TABLEAU && document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (DANS_TABLEAU) dire({ titre: null });
 }
 apps.addEventListener('click', ev => { const b = ev.target.closest('.app'); if (b) ouvrir(+b.dataset.i); });
-document.getElementById('retour').onclick = () => { if (history.state && history.state.app !== undefined) history.back(); else fermer(); };
-// Dans le tableau : une seule barre, celle du tableau. Il nous envoie « retour » ; on lui dit le titre et quand rendre la main.
+// Retour : passe par l'historique pour que le bouton « retour » du téléphone fasse la même chose
+$('retour').onclick = () => { if (history.state && history.state.app !== undefined) history.back(); else fermer(); };
+window.addEventListener('popstate', ev => { if (ev.state && ev.state.app !== undefined) ouvrir(ev.state.app, false); else fermer(); });
+
+// ── Dialogue avec le tableau de bord ──────────────────────────────────────────────────────────────
+// Le tableau nous envoie { r103: 'retour' } ; on lui envoie { r103: 'hub', titre } ou { r103: 'hub', etat: 'sortir' }.
 const dire = m => { try { parent.postMessage(Object.assign({ r103: 'hub' }, m), '*'); } catch (e) {} };
 window.addEventListener('message', ev => {
   if (!DANS_TABLEAU || !ev.data || ev.data.r103 !== 'retour') return;
-  if (cadre) document.getElementById('retour').click(); else dire({ etat: 'sortir' });
+  if (cadre) $('retour').click(); else dire({ etat: 'sortir' });
 });
-window.addEventListener('popstate', ev => { if (ev.state && ev.state.app !== undefined) ouvrir(ev.state.app, false); else fermer(); });
-document.getElementById('plein').onclick = () => {
+
+// ── Plein écran (page ouverte seule) ──────────────────────────────────────────────────────────────
+$('plein').onclick = () => {
   const el = document.documentElement;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});

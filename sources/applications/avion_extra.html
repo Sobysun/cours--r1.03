@@ -1,0 +1,28 @@
+  <div id="jouer" class="reglages" style="display:none">
+    <label>accélération a <input id="iA" type="range" min="1" max="4" step="0.5" value="2"><span id="vA">2,0 m/s²</span></label>
+    <button id="decoller">▶ Relancer</button>
+  </div>
+  <div id="fondu"></div>
+  <div id="graphe"><canvas id="gcv"></canvas></div>
+  <div id="equation"></div>
+  <div id="retenir"></div>
+  <style>
+    #retenir { position: fixed; right: 14px; top: 150px; width: 340px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; max-height: calc(100vh - 380px); overflow-y: auto; }
+    
+    #graphe { position: fixed; left: 14px; top: 130px; width: 400px; height: min(380px, calc(100vh - 330px)); background: rgba(11,12,16,.84); border: 1px solid #2c3039; border-radius: 10px; padding: 6px; z-index: 2; box-sizing: border-box; }
+    #gcv { width: 100%; height: 100%; display: block; }
+    .borne { font: 600 11px 'Segoe UI', system-ui, sans-serif; color: #b9bcc4; background: rgba(11,12,16,.7); padding: 1px 5px; border-radius: 4px; }
+    .borne.t { color: #e8c35a; border: 1px solid rgba(232,195,90,.6); }
+    .borne.v { color: #5fd38d; border: 1px solid rgba(95,211,141,.7); font-size: 12.5px; }
+    .compteur { font: 700 13px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.8); border: 1px solid #3a3f4a; padding: 2px 8px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+    .cote.v, .cote.a { font: 700 12.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.75); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+    .cote.v { color: #4d9bff; } .cote.a { color: #ff8a3c; }
+    header { text-shadow: 0 1px 3px rgba(0,0,0,.9); } header span { background: rgba(11,12,16,.55); padding: 2px 8px; border-radius: 6px; } .aide { color: #c9ced5; text-shadow: 0 1px 3px #000; }
+    #fondu { position: fixed; inset: 0; background: #0b0c10; opacity: 0; pointer-events: none; z-index: 1; }
+    .cote.d { color: #b48cff; font: 700 12.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.75); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+    .cote.r { color: #e8c35a; font: 700 12.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.75); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+    .reglages button#decoller { border-color: #e8c35a; color: #e8c35a; }
+    body.compact #graphe { top: 112px; left: 8px; width: min(310px, 42vw); height: min(280px, calc(100vh - 280px)); }
+    @media (max-aspect-ratio: 1/1) { #graphe { left: 6px; right: 6px; width: auto; height: 31vh; top: 130px; } }
+  
+  </style>

@@ -2,55 +2,137 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>R1.03 · Chapitre IV — La tangente qui roule</title>
+<!--
+  Gabarit commun des applications « Visualiser » de R1.03 (2D et 3D).
+  Il est rempli par construire_tout.py : titre, sous-titre du bandeau, contrôles
+  propres à l’application (fichier « extra ») et code JavaScript compilé par esbuild.
+  Disposition : le dessin occupe tout l'écran (#vue) ; par-dessus, un bandeau en haut (header, .aide)
+  et, en bas, la pile #bas = légende de l'étape + contrôles propres + barre de navigation.
+  Trois formats d'écran sont traités : ordinateur / tablette, téléphone en portrait (≤ 640 px de large)
+  et téléphone en paysage (≤ 500 px de haut).
+-->
 <style>
-  html, body { margin: 0; height: 100%; background: #0b0c10; color: #f3f1ea; font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
+  /* ── Couleurs et polices communes ─────────────────────────────────────────────────────────── */
+  :root { --fond: #0b0c10; --texte: #f3f1ea; --doux: #9aa0aa; --pale: #6e737d; --or: #e8c35a; --bouton: #15171d; --bord: #2c3039;
+          --ui: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --serif: Georgia, "Times New Roman", serif;
+          --marge-bas: max(14px, env(safe-area-inset-bottom)); }
+  html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: var(--serif); overflow: hidden;
+               -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  button { font-family: var(--ui); }
+
+  /* ── Zone de dessin plein écran ───────────────────────────────────────────────────────────── */
   #vue { position: fixed; inset: 0; }
   #vue canvas { display: block; touch-action: none; }
-  .etiquettes { position: absolute; inset: 0; pointer-events: none; }
-  .cote { color: #f3f1ea; font: 600 14px "Segoe UI", system-ui, sans-serif; background: rgba(11,12,16,.55); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
-  header { position: fixed; top: 0; left: 0; right: 0; padding: 12px 18px; display: flex; justify-content: space-between; align-items: baseline; pointer-events: none;
-           font: 14px "Segoe UI", system-ui, sans-serif; color: #9aa0aa; }
-  header b { color: #e8c35a; font-weight: 600; }
-  #bas { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(900px, 94vw); display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  #legende { background: rgba(0,0,0,.62); border-radius: 10px; padding: 12px 20px; font-size: clamp(16px, 2.1vw, 22px); line-height: 1.45; text-align: center; }
+  .etiquettes { position: absolute; inset: 0; pointer-events: none; }        /* étiquettes HTML posées sur la 3D */
+  .cote { color: var(--texte); font: 600 14px var(--ui); background: rgba(11,12,16,.55); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  .nom { font: 700 15px var(--serif); padding: 1px 7px; border-radius: 5px; background: rgba(11,12,16,.7); }
+  .note { font: 600 13px var(--ui); color: #fff; background: rgba(11,12,16,.78); border: 1px solid rgba(232,195,90,.7); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+  .c-a3 { color: #6fa3ff; } .c-a2b { color: #5fd39a; } .c-ab2 { color: #ffa45e; } .c-b3 { color: #ffd166; }   /* couleurs du cube (a + b)³ */
+
+  /* ── Bandeau du haut ──────────────────────────────────────────────────────────────────────── */
+  header { position: fixed; top: 0; left: 0; right: 0; padding: 12px 18px; display: flex; justify-content: space-between; align-items: baseline;
+           pointer-events: none; font: 14px var(--ui); color: var(--doux); }
+  header b { color: var(--or); font-weight: 600; }
+  .aide { position: fixed; top: 38px; left: 18px; font: 12.5px var(--ui); color: var(--pale); pointer-events: none; }
+
+  /* ── Pile du bas : légende, contrôles propres, navigation ─────────────────────────────────── */
+  #bas { position: fixed; left: 50%; bottom: var(--marge-bas); transform: translateX(-50%); width: min(900px, calc(100vw - 16px));
+         display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #legende { background: rgba(0,0,0,.62); border-radius: 10px; padding: 12px 20px; font-size: clamp(15px, 2.1vw, 22px); line-height: 1.45; text-align: center; box-sizing: border-box; max-width: 100%; }
   #legende b { color: #fff; }
-  .nav { display: flex; align-items: center; gap: 10px; font: 14px "Segoe UI", system-ui, sans-serif; }
-  .nav button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .nav { display: flex; align-items: center; justify-content: center; gap: 10px; font: 14px var(--ui); max-width: 100%; }
+  .nav button { font: inherit; background: var(--bouton); color: var(--texte); border: 1px solid var(--bord); border-radius: 8px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
   .nav button:disabled { opacity: .35; cursor: default; }
-  .nav button { white-space: nowrap; }
-  .nav .point { width: 12px; height: 12px; border-radius: 50%; background: #2c3039; border: none !important; padding: 0 !important; }
-  .nav .point.actif { background: #e8c35a; }
-  .nav .point { background: #3a3f4a; }
-  @media (max-width: 640px) { header span:last-child { display: none; } header { font-size: 13px; } .aide { display: none; } .nav { gap: 6px; } .nav button { padding: 7px 10px; } body.longue #points { display: none !important; } }
-  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
-  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
-  .nom { font: 700 15px Georgia, serif; padding: 1px 7px; border-radius: 5px; background: rgba(11,12,16,.7); }
-  .c-a3 { color: #6fa3ff; } .c-a2b { color: #5fd39a; } .c-ab2 { color: #ffa45e; } .c-b3 { color: #ffd166; }
-  .reglages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; font: 14px 'Segoe UI', system-ui, sans-serif; background: rgba(0,0,0,.45); border-radius: 10px; padding: 8px 14px; }
-  .reglages label { display: flex; align-items: center; gap: 6px; }
-  .reglages input[type=range] { width: 120px; accent-color: #e8c35a; }
-  .reglages button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-  #verif { font: 15px Georgia, serif; text-align: center; color: #d9d6cc; }
+  #points { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .nav .point { width: 12px; height: 12px; border-radius: 50%; background: #3a3f4a; border: none !important; padding: 0 !important; flex: 0 0 auto; }
+  .nav .point.actif { background: var(--or); }
   body.mode-special #prec, body.mode-special #suiv, body.mode-special #points, body.mode-special #rejouer { visibility: hidden; }
-  @media (max-width: 640px) { .reglages input[type=range] { width: 90px; } #verif { font-size: 13px; } }
-  #echelle { position: fixed; right: 14px; top: 64px; list-style: none; margin: 0; padding: 8px 10px; background: rgba(0,0,0,.45); border-radius: 10px; font: 13px 'Segoe UI', system-ui, sans-serif; color: #9aa0aa; }
+
+  /* contrôles « À vous de jouer » (curseurs, boutons) */
+  .reglages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; font: 14px var(--ui); background: rgba(0,0,0,.45); border-radius: 10px; padding: 8px 14px; max-width: 100%; box-sizing: border-box; }
+  .reglages label { display: flex; align-items: center; gap: 6px; }
+  .reglages input[type=range] { width: 120px; accent-color: var(--or); }
+  .reglages button { font: inherit; background: var(--bouton); color: var(--texte); border: 1px solid var(--bord); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  #verif { font: 15px var(--serif); text-align: center; color: #d9d6cc; }
+
+  /* ── Éléments propres à certaines applications ────────────────────────────────────────────── */
+  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px var(--ui);
+             color: var(--texte); background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
+  #echelle { position: fixed; right: 14px; top: 64px; list-style: none; margin: 0; padding: 8px 10px; background: rgba(0,0,0,.45); border-radius: 10px; font: 13px var(--ui); color: var(--doux); }
   #echelle li { padding: 3px 4px; cursor: pointer; border-left: 3px solid transparent; }
-  #echelle li span { color: #6e737d; margin-left: 6px; font-size: 12px; }
-  #echelle li.ici { color: #fff; border-left-color: #e8c35a; }
-  #echelle li.ici span { color: #e8c35a; }
-  @media (max-width: 640px) { #echelle { top: 60px; right: 6px; font-size: 11px; padding: 4px 6px; } #echelle li span { display: none; } }
-  .note { font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #fff; background: rgba(11,12,16,.78); border: 1px solid rgba(232,195,90,.7); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
-  #barre { display: flex; align-items: center; gap: 8px; font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; }
-  #barre i { display: block; height: 6px; border: 2px solid #f3f1ea; border-top: none; }
-  @media (max-width: 640px) { .note { font-size: 11px; padding: 1px 5px; } }
-  #credits { position: fixed; left: 10px; bottom: 6px; z-index: 3; font: 11px 'Segoe UI', system-ui, sans-serif; color: #8a8f99; max-width: min(520px, 90vw); }
+  #echelle li span { color: var(--pale); margin-left: 6px; font-size: 12px; }
+  #echelle li.ici { color: #fff; border-left-color: var(--or); }
+  #echelle li.ici span { color: var(--or); }
+  #barre { display: flex; align-items: center; gap: 8px; font: 600 13px var(--ui); color: var(--texte); }   /* barre d'échelle */
+  #barre i { display: block; height: 6px; border: 2px solid var(--texte); border-top: none; }
+  #credits { position: fixed; left: 10px; bottom: 6px; z-index: 3; font: 11px var(--ui); color: #8a8f99; max-width: min(520px, 90vw); }
   #credits summary { cursor: pointer; }
   #credits ul { margin: 6px 0 0; padding: 8px 10px 8px 22px; background: rgba(16,18,22,.94); border: 1px solid #333842; border-radius: 6px; line-height: 1.5; color: #c9ccd2; }
   #credits a { color: #e8b923; }
-  @media (max-width: 640px) { #credits { bottom: auto; top: 30px; left: 18px; } }
-  .aide { position: fixed; top: 38px; left: 18px; font: 12.5px "Segoe UI", system-ui, sans-serif; color: #6e737d; pointer-events: none; }
+
+  /* ── Superpositions des applications pas à pas : sous-titres, équation, « À retenir » ───────
+     (règles de base ; les applications peuvent les préciser dans leur fichier « extra ») */
+  #legende .fil { font: 11.5px 'Segoe UI', system-ui, sans-serif; color: #6e737d; margin-top: 6px; letter-spacing: .05em; }
+  #legende .fil b { color: #e8c35a; }
+  #legende:has(.fil) { cursor: pointer; }
+  #legende.neuf { animation: apparait .45s ease; }
+  @keyframes apparait { from { opacity: .15; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  #equation { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); text-align: center; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.5); border-radius: 12px; padding: 7px 22px 8px; white-space: nowrap; z-index: 2; }
+  #equation .eq { font: 600 23px Georgia, serif; color: #f3f1ea; margin: 2px 0; }
+  #equation .eq.gris { color: #8a8f99; font-size: 19px; }
+  #equation .vive { font-variant-numeric: tabular-nums; }
+  #equation .sous { font: 14px 'Segoe UI', system-ui, sans-serif; color: #b9bcc4; margin-top: 2px; }
+  #retenir { position: fixed; right: 14px; top: 150px; width: 340px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; max-height: calc(100vh - 410px); overflow-y: auto; }
+  #retenir .titre { font-weight: 600; color: #e8c35a; margin-bottom: 4px; }
+  #retenir .rnote { color: #b9bcc4; padding: 3px 0 3px 10px; border-left: 2px solid #2c3039; margin: 3px 0; }
+  #retenir .rnote.neuve { color: #f3f1ea; border-left-color: #e8c35a; }
+  #retenir .rnote b { color: #f3f1ea; }
+
+  /* ── Téléphone en portrait ────────────────────────────────────────────────────────────────── */
+  @media (max-width: 640px) {
+    header { padding: 10px 12px; font-size: 13px; }
+    header span:last-child { display: none; }
+    .aide { display: none; }
+    #bas { gap: 7px; }
+    #legende { padding: 9px 12px; font-size: 15px; line-height: 1.4; }
+    .nav { gap: 6px; }
+    .nav button { padding: 8px 11px; }
+    .nav .long { display: none; }                  /* « Précédent », « Suivant », « Rejouer » : flèches seules */
+    #points { gap: 6px; }
+    .nav .point { width: 10px; height: 10px; }
+    body.longue #points { display: none !important; }
+    .reglages { gap: 6px 10px; padding: 6px 10px; font-size: 13px; }
+    .reglages input[type=range] { width: 90px; }
+    .reglages button { padding: 6px 10px; }
+    #verif { font-size: 13px; }
+    #echelle { top: 60px; right: 6px; font-size: 11px; padding: 4px 6px; }
+    #echelle li span { display: none; }
+    .note { font-size: 11px; padding: 1px 5px; }
+    #credits { bottom: auto; top: 34px; left: 12px; }
+  }
+  @media (max-width: 360px) {
+    .nav button { padding: 7px 9px; }
+    #legende { font-size: 14px; }
+  }
+
+  /* ── Téléphone en paysage (peu de hauteur) : tout le bas se tasse ─────────────────────────── */
+  @media (max-height: 500px) and (orientation: landscape) {
+    header { padding: 6px 14px; font-size: 12.5px; }
+    .aide { display: none; }
+    #bas { gap: 5px; bottom: max(6px, env(safe-area-inset-bottom)); width: min(760px, calc(100vw - 16px)); }
+    #legende { padding: 6px 14px; font-size: 14px; line-height: 1.35; }
+    .nav { gap: 8px; font-size: 13px; }
+    .nav button { padding: 5px 11px; }
+    .nav .point { width: 10px; height: 10px; }
+    .reglages { padding: 4px 10px; gap: 4px 12px; font-size: 13px; }
+    .reglages button { padding: 4px 10px; }
+    #verif { font-size: 13px; }
+    #echelle { top: 34px; font-size: 11px; padding: 4px 6px; }
+    #credits { bottom: auto; top: 26px; left: 12px; }
+    body:has(#echelle) #bas { width: min(760px, calc(100vw - 330px)); }   /* l'échelle occupe le bord droit */
+  }
 </style>
 </head>
 <body>
@@ -65,33 +147,36 @@
   <div id="equation"></div>
   <div id="retenir"></div>
   <style>
-    #equation { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); text-align: center; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.5); border-radius: 12px; padding: 7px 22px 8px; white-space: nowrap; z-index: 2; }
-    #equation .eq { font: 600 23px Georgia, serif; color: #f3f1ea; margin: 2px 0; }
-    #equation .eq.gris { color: #8a8f99; font-size: 19px; }
-    #equation .vive { font-variant-numeric: tabular-nums; }
-    #equation .sous { font: 14px 'Segoe UI', system-ui, sans-serif; color: #b9bcc4; margin-top: 2px; }
     #retenir { position: fixed; right: 14px; top: 150px; width: 340px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; max-height: calc(100vh - 380px); overflow-y: auto; }
-    #retenir .titre { font-weight: 600; color: #e8c35a; margin-bottom: 4px; }
-    #retenir .rnote { color: #b9bcc4; padding: 3px 0 3px 10px; border-left: 2px solid #2c3039; margin: 3px 0; }
-    #retenir .rnote.neuve { color: #f3f1ea; border-left-color: #e8c35a; }
-    #retenir .rnote b { color: #f3f1ea; }
     
+  
+  </style>
+
+  <style>
+    /* Superpositions sur petits écrans. Placées APRÈS les contrôles propres de l'application, comme
+       avant le regroupement : elles l'emportent sur les réglages de base que l'application précise. */
     @media (max-aspect-ratio: 1/1) {
-      #equation { top: 64px; padding: 4px 10px; max-width: 94vw; white-space: normal; } #equation .eq { font-size: 15px; } #equation .eq.gris { font-size: 13px; } #equation .sous { font-size: 11.5px; }
-      #retenir { top: 30px; right: 8px; width: auto; max-width: 70vw; font-size: 12.5px; padding: 4px 9px; cursor: pointer; max-height: 60vh; }
-      #retenir .rnote { display: none; } #retenir.ouvert .rnote { display: block; } #retenir .titre { margin: 0; } #retenir .titre::after { content: ' ▾'; }
-      .reglages input[type=range] { width: 70px; }
+        #equation { top: 64px; padding: 4px 10px; max-width: 94vw; white-space: normal; } #equation .eq { font-size: 15px; } #equation .eq.gris { font-size: 13px; } #equation .sous { font-size: 11.5px; }
+        #retenir { top: 30px; right: 8px; width: auto; max-width: 70vw; font-size: 12.5px; padding: 4px 9px; cursor: pointer; max-height: 60vh; }
+        #retenir .rnote { display: none; } #retenir.ouvert .rnote { display: block; } #retenir .titre { margin: 0; } #retenir .titre::after { content: ' ▾'; }
+        body:has(#retenir) .reglages input[type=range] { width: 70px; }
     }
     body.compact .aide { display: none; }
     body.compact #retenir { top: 34px !important; right: 8px; left: auto !important; width: auto; max-width: min(420px, 60vw); max-height: 70vh !important; font-size: 13px; padding: 4px 10px; cursor: pointer; z-index: 3; }
     body.compact #retenir .rnote { display: none; } body.compact #retenir.ouvert .rnote { display: block; } body.compact #retenir .titre { margin: 0; } body.compact #retenir .titre::after { content: ' ▾'; } body.compact #retenir.ouvert .titre::after { content: ' ▴'; } body.compact #retenir.ouvert { background: rgba(11,12,16,.97); box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+    body:has(#retenir) header span:last-child { display: none; }    /* « À retenir » occupe le coin haut droit */
+    body:has(#equation:not(:empty)) .aide { display: none; }       /* l'équation prend la place de l'aide */
+    @media (max-aspect-ratio: 1/1) { #credits { bottom: auto; top: 34px; left: 12px; } }   /* tablette en portrait : crédits en haut */
+    @media (max-aspect-ratio: 1/1) and (min-width: 641px) { #credits { top: 62px; } }   /* sous la ligne d'aide, visible sur tablette */
+    @media (max-height: 500px) and (orientation: landscape) {
+      #equation { top: 30px; padding: 3px 12px; max-width: calc(100vw - 330px); white-space: normal; }   /* laisse la place de « À retenir » */ #equation .eq { font-size: 17px; margin: 1px 0; } #equation .eq.gris { font-size: 14px; } #equation .sous { font-size: 12px; }
+    }
   </style>
-
   <div class="nav">
-    <button id="prec">◀ Précédent</button>
-    <span id="points" style="display:flex;gap:8px"></span>
-    <button id="suiv">Suivant ▶</button>
-    <button id="rejouer">↺ Rejouer</button>
+    <button id="prec" aria-label="Étape précédente">◀<span class="long"> Précédent</span></button>
+    <span id="points"></span>
+    <button id="suiv" aria-label="Étape suivante"><span class="long">Suivant </span>▶</button>
+    <button id="rejouer" aria-label="Recommencer">↺<span class="long"> Rejouer</span></button>
   </div>
 </div>
 <script>(()=>{var M=(e,i=0)=>{let s=Math.abs(e)<.5*10**-i?0:e;return(i?s.toFixed(i):String(Math.round(s))).replace(".",",").replace(/^-/,"\u2212")},ce=e=>e<=0?0:e>=1?1:e*e*(3-2*e),te=(e,i,s)=>ce((e-i)/(s-i));document.querySelector(".aide").textContent="Suivez les \xE9tapes avec les boutons du bas";var v="#e8c35a",H="#f3f1ea",Z="#8a8f99",N="#4d9bff",C="#5fd38d",J="#ff4a3c",y=e=>document.getElementById(e),D=y("vue"),q=document.createElement("canvas");D.appendChild(q);var t=q.getContext("2d"),Y=0,L=0,B=1;function K(){B=Math.min(2,devicePixelRatio||1),Y=D.clientWidth,L=D.clientHeight,q.width=Y*B,q.height=L*B,q.style.width=Y+"px",q.style.height=L+"px"}addEventListener("resize",K);"ResizeObserver"in window&&new ResizeObserver(K).observe(D);var X=e=>e**3-6*e*e+9*e+1,R=e=>3*e*e-12*e+9,W=e=>Math.abs(e)<.18?v:e>0?C:J,d=0,Q=performance.now(),l=0,F=2,A=y("equation"),I=y("retenir");document.body.append(A,I);var re=[["Le nombre d\xE9riv\xE9 <b>f\u2032(a)</b> est la <b>pente</b> de la tangente \xE0 la courbe au point d'abscisse a.","La fonction <b>d\xE9riv\xE9e</b> f\u2032 associe \xE0 chaque x la pente de la tangente : ici f\u2032(x) = 3x\xB2 \u2212 12x + 9 = 3(x \u2212 1)(x \u2212 3).","L\xE0 o\xF9 la tangente est <b>horizontale</b>, f\u2032 s'annule."],["Si f\u2032 > 0 sur un intervalle, f y est <b>croissante</b> ; si f\u2032 < 0, f y est <b>d\xE9croissante</b>.","Si f\u2032 s'annule <b>en changeant de signe</b>, f admet un extremum local : un maximum si f\u2032 passe de + \xE0 \u2212, un minimum si f\u2032 passe de \u2212 \xE0 +."],["\xC9quation de la tangente au point d'abscisse a : <b>y = f\u2032(a)(x \u2212 a) + f(a)</b>."]],j=[{txt:'La <b>tangente</b> parcourt la courbe (<b style="color:#5fd38d">verte</b> si elle monte, <b style="color:#ff4a3c">rouge</b> si elle descend, <b style="color:#e8c35a">dor\xE9e</b> si elle est horizontale) et sa <b>pente</b> dessine en dessous la courbe de la <b>d\xE9riv\xE9e</b> f\u2032.'},{txt:"Le <b>tableau de variations</b> : le signe de f\u2032 donne le sens de variation de f, et ses z\xE9ros donnent les <b>extremums</b>."},{txt:"<b>\xC0 vous de jouer</b> : d\xE9placez le point et lisez l'\xE9quation de la tangente."}],w=()=>d-1,fe=y("legende"),ne=y("points");ne.innerHTML=j.map((e,i)=>`<button class="point" aria-label="\xC9tape ${i+1}"></button>`).join("");var ae=[...ne.children];function P(e){d=1+Math.max(0,Math.min(j.length-1,e)),fe.innerHTML=j[w()].txt,ae.forEach((i,s)=>i.classList.toggle("actif",s===w())),y("prec").disabled=w()===0,y("suiv").disabled=w()===j.length-1,Q=performance.now(),I.innerHTML='<div class="titre">\u{1F4CC} \xC0 retenir</div>'+re.slice(0,w()+1).map((i,s)=>i.map(c=>`<div class="rnote${s===w()?" neuve":""}">${c}</div>`).join("")).join(""),y("jouer").style.display=d===3?"flex":"none",ie()}y("prec").onclick=()=>P(w()-1);y("suiv").onclick=()=>P(w()+1);y("rejouer").onclick=()=>P(0);ae.forEach((e,i)=>e.onclick=()=>P(i));I.addEventListener("click",()=>I.classList.toggle("ouvert"));var _=y("iA");function ie(){_.value=F,y("vA").textContent=M(F,2)}_.oninput=()=>{F=+_.value,ie()};function be(e){return d===0?4*te(e,.5,7.5)**1:d===1?4*Math.min(1,Math.max(0,(e-.5)/7)):d===2?4:F}function he(e){let i="",s=R(l),c=Math.abs(s)<.18?"est <b>horizontale</b> : f\u2032(a) = 0":s>0?"<b>monte</b> : f\u2032(a) > 0":"<b>descend</b> : f\u2032(a) < 0";if(d===0&&(i=`<div class="eq">a = ${M(l,2)} &nbsp;\u27F6&nbsp; f\u2032(a) = <span style="color:${W(s)}">${M(s,2)}</span></div><div class="sous">la tangente ${c}</div>`),d===1&&(i=`<div class="eq">f\u2032(x) = 3x\xB2 \u2212 12x + 9 = 3(x \u2212 1)(x \u2212 3)</div><div class="sous">f\u2032(${M(l,2)}) = <b style="color:${W(s)}">${M(s,2)}</b> : la tangente ${c}</div>`),d===2&&(i=`<div class="eq">f\u2032 > 0 \u27F9 f <span style="color:${C}">croissante</span> &nbsp;\xB7&nbsp; f\u2032 < 0 \u27F9 f <span style="color:${J}">d\xE9croissante</span></div><div class="sous">maximum local <b>f(1) = 5</b> \xB7 minimum local <b>f(3) = 1</b></div>`),d===3){let o=X(l)-s*l;i=`<div class="eq">y = f\u2032(a)(x \u2212 a) + f(a) = <span style="color:${W(s)}">${M(s,2)}</span> x ${o<0?"\u2212":"+"} ${M(Math.abs(o),2)}</div><div class="sous">a = ${M(l,2)} : f(a) = ${M(X(l),2)} \xB7 f\u2032(a) = ${M(s,2)}</div>`}A.innerHTML!==i&&(A.innerHTML=i)}function p(e,i,s,c=H,o=14,a="center",n=600){t.fillStyle=c,t.font=`${n} ${o}px "Segoe UI", system-ui, sans-serif`,t.textAlign=a,t.textBaseline="middle",t.fillText(e,i,s)}function S(e,i,s,c,o,a=1,n=null){t.strokeStyle=o,t.lineWidth=a,t.setLineDash(n||[]),t.beginPath(),t.moveTo(e,i),t.lineTo(s,c),t.stroke(),t.setLineDash([])}function G(e,i,s,c,o,a=2){let n=Math.hypot(s-e,c-i);if(n<2)return;let m=Math.atan2(c-i,s-e),f=Math.min(10,n*.45);S(e,i,s-f*.7*Math.cos(m),c-f*.7*Math.sin(m),o,a),t.fillStyle=o,t.beginPath(),t.moveTo(s,c),t.lineTo(s-f*Math.cos(m-.42),c-f*Math.sin(m-.42)),t.lineTo(s-f*Math.cos(m+.42),c-f*Math.sin(m+.42)),t.fill()}function V(e,i,s,c,o=12,a="center"){t.font=`700 ${o}px "Segoe UI", system-ui, sans-serif`;let n=t.measureText(e).width+14,m=Math.max(4,Math.min(Y-n-4,a==="left"?i:a==="right"?i-n:i-n/2));t.fillStyle="rgba(11,12,16,.9)",t.strokeStyle=c,t.lineWidth=1.2,t.beginPath(),t.roundRect(m,s-11,n,22,7),t.fill(),t.stroke(),p(e,m+n/2,s,c,o,"center",700)}function $(e,i,s,c=6){t.beginPath(),t.arc(e,i,c,0,Math.PI*2),t.fillStyle=s,t.fill(),t.strokeStyle="#0b0c10",t.lineWidth=2,t.stroke()}function z(e,i,s,c,o){let a={X:n=>e.x+34+(e.w-50)*(n+.3)/4.6,Y:n=>e.y+12+(e.h-24)*(1-(n-i)/(s-i))};t.fillStyle="rgba(15,17,22,.6)",t.beginPath(),t.roundRect(e.x,e.y,e.w,e.h,10),t.fill();for(let n=1;n<=4;n++)S(a.X(n),a.Y(i),a.X(n),a.Y(s),"rgba(255,255,255,.05)",1);for(let n=Math.ceil(i/o)*o;n<=s;n+=o)n&&(S(a.X(-.3),a.Y(n),a.X(4.3),a.Y(n),"rgba(255,255,255,.05)",1),p(String(n).replace("-","\u2212"),a.X(0)-7,a.Y(n),Z,10.5,"right",500));G(a.X(-.3),a.Y(0),a.X(4.3)+8,a.Y(0),"#8a8f99",1.3),G(a.X(0),a.Y(i),a.X(0),a.Y(s)-4,"#8a8f99",1.3);for(let n=1;n<=4;n++)p(String(n),a.X(n),a.Y(0)+11,Z,10.5,"center",500);return c.startsWith("f\u2032")?p(c,a.X(0)+8,e.y+12,N,12,"left",700):p(c,a.X(2.3),e.y+13,v,12,"center",700),a}function ee(e,i,s,c,o,a=2.6){if(!(c<=s)){t.strokeStyle=o,t.lineWidth=a,t.beginPath();for(let n=0;n<=120;n++){let m=s+(c-s)*n/120;t[n?"lineTo":"moveTo"](e.X(m),e.Y(i(m)))}t.stroke()}}function de(e,i){for(let c=0;c<160;c++){let o=4*c/160,a=4*(c+1)/160;if(o>=i)break;let n=(o+Math.min(a,i))/2;t.fillStyle=R(n)>=0?"rgba(95,211,141,.18)":"rgba(255,74,60,.18)",t.beginPath(),t.moveTo(e.X(o),e.Y(0)),t.lineTo(e.X(o),e.Y(R(o))),t.lineTo(e.X(Math.min(a,i)),e.Y(R(Math.min(a,i)))),t.lineTo(e.X(Math.min(a,i)),e.Y(0)),t.fill()}}function ue(e,i){let c=[0,1,3,4],o=b=>e.x+52+18+(e.w-52-36)*b/3,a=Math.min(30,e.h*.22),n=a,m=e.h-a-n-6,f=e.y+3;t.fillStyle="rgba(15,17,22,.88)",t.strokeStyle="#3a3f4a",t.lineWidth=1,t.beginPath(),t.roundRect(e.x,e.y,e.w,e.h,10),t.fill(),t.stroke(),S(e.x+52,e.y+4,e.x+52,e.y+e.h-4,"#3a3f4a"),S(e.x+6,f+a,e.x+e.w-6,f+a,"#3a3f4a"),S(e.x+6,f+a+n,e.x+e.w-6,f+a+n,"#3a3f4a"),p("x",e.x+52/2,f+a/2,H,13,"center",700),p("f\u2032(x)",e.x+52/2,f+a+n/2,N,13,"center",700),p("f(x)",e.x+52/2,f+a+n+m/2,v,13,"center",700),c.forEach((b,g)=>p(String(b),o(g),f+a/2,H,13));let T=b=>d===3||d===2&&i>.5+.55*b;if(d===3){let b=l<.97?0:l<=1.03?-1:l<2.97?1:l<=3.03?-2:2;if(t.fillStyle="rgba(232,195,90,.12)",b>=0)t.fillRect(o(b)+8,e.y+4,o(b+1)-o(b)-16,e.h-8);else{let g=-b;t.fillRect(o(g)-14,e.y+4,28,e.h-8)}}let E=[["+",C],["\u2212",J],["+",C]],r=[[1,"b"],[5,"h"],[1,"b"],[5,"h"]],u=f+a+n/2,k=f+a+n+14,h=f+a+n+m-14;T(0)&&(p("0",o(1),u,v,13,"center",700),p("0",o(2),u,v,13,"center",700),S(o(1),f+a+3,o(1),f+a+n-3,"rgba(232,195,90,.4)",1,[3,3]),S(o(2),f+a+3,o(2),f+a+n-3,"rgba(232,195,90,.4)",1,[3,3])),E.forEach(([b,g],x)=>{T(1+x)&&p(b,(o(x)+o(x+1))/2,u,g,17,"center",800)}),r.forEach(([b,g],x)=>{T(4+(x===0?0:x))&&p(String(b),o(x),g==="h"?k:h,x===1||x===2?v:H,13.5,"center",700)}),E.forEach(([,b],g)=>{if(!T(5+g))return;let x=r[g][1]==="h",O=o(g)+12,U=o(g+1)-12,oe=x?k+6:h-6,le=x?h-6:k+6;G(O,oe,U,le,b,2)})}function ge(e){t.setTransform(B,0,0,B,0,0),t.clearRect(0,0,Y,L);let i=(e-Q)/1e3,s=y("bas").getBoundingClientRect().top,c=Y<L,o=!c&&(Y<1100||L<700);document.body.classList.toggle("compact",o);let n=(A.innerHTML?A.getBoundingClientRect().bottom:40)+12,m=s-10,f,T,E;if(c){let h=Math.min(150,(m-n)*.26),b=m-n-h-10;f={x:8,y:n,w:Y-16,h:b*.56},T={x:8,y:n+b*.56+6,w:Y-16,h:b*.44-6},E={x:8,y:m-h,w:Y-16,h}}else{let h=o?Y-24:Y-380,b=h*.6,g=m-n;f={x:12,y:n,w:b,h:g*.56},T={x:12,y:n+g*.56+8,w:b,h:g*.44-8};let x=h-b-16;E={x:12+b+16,y:n+(g-Math.min(g,230))/2,w:x,h:Math.min(g,230)}}let r=z(f,-.6,6.4,"f(x) = x\xB3 \u2212 6x\xB2 + 9x + 1",1),u=z(T,-4.5,10.5,"f\u2032(x)",3);ee(r,X,-.15,4.1,v,2.6);let k=d===0?0:d===1?l:4.15;if(d>=1&&(de(u,Math.min(4,k)),ee(u,R,d===1?0:-.15,k,N,2.6)),(d>=2||d===1&&l>1.02)&&($(u.X(1),u.Y(0),v,5),p("1",u.X(1),u.Y(0)-12,v,11,"center",700)),(d>=2||d===1&&l>3.02)&&($(u.X(3),u.Y(0),v,5),p("3",u.X(3),u.Y(0)-12,v,11,"center",700)),d>=2){let h=d===2?te(i,4.5,5.3):1;h>0&&(t.globalAlpha=h,$(r.X(1),r.Y(5),v,6),V("max local : f(1) = 5",r.X(1)-10,r.Y(5)-12,v,11,"right"),$(r.X(3),r.Y(1),v,6),V("min local : f(3) = 1",r.X(3),r.Y(1)+24,v,11),t.globalAlpha=1)}if(d!==2){t.save(),t.beginPath(),t.rect(f.x,f.y,f.w,f.h),t.clip();let h=R(l),b=W(h),g=.75/Math.sqrt(1+(h*(r.Y(0)-r.Y(1))/(r.X(1)-r.X(0)))**2/4);S(r.X(l-g),r.Y(X(l)-h*g),r.X(l+g),r.Y(X(l)+h*g),b,3),$(r.X(l),r.Y(X(l)),b,6.5),t.restore();{let x=X(l)-h*l,O=Math.abs(h)<.18?`tangente : y = ${M(X(l),2)}`:`tangente : y = ${M(h,2)} x ${x<0?"\u2212":"+"} ${M(Math.abs(x),2)}`,U=Math.max(f.y+26,Math.min(f.y+f.h-14,r.Y(X(l))+(l<2||d===3?-30:32)));V(O,r.X(l),U,b,12)}d===1&&(S(r.X(l),r.Y(X(l))+8,u.X(l),u.Y(h)-8,"rgba(255,255,255,.25)",1.2,[4,4]),$(u.X(l),u.Y(h),b,6)),d===3&&(S(r.X(l),r.Y(X(l)),r.X(l),r.Y(0),"rgba(255,255,255,.25)",1,[4,4]),$(u.X(l),u.Y(h),b,6),S(u.X(l),u.Y(0),u.X(l),u.Y(h),b,2))}if(d===1)for(let h of[1,3])l>h+.05&&S(r.X(h-.45),r.Y(X(h)),r.X(h+.45),r.Y(X(h)),"rgba(232,195,90,.55)",2,[5,4]);ue(E,i)}function se(e){let i=(e-Q)/1e3;l=be(i),he(i),Y&&L&&ge(e),requestAnimationFrame(se)}K();P(0);requestAnimationFrame(se);window.__aller=P;})();

@@ -2,55 +2,137 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>R1.03 · Chapitre IV — Le microscope</title>
+<!--
+  Gabarit commun des applications « Visualiser » de R1.03 (2D et 3D).
+  Il est rempli par construire_tout.py : titre, sous-titre du bandeau, contrôles
+  propres à l’application (fichier « extra ») et code JavaScript compilé par esbuild.
+  Disposition : le dessin occupe tout l'écran (#vue) ; par-dessus, un bandeau en haut (header, .aide)
+  et, en bas, la pile #bas = légende de l'étape + contrôles propres + barre de navigation.
+  Trois formats d'écran sont traités : ordinateur / tablette, téléphone en portrait (≤ 640 px de large)
+  et téléphone en paysage (≤ 500 px de haut).
+-->
 <style>
-  html, body { margin: 0; height: 100%; background: #0b0c10; color: #f3f1ea; font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
+  /* ── Couleurs et polices communes ─────────────────────────────────────────────────────────── */
+  :root { --fond: #0b0c10; --texte: #f3f1ea; --doux: #9aa0aa; --pale: #6e737d; --or: #e8c35a; --bouton: #15171d; --bord: #2c3039;
+          --ui: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --serif: Georgia, "Times New Roman", serif;
+          --marge-bas: max(14px, env(safe-area-inset-bottom)); }
+  html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: var(--serif); overflow: hidden;
+               -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  button { font-family: var(--ui); }
+
+  /* ── Zone de dessin plein écran ───────────────────────────────────────────────────────────── */
   #vue { position: fixed; inset: 0; }
   #vue canvas { display: block; touch-action: none; }
-  .etiquettes { position: absolute; inset: 0; pointer-events: none; }
-  .cote { color: #f3f1ea; font: 600 14px "Segoe UI", system-ui, sans-serif; background: rgba(11,12,16,.55); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
-  header { position: fixed; top: 0; left: 0; right: 0; padding: 12px 18px; display: flex; justify-content: space-between; align-items: baseline; pointer-events: none;
-           font: 14px "Segoe UI", system-ui, sans-serif; color: #9aa0aa; }
-  header b { color: #e8c35a; font-weight: 600; }
-  #bas { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(900px, 94vw); display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  #legende { background: rgba(0,0,0,.62); border-radius: 10px; padding: 12px 20px; font-size: clamp(16px, 2.1vw, 22px); line-height: 1.45; text-align: center; }
+  .etiquettes { position: absolute; inset: 0; pointer-events: none; }        /* étiquettes HTML posées sur la 3D */
+  .cote { color: var(--texte); font: 600 14px var(--ui); background: rgba(11,12,16,.55); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  .nom { font: 700 15px var(--serif); padding: 1px 7px; border-radius: 5px; background: rgba(11,12,16,.7); }
+  .note { font: 600 13px var(--ui); color: #fff; background: rgba(11,12,16,.78); border: 1px solid rgba(232,195,90,.7); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+  .c-a3 { color: #6fa3ff; } .c-a2b { color: #5fd39a; } .c-ab2 { color: #ffa45e; } .c-b3 { color: #ffd166; }   /* couleurs du cube (a + b)³ */
+
+  /* ── Bandeau du haut ──────────────────────────────────────────────────────────────────────── */
+  header { position: fixed; top: 0; left: 0; right: 0; padding: 12px 18px; display: flex; justify-content: space-between; align-items: baseline;
+           pointer-events: none; font: 14px var(--ui); color: var(--doux); }
+  header b { color: var(--or); font-weight: 600; }
+  .aide { position: fixed; top: 38px; left: 18px; font: 12.5px var(--ui); color: var(--pale); pointer-events: none; }
+
+  /* ── Pile du bas : légende, contrôles propres, navigation ─────────────────────────────────── */
+  #bas { position: fixed; left: 50%; bottom: var(--marge-bas); transform: translateX(-50%); width: min(900px, calc(100vw - 16px));
+         display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #legende { background: rgba(0,0,0,.62); border-radius: 10px; padding: 12px 20px; font-size: clamp(15px, 2.1vw, 22px); line-height: 1.45; text-align: center; box-sizing: border-box; max-width: 100%; }
   #legende b { color: #fff; }
-  .nav { display: flex; align-items: center; gap: 10px; font: 14px "Segoe UI", system-ui, sans-serif; }
-  .nav button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .nav { display: flex; align-items: center; justify-content: center; gap: 10px; font: 14px var(--ui); max-width: 100%; }
+  .nav button { font: inherit; background: var(--bouton); color: var(--texte); border: 1px solid var(--bord); border-radius: 8px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
   .nav button:disabled { opacity: .35; cursor: default; }
-  .nav button { white-space: nowrap; }
-  .nav .point { width: 12px; height: 12px; border-radius: 50%; background: #2c3039; border: none !important; padding: 0 !important; }
-  .nav .point.actif { background: #e8c35a; }
-  .nav .point { background: #3a3f4a; }
-  @media (max-width: 640px) { header span:last-child { display: none; } header { font-size: 13px; } .aide { display: none; } .nav { gap: 6px; } .nav button { padding: 7px 10px; } body.longue #points { display: none !important; } }
-  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
-  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
-  .nom { font: 700 15px Georgia, serif; padding: 1px 7px; border-radius: 5px; background: rgba(11,12,16,.7); }
-  .c-a3 { color: #6fa3ff; } .c-a2b { color: #5fd39a; } .c-ab2 { color: #ffa45e; } .c-b3 { color: #ffd166; }
-  .reglages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; font: 14px 'Segoe UI', system-ui, sans-serif; background: rgba(0,0,0,.45); border-radius: 10px; padding: 8px 14px; }
-  .reglages label { display: flex; align-items: center; gap: 6px; }
-  .reglages input[type=range] { width: 120px; accent-color: #e8c35a; }
-  .reglages button { font: inherit; background: #15171d; color: #f3f1ea; border: 1px solid #2c3039; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-  #verif { font: 15px Georgia, serif; text-align: center; color: #d9d6cc; }
+  #points { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .nav .point { width: 12px; height: 12px; border-radius: 50%; background: #3a3f4a; border: none !important; padding: 0 !important; flex: 0 0 auto; }
+  .nav .point.actif { background: var(--or); }
   body.mode-special #prec, body.mode-special #suiv, body.mode-special #points, body.mode-special #rejouer { visibility: hidden; }
-  @media (max-width: 640px) { .reglages input[type=range] { width: 90px; } #verif { font-size: 13px; } }
-  #echelle { position: fixed; right: 14px; top: 64px; list-style: none; margin: 0; padding: 8px 10px; background: rgba(0,0,0,.45); border-radius: 10px; font: 13px 'Segoe UI', system-ui, sans-serif; color: #9aa0aa; }
+
+  /* contrôles « À vous de jouer » (curseurs, boutons) */
+  .reglages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; font: 14px var(--ui); background: rgba(0,0,0,.45); border-radius: 10px; padding: 8px 14px; max-width: 100%; box-sizing: border-box; }
+  .reglages label { display: flex; align-items: center; gap: 6px; }
+  .reglages input[type=range] { width: 120px; accent-color: var(--or); }
+  .reglages button { font: inherit; background: var(--bouton); color: var(--texte); border: 1px solid var(--bord); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  #verif { font: 15px var(--serif); text-align: center; color: #d9d6cc; }
+
+  /* ── Éléments propres à certaines applications ────────────────────────────────────────────── */
+  #message { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font: 16px var(--ui);
+             color: var(--texte); background: rgba(11,12,16,.92); z-index: 5; cursor: pointer; }
+  #echelle { position: fixed; right: 14px; top: 64px; list-style: none; margin: 0; padding: 8px 10px; background: rgba(0,0,0,.45); border-radius: 10px; font: 13px var(--ui); color: var(--doux); }
   #echelle li { padding: 3px 4px; cursor: pointer; border-left: 3px solid transparent; }
-  #echelle li span { color: #6e737d; margin-left: 6px; font-size: 12px; }
-  #echelle li.ici { color: #fff; border-left-color: #e8c35a; }
-  #echelle li.ici span { color: #e8c35a; }
-  @media (max-width: 640px) { #echelle { top: 60px; right: 6px; font-size: 11px; padding: 4px 6px; } #echelle li span { display: none; } }
-  .note { font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #fff; background: rgba(11,12,16,.78); border: 1px solid rgba(232,195,90,.7); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
-  #barre { display: flex; align-items: center; gap: 8px; font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #f3f1ea; }
-  #barre i { display: block; height: 6px; border: 2px solid #f3f1ea; border-top: none; }
-  @media (max-width: 640px) { .note { font-size: 11px; padding: 1px 5px; } }
-  #credits { position: fixed; left: 10px; bottom: 6px; z-index: 3; font: 11px 'Segoe UI', system-ui, sans-serif; color: #8a8f99; max-width: min(520px, 90vw); }
+  #echelle li span { color: var(--pale); margin-left: 6px; font-size: 12px; }
+  #echelle li.ici { color: #fff; border-left-color: var(--or); }
+  #echelle li.ici span { color: var(--or); }
+  #barre { display: flex; align-items: center; gap: 8px; font: 600 13px var(--ui); color: var(--texte); }   /* barre d'échelle */
+  #barre i { display: block; height: 6px; border: 2px solid var(--texte); border-top: none; }
+  #credits { position: fixed; left: 10px; bottom: 6px; z-index: 3; font: 11px var(--ui); color: #8a8f99; max-width: min(520px, 90vw); }
   #credits summary { cursor: pointer; }
   #credits ul { margin: 6px 0 0; padding: 8px 10px 8px 22px; background: rgba(16,18,22,.94); border: 1px solid #333842; border-radius: 6px; line-height: 1.5; color: #c9ccd2; }
   #credits a { color: #e8b923; }
-  @media (max-width: 640px) { #credits { bottom: auto; top: 30px; left: 18px; } }
-  .aide { position: fixed; top: 38px; left: 18px; font: 12.5px "Segoe UI", system-ui, sans-serif; color: #6e737d; pointer-events: none; }
+
+  /* ── Superpositions des applications pas à pas : sous-titres, équation, « À retenir » ───────
+     (règles de base ; les applications peuvent les préciser dans leur fichier « extra ») */
+  #legende .fil { font: 11.5px 'Segoe UI', system-ui, sans-serif; color: #6e737d; margin-top: 6px; letter-spacing: .05em; }
+  #legende .fil b { color: #e8c35a; }
+  #legende:has(.fil) { cursor: pointer; }
+  #legende.neuf { animation: apparait .45s ease; }
+  @keyframes apparait { from { opacity: .15; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  #equation { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); text-align: center; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.5); border-radius: 12px; padding: 7px 22px 8px; white-space: nowrap; z-index: 2; }
+  #equation .eq { font: 600 23px Georgia, serif; color: #f3f1ea; margin: 2px 0; }
+  #equation .eq.gris { color: #8a8f99; font-size: 19px; }
+  #equation .vive { font-variant-numeric: tabular-nums; }
+  #equation .sous { font: 14px 'Segoe UI', system-ui, sans-serif; color: #b9bcc4; margin-top: 2px; }
+  #retenir { position: fixed; right: 14px; top: 150px; width: 340px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; max-height: calc(100vh - 410px); overflow-y: auto; }
+  #retenir .titre { font-weight: 600; color: #e8c35a; margin-bottom: 4px; }
+  #retenir .rnote { color: #b9bcc4; padding: 3px 0 3px 10px; border-left: 2px solid #2c3039; margin: 3px 0; }
+  #retenir .rnote.neuve { color: #f3f1ea; border-left-color: #e8c35a; }
+  #retenir .rnote b { color: #f3f1ea; }
+
+  /* ── Téléphone en portrait ────────────────────────────────────────────────────────────────── */
+  @media (max-width: 640px) {
+    header { padding: 10px 12px; font-size: 13px; }
+    header span:last-child { display: none; }
+    .aide { display: none; }
+    #bas { gap: 7px; }
+    #legende { padding: 9px 12px; font-size: 15px; line-height: 1.4; }
+    .nav { gap: 6px; }
+    .nav button { padding: 8px 11px; }
+    .nav .long { display: none; }                  /* « Précédent », « Suivant », « Rejouer » : flèches seules */
+    #points { gap: 6px; }
+    .nav .point { width: 10px; height: 10px; }
+    body.longue #points { display: none !important; }
+    .reglages { gap: 6px 10px; padding: 6px 10px; font-size: 13px; }
+    .reglages input[type=range] { width: 90px; }
+    .reglages button { padding: 6px 10px; }
+    #verif { font-size: 13px; }
+    #echelle { top: 60px; right: 6px; font-size: 11px; padding: 4px 6px; }
+    #echelle li span { display: none; }
+    .note { font-size: 11px; padding: 1px 5px; }
+    #credits { bottom: auto; top: 34px; left: 12px; }
+  }
+  @media (max-width: 360px) {
+    .nav button { padding: 7px 9px; }
+    #legende { font-size: 14px; }
+  }
+
+  /* ── Téléphone en paysage (peu de hauteur) : tout le bas se tasse ─────────────────────────── */
+  @media (max-height: 500px) and (orientation: landscape) {
+    header { padding: 6px 14px; font-size: 12.5px; }
+    .aide { display: none; }
+    #bas { gap: 5px; bottom: max(6px, env(safe-area-inset-bottom)); width: min(760px, calc(100vw - 16px)); }
+    #legende { padding: 6px 14px; font-size: 14px; line-height: 1.35; }
+    .nav { gap: 8px; font-size: 13px; }
+    .nav button { padding: 5px 11px; }
+    .nav .point { width: 10px; height: 10px; }
+    .reglages { padding: 4px 10px; gap: 4px 12px; font-size: 13px; }
+    .reglages button { padding: 4px 10px; }
+    #verif { font-size: 13px; }
+    #echelle { top: 34px; font-size: 11px; padding: 4px 6px; }
+    #credits { bottom: auto; top: 26px; left: 12px; }
+    body:has(#echelle) #bas { width: min(760px, calc(100vw - 330px)); }   /* l'échelle occupe le bord droit */
+  }
 </style>
 </head>
 <body>
@@ -67,42 +149,35 @@
   </div>
   <div id="equation"></div>
   <div id="retenir"></div>
+  
   <style>
-    #legende .fil { font: 11.5px 'Segoe UI', system-ui, sans-serif; color: #6e737d; margin-top: 6px; letter-spacing: .05em; }
-    #legende .fil b { color: #e8c35a; }
-    #legende { cursor: pointer; }
-    #legende.neuf { animation: apparait .45s ease; }
-    @keyframes apparait { from { opacity: .15; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-    #equation { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); text-align: center; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.5); border-radius: 12px; padding: 7px 22px 8px; white-space: nowrap; z-index: 2; }
-    #equation .eq { font: 600 23px Georgia, serif; color: #f3f1ea; margin: 2px 0; }
-    #equation .eq.gris { color: #8a8f99; font-size: 19px; }
-    #equation .vive { font-variant-numeric: tabular-nums; }
-    #equation .sous { font: 14px 'Segoe UI', system-ui, sans-serif; color: #b9bcc4; margin-top: 2px; }
-    #retenir { position: fixed; right: 14px; top: 150px; width: 340px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; max-height: calc(100vh - 410px); overflow-y: auto; }
-    #retenir .titre { font-weight: 600; color: #e8c35a; margin-bottom: 4px; }
-    #retenir .rnote { color: #b9bcc4; padding: 3px 0 3px 10px; border-left: 2px solid #2c3039; margin: 3px 0; }
-    #retenir .rnote.neuve { color: #f3f1ea; border-left-color: #e8c35a; }
-    #retenir .rnote b { color: #f3f1ea; }
-    
+    /* Superpositions sur petits écrans. Placées APRÈS les contrôles propres de l'application, comme
+       avant le regroupement : elles l'emportent sur les réglages de base que l'application précise. */
     @media (max-aspect-ratio: 1/1) {
-      #equation { top: 64px; padding: 4px 10px; max-width: 94vw; white-space: normal; } #equation .eq { font-size: 15px; } #equation .eq.gris { font-size: 13px; } #equation .sous { font-size: 11.5px; }
-      #retenir { top: 30px; right: 8px; width: auto; max-width: 70vw; font-size: 12.5px; padding: 4px 9px; cursor: pointer; max-height: 60vh; }
-      #retenir .rnote { display: none; } #retenir.ouvert .rnote { display: block; } #retenir .titre { margin: 0; } #retenir .titre::after { content: ' ▾'; }
-      .reglages input[type=range] { width: 70px; }
+        #equation { top: 64px; padding: 4px 10px; max-width: 94vw; white-space: normal; } #equation .eq { font-size: 15px; } #equation .eq.gris { font-size: 13px; } #equation .sous { font-size: 11.5px; }
+        #retenir { top: 30px; right: 8px; width: auto; max-width: 70vw; font-size: 12.5px; padding: 4px 9px; cursor: pointer; max-height: 60vh; }
+        #retenir .rnote { display: none; } #retenir.ouvert .rnote { display: block; } #retenir .titre { margin: 0; } #retenir .titre::after { content: ' ▾'; }
+        body:has(#retenir) .reglages input[type=range] { width: 70px; }
     }
     body.compact .aide { display: none; }
     body.compact #retenir { top: 34px !important; right: 8px; left: auto !important; width: auto; max-width: min(420px, 60vw); max-height: 70vh !important; font-size: 13px; padding: 4px 10px; cursor: pointer; z-index: 3; }
     body.compact #retenir .rnote { display: none; } body.compact #retenir.ouvert .rnote { display: block; } body.compact #retenir .titre { margin: 0; } body.compact #retenir .titre::after { content: ' ▾'; } body.compact #retenir.ouvert .titre::after { content: ' ▴'; } body.compact #retenir.ouvert { background: rgba(11,12,16,.97); box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+    body:has(#retenir) header span:last-child { display: none; }    /* « À retenir » occupe le coin haut droit */
+    body:has(#equation:not(:empty)) .aide { display: none; }       /* l'équation prend la place de l'aide */
+    @media (max-aspect-ratio: 1/1) { #credits { bottom: auto; top: 34px; left: 12px; } }   /* tablette en portrait : crédits en haut */
+    @media (max-aspect-ratio: 1/1) and (min-width: 641px) { #credits { top: 62px; } }   /* sous la ligne d'aide, visible sur tablette */
+    @media (max-height: 500px) and (orientation: landscape) {
+      #equation { top: 30px; padding: 3px 12px; max-width: calc(100vw - 330px); white-space: normal; }   /* laisse la place de « À retenir » */ #equation .eq { font-size: 17px; margin: 1px 0; } #equation .eq.gris { font-size: 14px; } #equation .sous { font-size: 12px; }
+    }
   </style>
-
   <div class="nav">
-    <button id="prec">◀ Précédent</button>
-    <span id="points" style="display:flex;gap:8px"></span>
-    <button id="suiv">Suivant ▶</button>
-    <button id="rejouer">↺ Rejouer</button>
+    <button id="prec" aria-label="Étape précédente">◀<span class="long"> Précédent</span></button>
+    <span id="points"></span>
+    <button id="suiv" aria-label="Étape suivante"><span class="long">Suivant </span>▶</button>
+    <button id="rejouer" aria-label="Recommencer">↺<span class="long"> Rejouer</span></button>
   </div>
 </div>
-<script>(()=>{var y=(e,o=0)=>{let t=Math.abs(e)<.5*10**-o?0:e;return(o?t.toFixed(o):String(Math.round(t))).replace(".",",").replace(/^-/,"\u2212")},be=e=>e<=0?0:e>=1?1:e*e*(3-2*e),J=(e,o,t)=>be((e-o)/(t-o)),j="#e8c35a",A="#f3f1ea",H="#8a8f99",W="#4d9bff",Q="#5fd38d",X="#ff4a3c";var m=e=>document.getElementById(e),x={ctx:null,W:0,H:0,DPR:1},V=m("vue"),D=document.createElement("canvas");V.appendChild(D);x.ctx=D.getContext("2d");function K(){x.DPR=Math.min(2,devicePixelRatio||1),x.W=V.clientWidth,x.H=V.clientHeight,D.width=x.W*x.DPR,D.height=x.H*x.DPR,D.style.width=x.W+"px",D.style.height=x.H+"px"}addEventListener("resize",K);"ResizeObserver"in window&&new ResizeObserver(K).observe(V);K();var q={etape:0,t0:performance.now()},S=null,C=-1,F=m("legende");function oe(){if(!S)return;let e=re(),o=0;if(S.forEach(([r],i)=>{r<=e&&(o=i)}),o===C)return;C=o;let t=S.length>1?`<div class="fil">${S.map((r,i)=>i===o?"<b>\u25CF</b>":"\u25CF").join(" ")}${o<S.length-1?" &nbsp;\xB7 touchez le texte pour passer \xE0 la suite":""}</div>`:"";F.innerHTML=S[o][1]+t,F.classList.remove("neuf"),F.offsetWidth,F.classList.add("neuf")}F.addEventListener("click",()=>{S&&C<S.length-1&&(q.t0=performance.now()-S[C+1][0]*1e3-50)});var I=m("equation"),U=m("retenir");document.body.append(I,U);function ie(e,o,t=()=>{}){let r=m("legende"),i=m("points");i.innerHTML=e.map((n,l)=>`<button class="point" aria-label="\xC9tape ${l+1}"></button>`).join("");let a=[...i.children];function s(n){q.etape=Math.max(0,Math.min(e.length-1,n)),S=e[q.etape].seq||null,C=-1,S||(r.innerHTML=e[q.etape].txt),a.forEach((l,b)=>l.classList.toggle("actif",b===q.etape)),m("prec").disabled=q.etape===0,m("suiv").disabled=q.etape===e.length-1,q.t0=performance.now(),U.innerHTML='<div class="titre">\u{1F4CC} \xC0 retenir</div>'+o.slice(0,q.etape+1).map((l,b)=>l.map(p=>`<div class="rnote${b===q.etape?" neuve":""}">${p}</div>`).join("")).join(""),m("jouer").style.display=q.etape===e.length-1?"flex":"none",t(q.etape),oe()}return m("prec").onclick=()=>s(q.etape-1),m("suiv").onclick=()=>s(q.etape+1),m("rejouer").onclick=()=>s(0),a.forEach((n,l)=>n.onclick=()=>s(l)),U.addEventListener("click",()=>U.classList.toggle("ouvert")),document.querySelector(".aide").textContent="Suivez les \xE9tapes avec les boutons du bas",window.__aller=s,s}function N(e){I.innerHTML!==e&&(I.innerHTML=e)}function re(){return(performance.now()-q.t0)/1e3}function se(){let{W:e,H:o}=x,t=e<o,r=!t&&(e<1100||o<700);document.body.classList.toggle("compact",r);let i=(I.innerHTML?I.getBoundingClientRect().bottom:40)+12,a=m("bas").getBoundingClientRect().top-10,s=t||r?e-8:e-370;return{x:8,y:i,w:s-8,h:Math.max(80,a-i),portrait:t,compact:r}}function O(e,o,t,r=A,i=14,a="center",s=600,n='"Segoe UI", system-ui, sans-serif'){let l=x.ctx;l.fillStyle=r,l.font=`${s} ${i}px ${n}`,l.textAlign=a,l.textBaseline="middle",l.fillText(e,o,t)}function k(e,o,t,r,i,a=1,s=null){let n=x.ctx;n.strokeStyle=i,n.lineWidth=a,n.setLineDash(s||[]),n.beginPath(),n.moveTo(e,o),n.lineTo(t,r),n.stroke(),n.setLineDash([])}function ae(e,o,t,r,i,a=2){let s=Math.hypot(t-e,r-o);if(s<2)return;let n=x.ctx,l=Math.atan2(r-o,t-e),b=Math.min(10,s*.45);k(e,o,t-b*.7*Math.cos(l),r-b*.7*Math.sin(l),i,a),n.fillStyle=i,n.beginPath(),n.moveTo(t,r),n.lineTo(t-b*Math.cos(l-.42),r-b*Math.sin(l-.42)),n.lineTo(t-b*Math.cos(l+.42),r-b*Math.sin(l+.42)),n.fill()}function Z(e,o,t,r,i=12,a="center"){let s=x.ctx;s.font=`700 ${i}px "Segoe UI", system-ui, sans-serif`;let n=s.measureText(e).width+14,l=Math.max(4,Math.min(x.W-n-4,a==="left"?o:a==="right"?o-n:o-n/2));s.fillStyle="rgba(11,12,16,.9)",s.strokeStyle=r,s.lineWidth=1.2,s.beginPath(),s.roundRect(l,t-11,n,22,7),s.fill(),s.stroke(),O(e,l+n/2,t,r,i,"center",700)}function Y(e,o,t,r=6){let i=x.ctx;i.beginPath(),i.arc(e,o,r,0,Math.PI*2),i.fillStyle=t,i.fill(),i.strokeStyle="#0b0c10",i.lineWidth=2,i.stroke()}function pe(e,o=10,t="rgba(15,17,22,.6)"){let r=x.ctx;r.fillStyle=t,r.beginPath(),r.roundRect(e.x,e.y,e.w,e.h,o),r.fill()}function le(e,o,t,r,i,{pasX:a=1,pasY:s=1,nomX:n="x",nomY:l="y",marge:b=26,egal:p=!1,graduer:d=!0}={}){let f=(e.w-2*b)/(t-o),g=(e.h-2*b)/(i-r);p&&(f=g=Math.min(f,g));let v=e.x+e.w/2-f*(o+t)/2,T=e.y+e.h/2+g*(r+i)/2,M={X:u=>v+f*u,Y:u=>T-g*u,sx:f,sy:g,x1:(e.x+4-v)/f,x2:(e.x+e.w-4-v)/f,y1:(T-e.y-e.h+4)/g,y2:(T-e.y-4)/g};pe(e);let E=x.ctx;if(E.save(),E.beginPath(),E.rect(e.x,e.y,e.w,e.h),E.clip(),d){for(let u=Math.ceil(M.x1/a)*a;u<=M.x2;u+=a)k(M.X(u),e.y,M.X(u),e.y+e.h,"rgba(255,255,255,.06)",1);for(let u=Math.ceil(M.y1/s)*s;u<=M.y2;u+=s)k(e.x,M.Y(u),e.x+e.w,M.Y(u),"rgba(255,255,255,.06)",1)}let L=Math.max(e.y+10,Math.min(e.y+e.h-10,M.Y(0))),P=Math.max(e.x+10,Math.min(e.x+e.w-10,M.X(0)));if(ae(e.x+4,L,e.x+e.w-6,L,H,1.3),ae(P,e.y+e.h-4,P,e.y+6,H,1.3),d){let u=h=>Math.abs(h)<1e-9?"":y(h,Math.abs(a-Math.round(a))>1e-9?1:0);for(let h=Math.ceil(M.x1/a)*a;h<=M.x2-a*.3;h+=a){let R=u(h);R&&O(R,M.X(h),L+11,H,10.5,"center",500)}for(let h=Math.ceil(M.y1/s)*s;h<=M.y2-s*.3;h+=s){let R=Math.abs(h)<1e-9?"":y(h,Math.abs(s-Math.round(s))>1e-9?1:0);R&&O(R,P-6,M.Y(h),H,10.5,"right",500)}}return O(n,e.x+e.w-10,L-12,H,12,"right",700),O(l,P+8,e.y+14,H,12,"left",700),E.restore(),M}function z(e,o,t,r,i,a=2.6,s=null,n=240){let l=x.ctx;l.strokeStyle=i,l.lineWidth=a,l.setLineDash(s||[]),l.beginPath();let b=!0;for(let p=0;p<=n;p++){let d=t+(r-t)*p/n,f=o(d);if(!isFinite(f)||Math.abs(e.Y(f))>1e5){b=!0;continue}l[b?"moveTo":"lineTo"](e.X(d),e.Y(f)),b=!1}l.stroke(),l.setLineDash([])}function ce(e,o){let t=x.ctx;t.save(),t.beginPath(),t.rect(e.x,e.y,e.w,e.h),t.clip(),o(),t.restore()}function ue(e){function o(){oe();let{ctx:t,DPR:r,W:i,H:a}=x;i&&a&&(t.setTransform(r,0,0,r,0,0),t.clearRect(0,0,i,a),e(re())),requestAnimationFrame(o)}requestAnimationFrame(o)}var B=e=>e**3-6*e*e+9*e+1;var fe=e=>1.5+Math.abs(e-2)-.25*(e-2)**2,de=[["Vue au <b>microscope</b>, une courbe \xAB lisse \xBB ressemble de plus en plus \xE0 une <b>droite</b>."],["Cette droite est la <b>tangente</b> ; sa pente est le nombre d\xE9riv\xE9 <b>f\u2032(a)</b>.","La pente mesur\xE9e dans la fen\xEAtre, (f(a + h) \u2212 f(a \u2212 h)) / 2h, tend vers f\u2032(a) quand on zoome."],["<b>Approximation affine</b> : pour h petit, f(a + h) \u2248 f(a) + f\u2032(a)\xB7h.","C'est ainsi qu'on calcule une petite variation : \u0394f \u2248 f\u2032(a)\xB7\u0394x (dilatation, erreur de mesure\u2026)."],["Si la courbe garde un <b>angle</b> m\xEAme au plus fort zoom, il n'y a pas de tangente unique : la fonction n'est <b>pas d\xE9rivable</b> en ce point."],["D\xE9rivable en a \u27FA la courbe, vue de tr\xE8s pr\xE8s autour de a, se confond avec une droite non verticale."]],G=[{txt:"On place un <b>microscope</b> sur la courbe et on zoome de plus en plus fort : que devient la courbe dans l'oculaire ?"},{txt:"La droite qu'on voit au microscope est la <b>tangente</b> (en pointill\xE9s) : sa pente est <b>f\u2032(a)</b>."},{txt:"Puisque la courbe et sa tangente se confondent de pr\xE8s, on peut <b>remplacer f par sa tangente</b> pour un petit d\xE9placement h."},{txt:"Contre-exemple : une courbe avec un <b>angle</b>. On a beau zoomer, le coin reste un coin : pas de tangente, pas de d\xE9riv\xE9e."},{txt:"<b>\xC0 vous de jouer</b> : d\xE9placez le microscope, r\xE9glez le zoom, comparez les deux courbes."}],$={a:1.6,z:1.6,fn:"f",tan:!0};G[0].seq=[[0,`\xC0 gauche, la courbe de f. Le <b style="color:#4d9bff">cercle bleu</b> autour du point indique la petite zone que l'on regarde au microscope.`],[1.6,"\xC0 droite, l'<b>oculaire</b> montre cette zone <b>agrandie</b>. Le grossissement augmente petit \xE0 petit\u2026"],[4.5,"Plus on zoome, plus la courbe para\xEEt <b>droite</b> dans l'oculaire, et la pente mesur\xE9e (en bas) ne bouge presque plus."]];G[1].seq=[[0,'On ajoute en <b style="color:#4d9bff">pointill\xE9s bleus</b> la <b>tangente</b> \xE0 la courbe au point \xE9tudi\xE9.'],[3,"Dans l'oculaire, la courbe et la tangente se <b>confondent</b> : la tangente, c'est la droite que l'on voit quand on zoome."],[6.5,"Sa pente est le <b>nombre d\xE9riv\xE9</b> : f\u2032(0,6) = 2,88. La pente mesur\xE9e dans l'oculaire donne presque la m\xEAme valeur."]];G[2].seq=[[0,`On part de a = 1,5 et on avance de <b>h = 0,3</b> (<b style="color:#5fd38d">segment vert</b> dans l'oculaire).`],[2.5,'Le point <b style="color:#e8c35a">dor\xE9</b> est sur la vraie courbe, le point <b style="color:#4d9bff">bleu</b> est sur la tangente. On remplace la vraie valeur f(1,8) par la valeur lue sur la tangente.'],[6,`L'erreur commise est le <b style="color:#ff4a3c">trait rouge</b>. Elle est petite : l'approximation est bonne, et d'autant meilleure que h est petit.`]];G[3].seq=[[0,"Voici une courbe avec un <b>coin</b> en x = 2 (comme la valeur absolue)."],[2,"On zoome de plus en plus sur le coin\u2026"],[5,`\u2026 mais le coin <b>ne dispara\xEEt pas</b> : \xE0 gauche la pente vaut \u22121, \xE0 droite +1. Il n'y a pas <b>une</b> tangente : f n'est <b style="color:#ff4a3c">pas d\xE9rivable</b> en 2.`]];var he=ie(G,de,e=>{e===4&&_()}),ee=m("iA"),te=m("iZ");function _(){ee.value=$.a,te.value=$.z,m("vA").textContent=y($.a,2),m("vZ").textContent="\xD7 "+y(10**$.z,0),m("fn").value=$.fn,m("tan").checked=$.tan}ee.oninput=()=>{$.a=+ee.value,_()};te.oninput=()=>{$.z=+te.value,_()};m("fn").onchange=()=>{$.fn=m("fn").value,$.fn==="g"&&($.a=2),_()};m("tan").onchange=()=>{$.tan=m("tan").checked};function xe(e){let o=q.etape;return o===0?{F:B,a:.6,Z:10**(2.4*J(e,1,7)),tan:!1}:o===1?{F:B,a:.6,Z:10**(1.6+.4*Math.sin(e*.6)),tan:!0}:o===2?{F:B,a:1.5,Z:10**.4,tan:!0,h:.3}:o===3?{F:fe,a:2,Z:10**(2.6*J(e,1,7)),tan:!1,coin:!0}:{F:$.fn==="f"?B:fe,a:$.a,Z:10**$.z,tan:$.tan,coin:$.fn==="g"}}ue(e=>{let o=q.etape,t=se(),r=xe(e),{F:i,a,Z:s}=r,n=x.ctx,l,b;if(t.portrait){let c=t.h*.5;l={x:t.x,y:t.y,w:t.w,h:c-6},b={x:t.x,y:t.y+c,w:t.w,h:t.h-c}}else{let c=t.w*.55;l={x:t.x,y:t.y,w:c-8,h:t.h},b={x:t.x+c,y:t.y,w:t.w-c,h:t.h}}let p=le(l,-.3,4.3,-.5,6.5,{pasX:1,pasY:1}),d=Math.min(b.w,b.h)/2-18,f=b.x+b.w/2,g=b.y+b.h/2,v=i(a),T=r.coin&&Math.abs(a-2)<1e-9?NaN:(i(a+1e-5)-i(a-1e-5))/2e-5,M=p.sx*s,E=p.sy*s,L=d/M;ce(l,()=>{z(p,i,-.3,4.3,j,2.6),r.tan&&isFinite(T)&&z(p,w=>v+T*(w-a),a-1.2,a+1.2,"rgba(77,155,255,.7)",1.6,[6,5]),Y(p.X(a),p.Y(v),A,4);let c=Math.max(5,d/s);n.strokeStyle=W,n.lineWidth=2,n.beginPath(),n.arc(p.X(a),p.Y(v),c,0,2*Math.PI),n.stroke(),Z("zone observ\xE9e",p.X(a),p.Y(v)+c+18,W,11.5)});let P=Math.max(5,d/s);t.portrait?(k(p.X(a)-P,p.Y(v),f-d,g,"rgba(77,155,255,.3)",1),k(p.X(a)+P,p.Y(v),f+d,g,"rgba(77,155,255,.3)",1)):(k(p.X(a),p.Y(v)-P,f,g-d,"rgba(77,155,255,.3)",1),k(p.X(a),p.Y(v)+P,f,g+d,"rgba(77,155,255,.3)",1)),n.save(),n.beginPath(),n.arc(f,g,d,0,2*Math.PI),n.fillStyle="#10131a",n.fill(),n.clip();let u=c=>f+(c-a)*M,h=c=>g-(c-v)*E;for(let c=-4;c<=4;c++)k(f+c*d/4,g-d,f+c*d/4,g+d,"rgba(255,255,255,.05)",1),k(f-d,g+c*d/4,f+d,g+c*d/4,"rgba(255,255,255,.05)",1);n.strokeStyle=j,n.lineWidth=3,n.beginPath();for(let c=0;c<=300;c++){let w=a-L+2*L*c/300;n[c?"lineTo":"moveTo"](u(w),h(i(w)))}if(n.stroke(),r.tan&&isFinite(T)&&(n.setLineDash([8,6]),n.strokeStyle=W,n.lineWidth=2,n.beginPath(),n.moveTo(u(a-L),h(v-T*L)),n.lineTo(u(a+L),h(v+T*L)),n.stroke(),n.setLineDash([])),r.h){let c=r.h,w=a+c;k(u(w),h(i(w)),u(w),h(v+T*c),X,2.5),Y(u(w),h(i(w)),j,5),Y(u(w),h(v+T*c),W,5),k(u(a),h(v)+30,u(w),h(v)+30,Q,1.5),O("h",(u(a)+u(w))/2,h(v)+42,Q,13,"center",700)}Y(f,g,A,5),n.restore(),n.strokeStyle="#5f6773",n.lineWidth=6,n.beginPath(),n.arc(f,g,d+3,0,2*Math.PI),n.stroke(),Z(`oculaire : zone agrandie \xD7 ${y(s,s<10?1:0)}`,f,g-d-4,W,12);let R=(i(a+L)-i(a-L))/(2*L);if(r.coin&&Math.abs(a-2)<.02){let c=(i(a)-i(a-L))/L,w=(i(a+L)-i(a))/L;Z(`pente \xE0 gauche \u2248 ${y(c,2)} \xB7 \xE0 droite \u2248 ${y(w,2)}`,f,g+d+6,X,12),N(`<div class="eq" style="color:${X}">pas de tangente en x = 2</div><div class="sous">m\xEAme au grossissement \xD7 ${y(s,0)}, deux pentes diff\xE9rentes : ${y(c,2)} et ${y(w,2)}</div>`);return}if(o!==2&&Z(`pente mesur\xE9e dans l'oculaire : ${y(R,3)}`,f,g+d+6,j,12),o===2){let c=r.h,w=B(a+c),ne=v+T*c;N(`<div class="eq">f(a + h) \u2248 f(a) + f\u2032(a)\xB7h &nbsp;:&nbsp; f(1,8) \u2248 ${y(v,3)} + (${y(T,2)}) \xD7 0,3 = ${y(ne,3)}</div><div class="sous">valeur exacte f(1,8) = ${y(w,3)} \xB7 \xE9cart <b style="color:${X}">${y(Math.abs(w-ne),3)}</b> (trait rouge) : il diminue quand h diminue</div>`);return}N(`<div class="eq">a = ${y(a,2)} &nbsp;\xB7&nbsp; pente mesur\xE9e = ${y(R,3)}${r.tan&&isFinite(T)?` &nbsp;\u27F6&nbsp; <span style="color:${W}">f\u2032(a) = ${y(T,3)}</span>`:""}</div><div class="sous">${o===0?`grossissement \xD7 ${y(s,0)} : la courbe se redresse`:"f(x) = x\xB3 \u2212 6x\xB2 + 9x + 1 \xB7 f\u2032(x) = 3x\xB2 \u2212 12x + 9"}</div>`)});he(0);})();
+<script>(()=>{var M=(e,o=0)=>{let t=Math.abs(e)<.5*10**-o?0:e;return(o?t.toFixed(o):String(Math.round(t))).replace(".",",").replace(/^-/,"\u2212")},pe=e=>e<=0?0:e>=1?1:e*e*(3-2*e),J=(e,o,t)=>pe((e-o)/(t-o)),j="#e8c35a",N="#f3f1ea",H="#8a8f99",W="#4d9bff",Q="#5fd38d",X="#ff4a3c";var x=e=>document.getElementById(e),h={ctx:null,W:0,H:0,DPR:1},A=x("vue"),C=document.createElement("canvas");A.appendChild(C);h.ctx=C.getContext("2d");function K(){h.DPR=Math.min(2,devicePixelRatio||1),h.W=A.clientWidth,h.H=A.clientHeight,C.width=h.W*h.DPR,C.height=h.H*h.DPR,C.style.width=h.W+"px",C.style.height=h.H+"px"}addEventListener("resize",K);"ResizeObserver"in window&&new ResizeObserver(K).observe(A);K();var $={etape:0,t0:performance.now()};function oe(){return(performance.now()-$.t0)/1e3}var R=null,F=-1,D=x("legende");function ie(){if(!R)return;let e=oe(),o=0;if(R.forEach(([r],i)=>{r<=e&&(o=i)}),o===F)return;F=o;let t=R.length>1?`<div class="fil">${R.map((r,i)=>i===o?"<b>\u25CF</b>":"\u25CF").join(" ")}${o<R.length-1?" &nbsp;\xB7 touchez le texte pour passer \xE0 la suite":""}</div>`:"";D.innerHTML=R[o][1]+t,D.classList.remove("neuf"),D.offsetWidth,D.classList.add("neuf")}D.addEventListener("click",()=>{R&&F<R.length-1&&($.t0=performance.now()-R[F+1][0]*1e3-50)});var I=x("equation"),V=x("retenir");document.body.append(I,V);function re(e,o,t=()=>{}){let r=x("legende"),i=x("points");i.innerHTML=e.map((n,l)=>`<button class="point" aria-label="\xC9tape ${l+1}"></button>`).join("");let a=[...i.children];function s(n){$.etape=Math.max(0,Math.min(e.length-1,n)),R=e[$.etape].seq||null,F=-1,R||(r.innerHTML=e[$.etape].txt),a.forEach((l,b)=>l.classList.toggle("actif",b===$.etape)),x("prec").disabled=$.etape===0,x("suiv").disabled=$.etape===e.length-1,$.t0=performance.now(),V.innerHTML='<div class="titre">\u{1F4CC} \xC0 retenir</div>'+o.slice(0,$.etape+1).map((l,b)=>l.map(p=>`<div class="rnote${b===$.etape?" neuve":""}">${p}</div>`).join("")).join(""),x("jouer").style.display=$.etape===e.length-1?"flex":"none",t($.etape),ie()}return x("prec").onclick=()=>s($.etape-1),x("suiv").onclick=()=>s($.etape+1),x("rejouer").onclick=()=>s(0),a.forEach((n,l)=>n.onclick=()=>s(l)),V.addEventListener("click",()=>V.classList.toggle("ouvert")),document.querySelector(".aide").textContent="Suivez les \xE9tapes avec les boutons du bas",window.__aller=s,s}function U(e){I.innerHTML!==e&&(I.innerHTML=e)}function se(){let{W:e,H:o}=h,t=e<o,r=!t&&(e<1100||o<700);document.body.classList.toggle("compact",r);let i=(I.innerHTML?I.getBoundingClientRect().bottom:40)+12,a=x("bas").getBoundingClientRect().top-10,s=t||r?e-8:e-370;return{x:8,y:i,w:s-8,h:Math.max(80,a-i),portrait:t,compact:r}}var le='"Segoe UI", system-ui, sans-serif';function O(e,o,t,r=N,i=14,a="center",s=600,n=le){let l=h.ctx;l.fillStyle=r,l.font=`${s} ${i}px ${n}`,l.textAlign=a,l.textBaseline="middle",l.fillText(e,o,t)}function k(e,o,t,r,i,a=1,s=null){let n=h.ctx;n.strokeStyle=i,n.lineWidth=a,n.setLineDash(s||[]),n.beginPath(),n.moveTo(e,o),n.lineTo(t,r),n.stroke(),n.setLineDash([])}function ae(e,o,t,r,i,a=2){let s=Math.hypot(t-e,r-o);if(s<2)return;let n=h.ctx,l=Math.atan2(r-o,t-e),b=Math.min(10,s*.45);k(e,o,t-b*.7*Math.cos(l),r-b*.7*Math.sin(l),i,a),n.fillStyle=i,n.beginPath(),n.moveTo(t,r),n.lineTo(t-b*Math.cos(l-.42),r-b*Math.sin(l-.42)),n.lineTo(t-b*Math.cos(l+.42),r-b*Math.sin(l+.42)),n.fill()}function Y(e,o,t,r,i=12,a="center"){let s=h.ctx;s.font=`700 ${i}px ${le}`;let n=s.measureText(e).width+14,l=Math.max(4,Math.min(h.W-n-4,a==="left"?o:a==="right"?o-n:o-n/2));s.fillStyle="rgba(11,12,16,.9)",s.strokeStyle=r,s.lineWidth=1.2,s.beginPath(),s.roundRect(l,t-11,n,22,7),s.fill(),s.stroke(),O(e,l+n/2,t,r,i,"center",700)}function Z(e,o,t,r=6){let i=h.ctx;i.beginPath(),i.arc(e,o,Math.max(0,r),0,Math.PI*2),i.fillStyle=t,i.fill(),i.strokeStyle="#0b0c10",i.lineWidth=2,i.stroke()}function de(e,o=10,t="rgba(15,17,22,.6)"){let r=h.ctx;r.fillStyle=t,r.beginPath(),r.roundRect(e.x,e.y,Math.max(0,e.w),Math.max(0,e.h),o),r.fill()}function ce(e,o,t,r,i,{pasX:a=1,pasY:s=1,nomX:n="x",nomY:l="y",marge:b=26,egal:p=!1,graduer:d=!0}={}){let f=(e.w-2*b)/(t-o),m=(e.h-2*b)/(i-r);p&&(f=m=Math.min(f,m));let v=e.x+e.w/2-f*(o+t)/2,T=e.y+e.h/2+m*(r+i)/2,y={X:u=>v+f*u,Y:u=>T-m*u,sx:f,sy:m,x1:(e.x+4-v)/f,x2:(e.x+e.w-4-v)/f,y1:(T-e.y-e.h+4)/m,y2:(T-e.y-4)/m};de(e);let E=h.ctx;if(E.save(),E.beginPath(),E.rect(e.x,e.y,e.w,e.h),E.clip(),d){for(let u=Math.ceil(y.x1/a)*a;u<=y.x2;u+=a)k(y.X(u),e.y,y.X(u),e.y+e.h,"rgba(255,255,255,.06)",1);for(let u=Math.ceil(y.y1/s)*s;u<=y.y2;u+=s)k(e.x,y.Y(u),e.x+e.w,y.Y(u),"rgba(255,255,255,.06)",1)}let L=Math.max(e.y+10,Math.min(e.y+e.h-10,y.Y(0))),S=Math.max(e.x+10,Math.min(e.x+e.w-10,y.X(0)));if(ae(e.x+4,L,e.x+e.w-6,L,H,1.3),ae(S,e.y+e.h-4,S,e.y+6,H,1.3),d){let u=(g,P)=>Math.abs(g)<1e-9?"":M(g,Math.abs(P-Math.round(P))>1e-9?1:0);for(let g=Math.ceil(y.x1/a)*a;g<=y.x2-a*.3;g+=a){let P=u(g,a);P&&O(P,y.X(g),L+11,H,10.5,"center",500)}for(let g=Math.ceil(y.y1/s)*s;g<=y.y2-s*.3;g+=s){let P=u(g,s);P&&O(P,S-6,y.Y(g),H,10.5,"right",500)}}return O(n,e.x+e.w-10,L-12,H,12,"right",700),O(l,S+8,e.y+14,H,12,"left",700),E.restore(),y}function z(e,o,t,r,i,a=2.6,s=null,n=240){let l=h.ctx;l.strokeStyle=i,l.lineWidth=a,l.setLineDash(s||[]),l.beginPath();let b=!0;for(let p=0;p<=n;p++){let d=t+(r-t)*p/n,f=o(d);if(!isFinite(f)||Math.abs(e.Y(f))>1e5){b=!0;continue}l[b?"moveTo":"lineTo"](e.X(d),e.Y(f)),b=!1}l.stroke(),l.setLineDash([])}function ue(e,o){let t=h.ctx;t.save(),t.beginPath(),t.rect(e.x,e.y,e.w,e.h),t.clip(),o(),t.restore()}function fe(e){function o(){ie();let{ctx:t,DPR:r,W:i,H:a}=h;i&&a&&(t.setTransform(r,0,0,r,0,0),t.clearRect(0,0,i,a),e(oe())),requestAnimationFrame(o)}requestAnimationFrame(o)}var B=e=>e**3-6*e*e+9*e+1;var be=e=>1.5+Math.abs(e-2)-.25*(e-2)**2,he=[["Vue au <b>microscope</b>, une courbe \xAB lisse \xBB ressemble de plus en plus \xE0 une <b>droite</b>."],["Cette droite est la <b>tangente</b> ; sa pente est le nombre d\xE9riv\xE9 <b>f\u2032(a)</b>.","La pente mesur\xE9e dans la fen\xEAtre, (f(a + h) \u2212 f(a \u2212 h)) / 2h, tend vers f\u2032(a) quand on zoome."],["<b>Approximation affine</b> : pour h petit, f(a + h) \u2248 f(a) + f\u2032(a)\xB7h.","C'est ainsi qu'on calcule une petite variation : \u0394f \u2248 f\u2032(a)\xB7\u0394x (dilatation, erreur de mesure\u2026)."],["Si la courbe garde un <b>angle</b> m\xEAme au plus fort zoom, il n'y a pas de tangente unique : la fonction n'est <b>pas d\xE9rivable</b> en ce point."],["D\xE9rivable en a \u27FA la courbe, vue de tr\xE8s pr\xE8s autour de a, se confond avec une droite non verticale."]],G=[{txt:"On place un <b>microscope</b> sur la courbe et on zoome de plus en plus fort : que devient la courbe dans l'oculaire ?"},{txt:"La droite qu'on voit au microscope est la <b>tangente</b> (en pointill\xE9s) : sa pente est <b>f\u2032(a)</b>."},{txt:"Puisque la courbe et sa tangente se confondent de pr\xE8s, on peut <b>remplacer f par sa tangente</b> pour un petit d\xE9placement h."},{txt:"Contre-exemple : une courbe avec un <b>angle</b>. On a beau zoomer, le coin reste un coin : pas de tangente, pas de d\xE9riv\xE9e."},{txt:"<b>\xC0 vous de jouer</b> : d\xE9placez le microscope, r\xE9glez le zoom, comparez les deux courbes."}],q={a:1.6,z:1.6,fn:"f",tan:!0};G[0].seq=[[0,`\xC0 gauche, la courbe de f. Le <b style="color:#4d9bff">cercle bleu</b> autour du point indique la petite zone que l'on regarde au microscope.`],[1.6,"\xC0 droite, l'<b>oculaire</b> montre cette zone <b>agrandie</b>. Le grossissement augmente petit \xE0 petit\u2026"],[4.5,"Plus on zoome, plus la courbe para\xEEt <b>droite</b> dans l'oculaire, et la pente mesur\xE9e (en bas) ne bouge presque plus."]];G[1].seq=[[0,'On ajoute en <b style="color:#4d9bff">pointill\xE9s bleus</b> la <b>tangente</b> \xE0 la courbe au point \xE9tudi\xE9.'],[3,"Dans l'oculaire, la courbe et la tangente se <b>confondent</b> : la tangente, c'est la droite que l'on voit quand on zoome."],[6.5,"Sa pente est le <b>nombre d\xE9riv\xE9</b> : f\u2032(0,6) = 2,88. La pente mesur\xE9e dans l'oculaire donne presque la m\xEAme valeur."]];G[2].seq=[[0,`On part de a = 1,5 et on avance de <b>h = 0,3</b> (<b style="color:#5fd38d">segment vert</b> dans l'oculaire).`],[2.5,'Le point <b style="color:#e8c35a">dor\xE9</b> est sur la vraie courbe, le point <b style="color:#4d9bff">bleu</b> est sur la tangente. On remplace la vraie valeur f(1,8) par la valeur lue sur la tangente.'],[6,`L'erreur commise est le <b style="color:#ff4a3c">trait rouge</b>. Elle est petite : l'approximation est bonne, et d'autant meilleure que h est petit.`]];G[3].seq=[[0,"Voici une courbe avec un <b>coin</b> en x = 2 (comme la valeur absolue)."],[2,"On zoome de plus en plus sur le coin\u2026"],[5,`\u2026 mais le coin <b>ne dispara\xEEt pas</b> : \xE0 gauche la pente vaut \u22121, \xE0 droite +1. Il n'y a pas <b>une</b> tangente : f n'est <b style="color:#ff4a3c">pas d\xE9rivable</b> en 2.`]];var xe=re(G,he,e=>{e===4&&_()}),ee=x("iA"),te=x("iZ");function _(){ee.value=q.a,te.value=q.z,x("vA").textContent=M(q.a,2),x("vZ").textContent="\xD7 "+M(10**q.z,0),x("fn").value=q.fn,x("tan").checked=q.tan}ee.oninput=()=>{q.a=+ee.value,_()};te.oninput=()=>{q.z=+te.value,_()};x("fn").onchange=()=>{q.fn=x("fn").value,q.fn==="g"&&(q.a=2),_()};x("tan").onchange=()=>{q.tan=x("tan").checked};function me(e){let o=$.etape;return o===0?{F:B,a:.6,Z:10**(2.4*J(e,1,7)),tan:!1}:o===1?{F:B,a:.6,Z:10**(1.6+.4*Math.sin(e*.6)),tan:!0}:o===2?{F:B,a:1.5,Z:10**.4,tan:!0,h:.3}:o===3?{F:be,a:2,Z:10**(2.6*J(e,1,7)),tan:!1,coin:!0}:{F:q.fn==="f"?B:be,a:q.a,Z:10**q.z,tan:q.tan,coin:q.fn==="g"}}fe(e=>{let o=$.etape,t=se(),r=me(e),{F:i,a,Z:s}=r,n=h.ctx,l,b;if(t.portrait){let c=t.h*.5;l={x:t.x,y:t.y,w:t.w,h:c-6},b={x:t.x,y:t.y+c,w:t.w,h:t.h-c}}else{let c=t.w*.55;l={x:t.x,y:t.y,w:c-8,h:t.h},b={x:t.x+c,y:t.y,w:t.w-c,h:t.h}}let p=ce(l,-.3,4.3,-.5,6.5,{pasX:1,pasY:1}),d=Math.min(b.w,b.h)/2-18,f=b.x+b.w/2,m=b.y+b.h/2,v=i(a),T=r.coin&&Math.abs(a-2)<1e-9?NaN:(i(a+1e-5)-i(a-1e-5))/2e-5,y=p.sx*s,E=p.sy*s,L=d/y;ue(l,()=>{z(p,i,-.3,4.3,j,2.6),r.tan&&isFinite(T)&&z(p,w=>v+T*(w-a),a-1.2,a+1.2,"rgba(77,155,255,.7)",1.6,[6,5]),Z(p.X(a),p.Y(v),N,4);let c=Math.max(5,d/s);n.strokeStyle=W,n.lineWidth=2,n.beginPath(),n.arc(p.X(a),p.Y(v),c,0,2*Math.PI),n.stroke(),Y("zone observ\xE9e",p.X(a),p.Y(v)+c+18,W,11.5)});let S=Math.max(5,d/s);t.portrait?(k(p.X(a)-S,p.Y(v),f-d,m,"rgba(77,155,255,.3)",1),k(p.X(a)+S,p.Y(v),f+d,m,"rgba(77,155,255,.3)",1)):(k(p.X(a),p.Y(v)-S,f,m-d,"rgba(77,155,255,.3)",1),k(p.X(a),p.Y(v)+S,f,m+d,"rgba(77,155,255,.3)",1)),n.save(),n.beginPath(),n.arc(f,m,d,0,2*Math.PI),n.fillStyle="#10131a",n.fill(),n.clip();let u=c=>f+(c-a)*y,g=c=>m-(c-v)*E;for(let c=-4;c<=4;c++)k(f+c*d/4,m-d,f+c*d/4,m+d,"rgba(255,255,255,.05)",1),k(f-d,m+c*d/4,f+d,m+c*d/4,"rgba(255,255,255,.05)",1);n.strokeStyle=j,n.lineWidth=3,n.beginPath();for(let c=0;c<=300;c++){let w=a-L+2*L*c/300;n[c?"lineTo":"moveTo"](u(w),g(i(w)))}if(n.stroke(),r.tan&&isFinite(T)&&(n.setLineDash([8,6]),n.strokeStyle=W,n.lineWidth=2,n.beginPath(),n.moveTo(u(a-L),g(v-T*L)),n.lineTo(u(a+L),g(v+T*L)),n.stroke(),n.setLineDash([])),r.h){let c=r.h,w=a+c;k(u(w),g(i(w)),u(w),g(v+T*c),X,2.5),Z(u(w),g(i(w)),j,5),Z(u(w),g(v+T*c),W,5),k(u(a),g(v)+30,u(w),g(v)+30,Q,1.5),O("h",(u(a)+u(w))/2,g(v)+42,Q,13,"center",700)}Z(f,m,N,5),n.restore(),n.strokeStyle="#5f6773",n.lineWidth=6,n.beginPath(),n.arc(f,m,d+3,0,2*Math.PI),n.stroke(),Y(`oculaire : zone agrandie \xD7 ${M(s,s<10?1:0)}`,f,m-d-4,W,12);let P=(i(a+L)-i(a-L))/(2*L);if(r.coin&&Math.abs(a-2)<.02){let c=(i(a)-i(a-L))/L,w=(i(a+L)-i(a))/L;Y(`pente \xE0 gauche \u2248 ${M(c,2)} \xB7 \xE0 droite \u2248 ${M(w,2)}`,f,m+d+6,X,12),U(`<div class="eq" style="color:${X}">pas de tangente en x = 2</div><div class="sous">m\xEAme au grossissement \xD7 ${M(s,0)}, deux pentes diff\xE9rentes : ${M(c,2)} et ${M(w,2)}</div>`);return}if(o!==2&&Y(`pente mesur\xE9e dans l'oculaire : ${M(P,3)}`,f,m+d+6,j,12),o===2){let c=r.h,w=B(a+c),ne=v+T*c;U(`<div class="eq">f(a + h) \u2248 f(a) + f\u2032(a)\xB7h &nbsp;:&nbsp; f(1,8) \u2248 ${M(v,3)} + (${M(T,2)}) \xD7 0,3 = ${M(ne,3)}</div><div class="sous">valeur exacte f(1,8) = ${M(w,3)} \xB7 \xE9cart <b style="color:${X}">${M(Math.abs(w-ne),3)}</b> (trait rouge) : il diminue quand h diminue</div>`);return}U(`<div class="eq">a = ${M(a,2)} &nbsp;\xB7&nbsp; pente mesur\xE9e = ${M(P,3)}${r.tan&&isFinite(T)?` &nbsp;\u27F6&nbsp; <span style="color:${W}">f\u2032(a) = ${M(T,3)}</span>`:""}</div><div class="sous">${o===0?`grossissement \xD7 ${M(s,0)} : la courbe se redresse`:"f(x) = x\xB3 \u2212 6x\xB2 + 9x + 1 \xB7 f\u2032(x) = 3x\xB2 \u2212 12x + 9"}</div>`)});xe(0);})();
 </script>
 </body>
 </html>

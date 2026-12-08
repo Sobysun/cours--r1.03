@@ -1,0 +1,163 @@
+[
+ {
+  "sortie": "ch1_a_plus_b_cube.html",
+  "source": "abc3.js",
+  "extra": "abc_extra.html",
+  "titre": "R1.03 · Chapitre I — (a + b)³ en 3D",
+  "sous": "Chapitre I — Identités remarquables"
+ },
+ {
+  "sortie": "ch1_balance.html",
+  "source": "balance.js",
+  "extra": "balance_extra.html",
+  "titre": "R1.03 · Chapitre I — La balance de l'équation",
+  "sous": "Chapitre I — Équations et inéquations"
+ },
+ {
+  "sortie": "ch1_metre_cube.html",
+  "source": "main.js",
+  "extra": "main_extra.html",
+  "titre": "R1.03 · Chapitre I — Le mètre cube en 3D",
+  "sous": "Chapitre I — Conversions de volumes"
+ },
+ {
+  "sortie": "ch1_pendule.html",
+  "source": "pendule2d.js",
+  "extra": "pend2d_extra.html",
+  "titre": "R1.03 · Chapitre I — Le pendule et l'analyse dimensionnelle",
+  "sous": "Chapitre I — Analyse dimensionnelle"
+ },
+ {
+  "sortie": "ch1_puissances_de_dix.html",
+  "source": "puissances.js",
+  "extra": "pdx_extra.html",
+  "titre": "R1.03 · Chapitre I — Les puissances de dix",
+  "sous": "Chapitre I — Puissances de dix"
+ },
+ {
+  "sortie": "ch2_cercle_trigo.html",
+  "source": "trigo.js",
+  "extra": "trigo_extra.html",
+  "titre": "R1.03 · Chapitre II — Le cercle trigonométrique",
+  "sous": "Chapitre II — Trigonométrie"
+ },
+ {
+  "sortie": "ch2_coordonnees.html",
+  "source": "decoupe.js",
+  "extra": "decoupe_extra.html",
+  "titre": "R1.03 · Chapitre II — Programmer une découpe",
+  "sous": "Chapitre II — Repères et coordonnées"
+ },
+ {
+  "sortie": "ch2_forces.html",
+  "source": "forces.js",
+  "extra": "forces_extra.html",
+  "titre": "R1.03 · Chapitre II — Les forces sont des vecteurs",
+  "sous": "Chapitre II — Vecteurs et forces"
+ },
+ {
+  "sortie": "ch2_travail.html",
+  "source": "travail.js",
+  "extra": "travail_extra.html",
+  "titre": "R1.03 · Chapitre II — Le travail d'une force",
+  "sous": "Chapitre II — Produit scalaire"
+ },
+ {
+  "sortie": "ch3_four.html",
+  "source": "four.js",
+  "extra": "four_extra.html",
+  "titre": "R1.03 · Chapitre III — La pièce qui refroidit",
+  "sous": "Chapitre III — Exponentielle et logarithme"
+ },
+ {
+  "sortie": "ch3_jet.html",
+  "source": "jet.js",
+  "extra": "jet_extra.html",
+  "titre": "R1.03 · Chapitre III — Le jet de la buse",
+  "sous": "Chapitre III — Second degré"
+ },
+ {
+  "sortie": "ch3_ressort.html",
+  "source": "ressort.js",
+  "extra": "ressort_extra.html",
+  "titre": "R1.03 · Chapitre III — Du tableau à la courbe",
+  "sous": "Chapitre III — Notion de fonction"
+ },
+ {
+  "sortie": "ch3_seuil.html",
+  "source": "seuil.js",
+  "extra": "seuil_extra.html",
+  "titre": "R1.03 · Chapitre III — Le seuil de rentabilité",
+  "sous": "Chapitre III — Fonctions affines"
+ },
+ {
+  "sortie": "ch3_transformations.html",
+  "source": "transfo.js",
+  "extra": "transfo_extra.html",
+  "titre": "R1.03 · Chapitre III — Transformer une courbe",
+  "sous": "Chapitre III — Transformations de courbes"
+ },
+ {
+  "sortie": "ch4_avion.html",
+  "source": "avion.js",
+  "extra": "avion_extra.html",
+  "titre": "R1.03 · Chapitre IV — Le décollage",
+  "sous": "Chapitre IV — Dérivation"
+ },
+ {
+  "sortie": "ch4_boite.html",
+  "source": "boite.js",
+  "extra": "boite_extra.html",
+  "titre": "R1.03 · Chapitre IV — La boîte en tôle",
+  "sous": "Chapitre IV — Optimisation"
+ },
+ {
+  "sortie": "ch4_engrenages.html",
+  "source": "engrenages.js",
+  "extra": "engrenages_extra.html",
+  "titre": "R1.03 · Chapitre IV — Les engrenages de la composée",
+  "sous": "Chapitre IV — Dérivée d'une composée"
+ },
+ {
+  "sortie": "ch4_microscope.html",
+  "source": "microscope.js",
+  "extra": "microscope_extra.html",
+  "titre": "R1.03 · Chapitre IV — Le microscope",
+  "sous": "Chapitre IV — Tangente et nombre dérivé"
+ },
+ {
+  "sortie": "ch4_tangente.html",
+  "source": "tangente.js",
+  "extra": "tangente_extra.html",
+  "titre": "R1.03 · Chapitre IV — La tangente qui roule",
+  "sous": "Chapitre IV — Dérivée et variations"
+ },
+ {
+  "sortie": "ch5_bayes.html",
+  "source": "bayes.js",
+  "extra": "bayes_extra.html",
+  "titre": "R1.03 · Chapitre V — D'où vient la pièce défectueuse ?",
+  "sous": "Chapitre V — Probabilités"
+ },
+ {
+  "sortie": "ch5_capabilite.html",
+  "source": "capabilite.js",
+  "extra": "capabilite_extra.html",
+  "titre": "R1.03 · Chapitre V — La capabilité machine",
+  "sous": "Chapitre V — Capabilité d'un procédé"
+ },
+ {
+  "sortie": "ch5_regression.html",
+  "source": "regression.js",
+  "extra": "regression_extra.html",
+  "titre": "R1.03 · Chapitre V — La droite des moindres carrés",
+  "sous": "Chapitre V — Régression linéaire"
+ },
+ {
+  "sortie": "ch5_serie.html",
+  "source": "serie.js",
+  "extra": "serie_extra.html",
+  "titre": "R1.03 · Chapitre V — La série de pièces",
+  "sous": "Chapitre V — Statistiques"
+ }
+]

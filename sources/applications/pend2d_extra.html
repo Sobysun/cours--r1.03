@@ -1,0 +1,28 @@
+  <div id="jouer" class="reglages" style="display:none">
+    <label>L <input id="iL" type="range" min="0.25" max="2" step="0.05" value="1"><span id="vL">1,00 m</span></label>
+    <label>m <input id="iM" type="range" min="0.1" max="2" step="0.1" value="0.2"><span id="vM">200 g</span></label>
+    <button id="terre">Terre</button>
+    <button id="lune">Lune</button>
+  </div>
+  <div id="chrono"></div>
+  <div id="calcul"></div>
+  <style>
+    #chrono { position: fixed; right: 9%; top: 32%; min-width: 200px; text-align: center; font-family: 'Segoe UI', system-ui, sans-serif; background: rgba(0,0,0,.5); border: 1px solid #2c3039; border-radius: 12px; padding: 12px 22px; }
+    #chrono .titre { font-size: 13px; color: #9aa0aa; letter-spacing: .04em; text-transform: uppercase; }
+    #chrono .valeur { font: 600 48px 'Segoe UI', system-ui, sans-serif; color: #e8c35a; line-height: 1.15; }
+    #chrono .attente { font-size: 22px; color: #6e737d; font-weight: 400; }
+    #chrono .avant { font-size: 16px; color: #8a8f99; margin-top: 4px; }
+    #chrono .maintenant { font-size: 15px; color: #d9d6cc; }
+    #chrono .formule { font-size: 14px; color: #b9bcc4; margin-top: 4px; }
+    #calcul { display: none; position: fixed; right: 5%; top: 18%; width: min(420px, 44vw); font: 18px Georgia, serif; line-height: 1.5; background: rgba(11,12,16,.85); border: 1px solid rgba(232,195,90,.6); border-radius: 12px; padding: 12px 18px; }
+    #calcul .ligne { opacity: 0; transform: translateY(6px); transition: opacity .6s, transform .6s; padding: 3px 0; }
+    #calcul .ligne.vu { opacity: 1; transform: none; }
+    #calcul .ligne:last-child { color: #e8c35a; font-size: 21px; }
+    .reglages button.actif { border-color: #e8c35a; color: #e8c35a; }
+    @media (max-aspect-ratio: 1/1) {
+      #chrono { right: auto; left: 50%; transform: translateX(-50%); top: 52px; padding: 6px 16px; min-width: 0; }
+      #chrono .valeur { font-size: 34px; } #chrono .avant, #chrono .maintenant { display: inline; font-size: 13px; } #chrono .maintenant::before { content: ' → '; }
+      #calcul { left: 4%; right: 4%; width: auto; top: auto; bottom: 200px; font-size: 15px; background: rgba(11,12,16,.95); }
+    }
+  
+  </style>

@@ -1,0 +1,12 @@
+  <div id="jouer" class="reglages" style="display:none">
+    <label>part de M1 <input id="iP" type="range" min="0.1" max="0.9" step="0.05" value="0.6"><span id="vP">60 %</span></label>
+    <label>défauts M1 <input id="iD1" type="range" min="0" max="0.1" step="0.005" value="0.02"><span id="vD1">2 %</span></label>
+    <label>défauts M2 <input id="iD2" type="range" min="0" max="0.1" step="0.005" value="0.05"><span id="vD2">5 %</span></label>
+  </div>
+  <div id="equation"></div>
+  <div id="retenir"></div>
+  <style>
+    #retenir { position: fixed; right: 14px; top: 150px; width: 340px; font: 13.5px 'Segoe UI', system-ui, sans-serif; background: rgba(11,12,16,.86); border: 1px solid rgba(232,195,90,.45); border-radius: 10px; padding: 8px 12px; line-height: 1.4; z-index: 2; max-height: calc(100vh - 380px); overflow-y: auto; }
+    
+  
+  </style>

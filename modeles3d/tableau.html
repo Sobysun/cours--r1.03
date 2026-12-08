@@ -2,44 +2,99 @@
 <html lang="fr" style="visibility:hidden">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>R1.03 · Tableau de bord</title>
+<!--
+  Tableau de bord du cours R1.03 (affiché dans UPdago, dans un cadre, ou ouvert seul).
+  Organisation de la page :
+    #page        le tableau : en-tête (liens, onglets des chapitres) + tuiles du chapitre choisi
+    #ouverture   écran d'accueil « Touchez ici pour commencer » (le premier toucher passe en plein écran)
+    #invite      bandeau « revenir en plein écran » (après ouverture d'un PDF dans un autre onglet)
+    #vueInterne  vue intégrée : vidéo du chapitre ou liste des annexes
+    #vueHub      menu « Visualiser » du chapitre, chargé dans un cadre (chN_visualiser.html)
+  Règle de mise en page : le tableau est toujours aligné en HAUT, à l'ouverture comme au retour d'une vue.
+-->
 <style>
-  :root { --fond: transparent; --texte: #1d2433; --doux: #5f6773; --or: #a87a12; --barre: #f4f5f7; --bord: #dfe2e8; --bouton: #ffffff;
-          --ombre: 0 6px 16px rgba(20,30,50,.16), 0 1px 3px rgba(20,30,50,.12); --carte: #ffffff; }
-  html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: "Segoe UI", system-ui, sans-serif; }
+  /* ══ Couleurs, polices ════════════════════════════════════════════════════════════════════ */
+  :root { --fond: transparent; --texte: #1d2433; --doux: #5f6773; --or: #a87a12; --barre: #f4f5f7; --bord: #dfe2e8; --bouton: #ffffff; --carte: #ffffff;
+          --ombre: 0 6px 16px rgba(20,30,50,.16), 0 1px 3px rgba(20,30,50,.12);
+          --ui: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --serif: Georgia, "Times New Roman", serif; }
+  html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: var(--ui);
+               -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { overflow: hidden; }
-  #page { position: absolute; inset: 0; overflow-y: auto; }
-  header { padding: 10px 14px 0; text-align: center; }
+  body.pe #page { background: #fff; }                  /* plein écran : fond blanc (sinon transparent, sur la page UPdago) */
+
+  /* ══ Le tableau ═══════════════════════════════════════════════════════════════════════════ */
+  #page { position: absolute; inset: 0; overflow-y: auto; touch-action: pan-y; }
+  #page > header, #page > main { zoom: var(--z, 1); }  /* grands écrans : tout est agrandi par ajusterEchelle() */
+  header { position: relative; padding: 10px 14px 0; text-align: center; }
   .ressource { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--doux); }
-  h1 { margin: 2px 0 8px; font: 600 clamp(18px, 3.2vw, 25px) Georgia, serif; }
+  h1 { margin: 2px 0 8px; font: 600 clamp(18px, 3.2vw, 25px) var(--serif); }
   h1 b { color: var(--or); font-weight: 600; }
-  #onglets { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--bord); }
-  .onglet { font: 600 13.5px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
-  .onglet:hover:not(:disabled) { border-color: var(--or); color: var(--or); }
-  .onglet.actif, .onglet.actif:hover { background: var(--or); color: #fff; border-color: var(--or); }
-  .onglet:disabled { opacity: .4; cursor: default; }
-  header { position: relative; }
+
+  /* liens de l'en-tête (pastilles) */
   #liensHaut { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: -2px 0 8px; }
-  #jeu { font: 600 12px "Segoe UI", system-ui, sans-serif; color: #fff; text-decoration: none; border: 1px solid #1d2a52; border-radius: 999px; padding: 4px 10px; background: linear-gradient(135deg,#2a3c78,#141c38); }
-  #jeu:hover, #bilan:hover { filter: brightness(1.15); }
-  #bilan { font: 600 12px "Segoe UI", system-ui, sans-serif; color: #fff; text-decoration: none; border: 1px solid #0f4f48; border-radius: 999px; padding: 4px 10px; background: linear-gradient(135deg,#3fb6a8,#0f4f48); }
-  #bilan[hidden] { display: none; }
-  #jeu[hidden] { display: none; }
-  #points { font: 600 12px "Segoe UI", system-ui, sans-serif; color: #fff; text-decoration: none; border: 1px solid var(--or); border-radius: 999px; padding: 4px 10px; background: var(--or); }
-  #points:hover { filter: brightness(1.08); }
-  #regles { font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--doux); text-decoration: none; border: 1px solid var(--bord); border-radius: 999px; padding: 4px 10px; background: var(--bouton); }
-  #regles:hover { color: var(--or); border-color: var(--or); }
-  @media (max-width: 560px) { #regles, #points, #jeu, #bilan { padding: 3px 9px; } .note { display: none; } }
-  #sortirPE { display: none; position: absolute; top: 10px; left: 14px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--doux); border: 1px solid var(--bord); border-radius: 999px; padding: 4px 10px; background: var(--bouton); cursor: pointer; }
+  .pastille { font: 600 12px var(--ui); text-decoration: none; border-radius: 999px; padding: 4px 10px; border: 1px solid; }
+  .pastille[hidden] { display: none; }
+  .pastille:hover { filter: brightness(1.12); }
+  #bilan { color: #fff; border-color: #0f4f48; background: linear-gradient(135deg,#3fb6a8,#0f4f48); }
+  #points { color: #fff; border-color: var(--or); background: var(--or); }
+  #regles { color: var(--doux); border-color: var(--bord); background: var(--bouton); }
+  #regles:hover { color: var(--or); border-color: var(--or); filter: none; }
+  #jeu { color: #fff; border-color: #1d2a52; background: linear-gradient(135deg,#2a3c78,#141c38); }
+
+  /* onglets des chapitres */
+  #onglets { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--bord); }
+  .onglet { font: 600 13.5px var(--ui); color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+  .onglet:hover { border-color: var(--or); color: var(--or); }
+  .onglet.actif, .onglet.actif:hover { background: var(--or); color: #fff; border-color: var(--or); }
+
+  /* bouton « Réduire » (visible en plein écran) */
+  #sortirPE { display: none; position: absolute; top: 10px; left: 14px; font: 600 12px var(--ui); color: var(--doux); border: 1px solid var(--bord); border-radius: 999px;
+              padding: 4px 10px; background: var(--bouton); cursor: pointer; }
   body.pe #sortirPE { display: block; }
-  body.pe #page { background: #fff; }
-  #invite { position: absolute; inset: 0; z-index: 5; display: none; place-items: end center; padding-bottom: 14px; pointer-events: none; }
-  #invite span { font: 600 12.5px "Segoe UI", system-ui, sans-serif; background: var(--or); color: #fff; border-radius: 999px; padding: 6px 14px; box-shadow: var(--ombre); }
-  body:not(.pe) #invite { display: grid; }
-  body.revenir:not(.pe) #invite { place-items: center; padding: 0; background: rgba(255,255,255,.72); backdrop-filter: blur(2px); }
-  body.revenir:not(.pe) #invite span { font-size: 16px; padding: 14px 22px; }
+
+  /* contenu du chapitre */
+  main { width: 100%; box-sizing: border-box; max-width: 1000px; margin: 0 auto; padding: 10px 14px 14px; }
   body.pe main { max-width: 1180px; }
+  .titre h2 { margin: 0; font: 600 clamp(18px, 2.6vw, 22px) var(--serif); }
+  .titre .num { color: var(--or); }
+  details.resume { color: var(--doux); font-size: 13.5px; line-height: 1.45; margin: 4px 0 12px; }
+  details.resume summary { cursor: pointer; color: var(--or); font-weight: 600; font-size: 13px; list-style: none; }
+  details.resume summary::-webkit-details-marker { display: none; }
+  details.resume[open] { height: 5.9em; overflow-y: auto; }  /* hauteur fixe : les tuiles ne bougent pas d'un chapitre à l'autre */
+  details.resume[open] summary { margin-bottom: 2px; }
+  details.resume b { color: var(--texte); }
+  .note { margin: 10px 0 0; color: var(--doux); font-size: 11.5px; text-align: center; }
+  .gl { display: none; } body.tactile .gl { display: inline; }      /* « glissez le doigt… » : écrans tactiles seulement */
+
+  /* tuiles : 8 par ligne, 4 sur téléphone */
+  #tuiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; padding: 2px; }
+  .tuile { position: relative; background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 10px 6px 8px;
+           display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 0;
+           box-shadow: 0 1px 2px rgba(20,30,50,.06); transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease; }
+  .tuile:hover { box-shadow: var(--ombre); transform: translateY(-2px); border-color: var(--or); }
+  .tuile .couvre { position: absolute; inset: 0; border-radius: 14px; z-index: 1; background: none; border: 0; cursor: pointer; }  /* toute la tuile est cliquable */
+  .tuile.phare { border-color: color-mix(in srgb, var(--or) 55%, var(--bord)); background: linear-gradient(160deg, color-mix(in srgb, var(--or) 14%, var(--carte)), var(--carte) 75%); }
+  .tuile.phare .desc b { color: var(--or); }
+  .tuile.inactif { opacity: .45; }
+  .tuile.inactif:hover { transform: none; box-shadow: none; border-color: var(--bord); }
+  .pic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 25px;
+         box-shadow: 0 4px 10px rgba(20,30,50,.2), inset 0 1px 0 rgba(255,255,255,.25); }
+  .medaille { width: 46px; height: 46px; margin: 0; filter: drop-shadow(0 3px 6px rgba(20,30,50,.3)); transition: transform .3s ease; }
+  .tuile:hover .medaille { transform: rotate(-8deg) scale(1.06); }
+  .nom { font-weight: 700; font-size: 13.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .serre { font-size: .84em; letter-spacing: -.01em; }   /* « Check-point » : un peu plus étroit */
+  .desc { color: var(--doux); font-size: 11.5px; line-height: 1.2; margin-top: -3px; min-height: 2.4em; }
+  /* petits boutons dans les coins d'une tuile : ⬇ télécharger, ✅ corrigé */
+  .dl { position: absolute; top: 6px; right: 6px; z-index: 2; width: 26px; height: 26px; display: grid; place-items: center; font-size: 13px; text-decoration: none; color: var(--doux);
+        background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; }
+  .dl:hover { color: var(--or); border-color: var(--or); }
+  .corr { position: absolute; top: 6px; left: 6px; z-index: 2; height: 26px; padding: 0 8px; display: flex; align-items: center; gap: 2px; border: 1px solid #b9a8ef; border-radius: 999px;
+          background: #f2eefd; color: #4a3796; font: 600 11px var(--ui); cursor: pointer; }
+  .corr:hover { background: #e2d9fb; }
+
+  /* plein écran : tuiles plus grandes, descriptions visibles */
   body.pe h1 { font-size: clamp(22px, 3vw, 32px); }
   body.pe #tuiles { gap: 14px; }
   body.pe .tuile { padding: 18px 8px 14px; gap: 9px; }
@@ -48,10 +103,31 @@
   body.pe .nom { font-size: 16px; }
   body.pe .desc { font-size: 13px; display: block; }
   body.pe details.resume { font-size: 15px; }
-  @media (max-width: 639px) { body.pe .pic, body.pe .medaille { width: 52px; height: 52px; font-size: 26px; } body.pe .desc { display: none; } body.pe .nom { font-size: 13px; } body.pe .tuile { padding: 14px 3px 12px; } }
+
+  /* lignes de liste (annexes, évaluations) */
+  .liste { max-width: 720px; margin: 0 auto; padding: 8px 12px 12px; }
+  .liste .intro { color: var(--doux); font-size: 12.5px; text-align: center; margin: 2px 0 8px; }
+  .ligne { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--bord); border-radius: 10px; background: var(--carte); margin-bottom: 6px; }
+  .ligne .num { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-weight: 700; font-size: 12px; color: #fff; background: linear-gradient(145deg,#5f6b7a,#22272e); }
+  .ligne .titreA { flex: 1; font-weight: 600; font-size: 14px; }
+  .groupe { display: inline-flex; gap: 3px; }
+  .ligne button.voir { font: 600 12.5px var(--ui); color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 5px 10px; white-space: nowrap; cursor: pointer; }
+  .ligne button.voir:hover { color: var(--or); border-color: var(--or); }
+  .ligne button.voir.sol { color: #6b5bd6; }
+  .ligne a.dlp { font: 600 12px var(--ui); text-decoration: none; color: var(--doux); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 5px 8px; }
+  .ligne a.dlp:hover { color: var(--or); border-color: var(--or); }
+
+  /* glissement du doigt entre chapitres */
+  main.vers-g { animation: glisseG .28s ease-out; } main.vers-d { animation: glisseD .28s ease-out; }
+  @keyframes glisseG { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes glisseD { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* ══ Écran d'accueil et invitation au plein écran ═════════════════════════════════════════ */
   #ouverture { position: absolute; inset: 0; z-index: 8; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  body.ouvert #ouverture { display: none; }
   .depart { position: relative; width: 150px; height: 150px; display: grid; place-items: center; margin-bottom: 18px; }
-  .coeur { position: relative; z-index: 2; width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #e8c35a, #a87a12 70%); box-shadow: 0 10px 26px rgba(168,122,18,.38); transition: transform .2s ease; }
+  .coeur { position: relative; z-index: 2; width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; transition: transform .2s ease;
+           background: radial-gradient(circle at 35% 30%, #e8c35a, #a87a12 70%); box-shadow: 0 10px 26px rgba(168,122,18,.38); }
   .coeur svg { margin-left: 5px; }
   #ouverture:hover .coeur { transform: scale(1.07); }
   .anneau { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #a87a12; opacity: 0; animation: onde 2.4s ease-out infinite; }
@@ -60,101 +136,77 @@
   .orbite { position: absolute; inset: 12px; border-radius: 50%; border: 1.5px dashed rgba(47,111,214,.45); animation: tour 6s linear infinite; }
   .satellite { position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #2f6fd6; box-shadow: 0 0 0 3px rgba(47,111,214,.18); }
   @keyframes tour { to { transform: rotate(360deg); } }
-  .ouvBouton { font: 700 15px "Segoe UI", system-ui, sans-serif; color: var(--texte); letter-spacing: .01em; }
-  body.ouvert #ouverture { display: none; }
-  body:not(.ouvert) #invite { display: none !important; }
-  main { width: 100%; box-sizing: border-box; max-width: 1000px; margin: 0 auto; padding: 10px 14px 14px; }
-  .titre { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
-  .titre h2 { margin: 0; font: 600 clamp(18px, 2.6vw, 22px) Georgia, serif; }
-  .titre .num { color: var(--or); }
-  details.resume { color: var(--doux); font-size: 13.5px; line-height: 1.45; margin: 4px 0 12px; }
-  details.resume summary { cursor: pointer; color: var(--or); font-weight: 600; font-size: 13px; list-style: none; }
-  details.resume summary::-webkit-details-marker { display: none; }
-  details.resume[open] summary { margin-bottom: 2px; }
-  details.resume b { color: var(--texte); }
-  details.resume[open] { height: 5.9em; overflow-y: auto; }
-  #tuiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; padding: 2px; }
-  .tuile { position: relative; background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
-           box-shadow: 0 1px 2px rgba(20,30,50,.06); transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease; }
-  .tuile:hover { box-shadow: var(--ombre); transform: translateY(-2px); border-color: var(--or); }
-  .tuile .couvre { position: absolute; inset: 0; border-radius: 14px; z-index: 1; background: none; border: 0; cursor: pointer; }
-  .pic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 25px; box-shadow: 0 4px 10px rgba(20,30,50,.2), inset 0 1px 0 rgba(255,255,255,.25); }
-  .medaille { width: 46px; height: 46px; margin: 0; filter: drop-shadow(0 3px 6px rgba(20,30,50,.3)); transition: transform .3s ease; }
-  .tuile:hover .medaille { transform: rotate(-8deg) scale(1.06); }
-  .nom { font-weight: 700; font-size: 13.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .desc { color: var(--doux); font-size: 11.5px; line-height: 1.2; margin-top: -3px; min-height: 2.4em; }
-  .corr { position: absolute; top: 6px; left: 6px; z-index: 2; height: 26px; padding: 0 8px; display: flex; align-items: center; gap: 2px; border: 1px solid #b9a8ef; border-radius: 999px; background: #f2eefd; color: #4a3796; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
-  .corr:hover { background: #e2d9fb; }
-  @media (max-width: 899px) { .corr span { display: none; } .corr { padding: 0; width: 26px; justify-content: center; } }
-  @media (max-width: 639px) { .corr { width: 22px; height: 22px; font-size: 11px; top: 3px; left: 3px; } }
-  .serre { font-size: .84em; letter-spacing: -.01em; }
-  .dl { position: absolute; top: 6px; right: 6px; z-index: 2; width: 26px; height: 26px; display: grid; place-items: center; font-size: 13px; text-decoration: none; color: var(--doux);
-        background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; }
-  .dl:hover { color: var(--or); border-color: var(--or); }
-  .tuile.phare { border-color: color-mix(in srgb, var(--or) 55%, var(--bord)); background: linear-gradient(160deg, color-mix(in srgb, var(--or) 14%, var(--carte)), var(--carte) 75%); }
-  .tuile.phare .desc b { color: var(--or); }
-  .tuile.inactif { opacity: .45; }
-  .tuile.inactif:hover { transform: none; box-shadow: none; border-color: var(--bord); }
-  .note { margin: 10px 0 0; color: var(--doux); font-size: 11.5px; text-align: center; }
-  #vueInterne { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--fond); }
-  .barre2 { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-bottom: 1px solid var(--bord); }
-  .barre2 button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-  .barre2 button:hover { border-color: var(--or); color: var(--or); }
-  #titreInterne { flex: 1; text-align: center; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .barre2 .place { width: 0; }
-  #paysage { white-space: nowrap; }
-  .barre2 a.bb { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 6px 12px; text-decoration: none; white-space: nowrap; }
-  #pe2 { padding: 6px 10px !important; }
+  .ouvBouton { font: 700 15px var(--ui); color: var(--texte); letter-spacing: .01em; }
+  #invite { position: absolute; inset: 0; z-index: 5; display: none; place-items: end center; padding-bottom: 14px; pointer-events: none; }
+  #invite span { font: 600 12.5px var(--ui); background: var(--or); color: #fff; border-radius: 999px; padding: 6px 14px; box-shadow: var(--ombre); }
+  body.ouvert:not(.pe) #invite { display: grid; }
+  body.revenir:not(.pe) #invite { place-items: center; padding: 0; background: rgba(255,255,255,.72); backdrop-filter: blur(2px); }
+  body.revenir:not(.pe) #invite span { font-size: 16px; padding: 14px 22px; }
+
+  /* ══ Vues plein cadre : vidéo / annexes (#vueInterne) et Visualiser (#vueHub) ═════════════ */
+  #vueInterne, #vueHub { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--fond); }
+  .barreVue { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: var(--barre); border-bottom: 1px solid var(--bord); }
+  #vueHub .barreVue { border-radius: 10px 10px 0 0; }
+  .barreVue button { font: 600 14px var(--ui); color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+  .barreVue button:hover { border-color: var(--or); color: var(--or); }
+  .barreVue .titreVue { flex: 1; min-width: 0; text-align: center; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pe2 { padding: 7px 10px; }
   #pe2[hidden] { display: none; }
-  .barre2 a.bb:hover { border-color: var(--or); color: var(--or); }
-  #contenuInterne iframe.pdf { display: block; width: 100%; height: 100%; border: 0; background: #eef0f3; }
-  .ligne button.voir { font: 600 12.5px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 5px 10px; white-space: nowrap; cursor: pointer; }
-  .ligne button.voir:hover { color: var(--or); border-color: var(--or); }
-  .ligne button.voir.sol { color: #6b5bd6; }
-  .ligne a.dlp { font-size: 12px; padding: 5px 8px; color: var(--doux); }
-  .groupe { display: inline-flex; gap: 3px; }
-  @media (max-width: 480px) { #paysage .long, #bTele .long { display: none; } }
   #contenuInterne { flex: 1; min-height: 0; overflow: auto; }
-  @media (orientation: landscape) and (max-height: 500px) { .barre2 { padding: 3px 8px; } .barre2 button, .barre2 a.bb { padding: 4px 10px !important; font-size: 13px !important; } }
-  @media (orientation: portrait) {
-    body.paysageCSS #vueInterne { position: fixed; top: 0; left: 100vw; width: 100vh; height: 100vw; transform-origin: 0 0; transform: rotate(90deg); z-index: 30; background: #000; }
-  }
-  body.paysageCSS #vueInterne { background: #000; }
-  body.paysageCSS .barre2 { background: #fff; }
   #contenuInterne video { display: block; width: 100%; height: 100%; background: #000; object-fit: contain; }
-  .liste { max-width: 720px; margin: 0 auto; padding: 8px 12px 12px; }
-  .liste .intro { color: var(--doux); font-size: 12.5px; text-align: center; margin: 2px 0 8px; }
-  .ligne { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--bord); border-radius: 10px; background: var(--carte); margin-bottom: 6px; }
-  .ligne .num { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-weight: 700; font-size: 12px; color: #fff; background: linear-gradient(145deg,#5f6b7a,#22272e); }
-  .ligne .titreA { flex: 1; font-weight: 600; font-size: 14px; }
-  .ligne a { font: 600 12.5px "Segoe UI", system-ui, sans-serif; text-decoration: none; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 5px 10px; white-space: nowrap; }
-  .ligne a:hover { color: var(--or); border-color: var(--or); }
-  .ligne a.sol { color: #6b5bd6; }
-  #vueHub { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--fond); }
-  #barre { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: var(--barre); border-bottom: 1px solid var(--bord); border-radius: 10px 10px 0 0; }
-  #barre button { font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
-  #barre button:hover { border-color: var(--or); color: var(--or); }
-  #titreHub { flex: 1; text-align: center; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #cadre { flex: 1; border: 0; width: 100%; display: block; background: #fff; }
-  @media (max-width: 480px) { h1 { font-size: 17px; } .onglet { padding: 5px 10px; font-size: 13px; } .desc { display: none; } }
-  @media (max-width: 899px) { .desc { display: none; } .tuile { padding: 10px 4px 8px; } }
-  @media (max-width: 639px) { #tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .nom { font-size: 12px; } .pic { width: 40px; height: 40px; font-size: 21px; border-radius: 12px; } .medaille { width: 40px; height: 40px; } .dl { width: 22px; height: 22px; font-size: 11px; top: 3px; right: 3px; } }
+  /* vidéo « paysage » quand le téléphone refuse de tourner l'écran : on tourne l'affichage nous-mêmes */
+  body.paysageCSS #vueInterne { background: #000; }
+  body.paysageCSS .barreVue { background: #fff; }
+  @media (orientation: portrait) {
+    body.paysageCSS #vueInterne { position: fixed; top: 0; left: 100vw; width: 100vh; height: 100vw; transform-origin: 0 0; transform: rotate(90deg); z-index: 30; }
+  }
+
+  /* ══ Adaptation aux écrans ════════════════════════════════════════════════════════════════ */
+  @media (max-width: 899px) {                           /* tablette, téléphone : descriptions masquées */
+    .desc { display: none; } .tuile { padding: 10px 4px 8px; }
+    body.pe .tuile { padding: 14px 3px 12px; } body.pe .nom { font-size: 14px; }
+    .corr span { display: none; } .corr { padding: 0; width: 26px; justify-content: center; }
+  }
+  @media (max-width: 639px) {                           /* téléphone en portrait : 4 tuiles par ligne */
+    #tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .nom { font-size: 12px; }
+    .pic { width: 40px; height: 40px; font-size: 21px; border-radius: 12px; } .medaille { width: 40px; height: 40px; }
+    .dl { width: 22px; height: 22px; font-size: 11px; top: 3px; right: 3px; }
+    .corr { width: 22px; height: 22px; font-size: 11px; top: 3px; left: 3px; }
+    body.pe .pic, body.pe .medaille { width: 52px; height: 52px; font-size: 26px; }
+    body.pe .desc { display: none; } body.pe .nom { font-size: 13px; } body.pe .tuile { padding: 14px 3px 12px; }
+  }
   @media (max-width: 560px) {
+    .pastille { padding: 3px 9px; } .note { display: none; }
+    body.pe header { padding-top: 40px; }               /* place pour « Réduire » au-dessus du titre */
+    #sortirPE { top: 8px; left: 10px; }
     .ligne { flex-wrap: wrap; row-gap: 6px; padding: 8px 10px; }
     .ligne .titreA { flex: 1 1 calc(100% - 40px); }
     .ligne .groupe { flex: 1 1 calc(50% - 6px); }
     .ligne .groupe button.voir { flex: 1; }
-    body.pe header { padding-top: 40px; }
-    #sortirPE { top: 8px; left: 10px; }
   }
-  /* Glissement du doigt entre chapitres */
-  main.vers-g { animation: glisseG .28s ease-out; } main.vers-d { animation: glisseD .28s ease-out; }
-  @keyframes glisseG { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-  @keyframes glisseD { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
-  #page { touch-action: pan-y; }
-  /* Grands écrans d'ordinateur : tout le tableau est agrandi pour remplir l'écran */
-  #page > header, #page > main { zoom: var(--z, 1); }
-  .gl { display: none; } body.tactile .gl { display: inline; }
+  @media (max-width: 480px) {
+    h1 { font-size: 17px; } .onglet { padding: 5px 10px; font-size: 13px; }
+    .barreVue button { padding: 6px 9px; font-size: 13px; } .barreVue .titreVue { font-size: 14px; }
+    #paysage .long { display: none; }
+  }
+  @media (max-width: 400px) {                           /* très petits téléphones : les noms gardent toute leur largeur */
+    .tuile, body.pe .tuile { padding-left: 2px; padding-right: 2px; }
+    .nom, body.pe .nom { font-size: 11.5px; letter-spacing: -.01em; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {   /* téléphone en paysage : tout tient sans faire défiler */
+    header { padding-top: 6px; } body.pe header { padding-top: 6px; }
+    .ressource { display: none; }
+    h1, body.pe h1 { font-size: 19px; margin: 0 0 4px; }
+    #liensHaut { margin-bottom: 6px; } #onglets { padding-bottom: 6px; } .onglet { padding: 4px 11px; font-size: 13px; }
+    main { padding-top: 6px; } details.resume { margin: 2px 0 6px; }
+    body.pe #tuiles { gap: 8px; } body.pe .tuile { padding: 10px 4px 8px; gap: 6px; }
+    body.pe .pic, body.pe .medaille { width: 46px; height: 46px; font-size: 25px; border-radius: 14px; }
+    body.pe .nom { font-size: 13px; } body.pe .desc { display: none; }
+    .note { display: none; }
+    .barreVue { padding: 3px 8px; } .barreVue button { padding: 4px 10px; font-size: 13px; }
+  }
 </style>
 </head>
 <body>
@@ -162,7 +214,12 @@
   <header>
     <div class="ressource">R1.03 · BUT GMP 1 · IUT d'Angoulême</div>
     <h1>Mathématiques appliquées <b>et outils scientifiques</b></h1>
-    <span id="liensHaut"><a id="bilan" target="_blank" rel="noopener" hidden>📋 Bilan d'entrée</a><a id="points" target="_blank" rel="noopener">🙋 Demander un point</a><a id="regles" target="_blank" rel="noopener">📜 Règles du cours</a><a id="jeu" target="_blank" rel="noopener" hidden>🎮 Sauvez Dr B. !</a></span>
+    <span id="liensHaut">
+      <a id="bilan" class="pastille" target="_blank" rel="noopener" hidden>📋 Bilan d'entrée</a>
+      <a id="points" class="pastille" target="_blank" rel="noopener">🙋 Demander un point</a>
+      <a id="regles" class="pastille" target="_blank" rel="noopener">📜 Règles du cours</a>
+      <a id="jeu" class="pastille" target="_blank" rel="noopener" hidden>🎮 Sauvez Dr B. !</a>
+    </span>
     <nav id="onglets"></nav>
     <button id="sortirPE" title="Quitter le plein écran">✕ Réduire</button>
   </header>
@@ -173,168 +230,192 @@
     <p class="note">Touchez une tuile pour l'ouvrir<span class="gl"> · glissez le doigt pour changer de chapitre</span> · ⬇ enregistre le PDF sur votre appareil</p>
   </main>
 </div>
+
 <div id="ouverture">
   <div class="depart" aria-label="Commencer">
-    <span class="anneau a1"></span><span class="anneau a2"></span>
+    <span class="anneau"></span><span class="anneau a2"></span>
     <span class="orbite"><span class="satellite"></span></span>
     <span class="coeur"><svg viewBox="0 0 24 24" width="38" height="38"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></span>
   </div>
   <div class="ouvBouton" id="ouvBouton">Cliquez ici pour commencer</div>
 </div>
-<div id="invite"><span id="inviteTxt">⛶ Cliquez sur le tableau pour l'ouvrir en plein écran</span></div>
+<div id="invite"><span id="inviteTxt"></span></div>
+
 <div id="vueInterne">
-  <div class="barre2"><button id="retour2">← Retour</button><div id="titreInterne"></div><a id="bTele" class="bb" style="display:none" target="_blank" rel="noopener">⬇ <span class="long">Télécharger</span></a><a id="bOnglet" class="bb" style="display:none" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet">↗</a><button id="pe2" class="bascPE" title="Plein écran">⛶</button><button id="paysage" style="display:none">⟳ <span class="long">Plein écran </span>paysage</button><span class="place"></span></div>
+  <div class="barreVue"><button id="retour2">← Retour</button><div class="titreVue" id="titreInterne"></div>
+    <button id="pe2" class="bascPE" title="Plein écran">⛶</button><button id="paysage" hidden></button></div>
   <div id="contenuInterne"></div>
 </div>
 <div id="vueHub">
-  <div id="barre"><button id="retour">← Retour</button><div id="titreHub"></div><button id="plein" class="bascPE">⛶ Plein écran</button></div>
+  <div class="barreVue"><button id="retour">← Retour</button><div class="titreVue" id="titreHub"></div><button id="plein" class="bascPE">⛶ Plein écran</button></div>
 </div>
 
 <script>
-// ------------------------------------------------------------------------------------------------
-// Tous les documents sont rangés dans UN dossier UPdago (« R1.03 — Documents du cours », disponible sans afficher).
-// Les liens se construisent par leur chemin : remplacer un PDF par une version DU MÊME NOM ne casse aucun lien.
-// Pour passer d'un cours à l'autre (?c=test ou ?c=r103), seuls « dossier » (contexte du dossier) et « defis » changent.
-// ------------------------------------------------------------------------------------------------
+'use strict';
+const $ = id => document.getElementById(id);
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// 1. CONFIGURATION DU COURS
+// Tous les documents sont rangés dans UN dossier UPdago (« R1.03 — Documents du cours », disponible
+// sans être affiché). Les liens se construisent à partir du chemin du fichier : remplacer un PDF par
+// une version DU MÊME NOM ne casse aucun lien. Les autres activités sont désignées par leur numéro.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
 const U = 'https://updago.univ-poitiers.fr';
 const COURS = {
-  test: { dossier: 463554, regles: 149420, points: 149422, jeu: 'https://sobysun.github.io/Dr-B/', defis: { I: 149412, II: 150523, III: 150524, IV: 150525, V: 150526 },
-        checkpoints: { I: 150922, II: 150923, III: 150924, IV: 150925, V: 150926 },
-          bilan: 150915 },
+  test: { dossier: 463554, regles: 149420, points: 149422, jeu: 'https://sobysun.github.io/Dr-B/', bilan: 150915,
+          defis:       { I: 149412, II: 150523, III: 150524, IV: 150525, V: 150526 },
+          checkpoints: { I: 150922, II: 150923, III: 150924, IV: 150925, V: 150926 } },
 };
+const C = COURS[new URLSearchParams(location.search).get('c') || 'test'] || COURS.test;
+
+// Un chapitre : son numéro, son nom, son menu Visualiser, le suffixe de ses PDF, sa vidéo, son badge de Défi,
+// ses objectifs et la liste de ses annexes [titre affiché, nom dans le fichier].
 const CHAP = [
   { n: 'I', nom: 'Outils scientifiques', hub: 'ch1_visualiser.html', suffixe: 'Outils_scientifiques',
-    video: 'R103_Ch1_Grandeurs_unites_dimensions_720p.mp4', videoGithub: '../videos/R103_Ch1_720p.mp4',
-    badge: '../badges/ch1_sauveteur.png', nomBadge: 'Sauveteur de la sonde',
+    video: '../videos/R103_Ch1_720p.mp4', badge: '../badges/ch1_sauveteur.png',
     resume: "<b>Objectifs :</b> convertir et manipuler des grandeurs avec leurs unités, résoudre une équation ou une inéquation, isoler une variable dans une formule, vérifier l'homogénéité d'un résultat.<br><b>Prérequis :</b> mathématiques du lycée (calcul numérique, équations du premier degré).",
     annexes: [['Calcul littéral', 'Calcul_litteral'], ['Fractions', 'Fractions'], ['Puissances', 'Puissances'], ['Proportionnalité', 'Proportionnalite'],
               ['Inéquations', 'Inequations'], ['Valeur absolue', 'Valeur_absolue'], ['Grandeurs et unités', 'Grandeurs_unites']] },
-  { n: 'II', nom: 'Géométrie et analyse', hub: 'ch2_visualiser.html', suffixe: 'Geometrie_et_analyse', video: 'R103_Ch2_Geometrie_analyse_720p.mp4', videoGithub: '../videos/R103_Ch2_720p.mp4',
-    badge: '../badges/ch2_antenne.png', nomBadge: "Pointeur d'antenne",
+  { n: 'II', nom: 'Géométrie et analyse', hub: 'ch2_visualiser.html', suffixe: 'Geometrie_et_analyse',
+    video: '../videos/R103_Ch2_720p.mp4', badge: '../badges/ch2_antenne.png',
     resume: "<b>Objectifs :</b> se repérer dans le plan et dans l'espace, résoudre un triangle, projeter et décomposer un vecteur, calculer un moment, un travail et une puissance.<br><b>Prérequis :</b> chapitre I (calcul algébrique, équations).",
     annexes: [['Coordonnées', 'Coordonnees'], ['Droites', 'Droites'], ['Trigonométrie', 'Trigonometrie'], ['Vecteurs', 'Vecteurs'], ['Produit scalaire', 'Produit_scalaire']] },
-  { n: 'III', nom: 'Fonctions', hub: 'ch3_visualiser.html', suffixe: 'Fonctions', video: 'R103_Ch3_Fonctions_720p.mp4', videoGithub: '../videos/R103_Ch3_720p.mp4',
-    badge: '../badges/ch3_ombre.png', nomBadge: "Gardien de l'ombre",
+  { n: 'III', nom: 'Fonctions', hub: 'ch3_visualiser.html', suffixe: 'Fonctions',
+    video: '../videos/R103_Ch3_720p.mp4', badge: '../badges/ch3_ombre.png',
     resume: "<b>Objectifs :</b> lire et tracer une courbe, étudier une fonction, choisir et ajuster un modèle de fonction à partir de données, résoudre un problème d'optimisation simple.<br><b>Prérequis :</b> chapitres I et II.",
     annexes: [['Généralités sur les fonctions', 'Generalites'], ['Fonctions affines', 'Fonctions_affines'], ['Fonctions puissances', 'Fonctions_puissances']] },
-  { n: 'IV', nom: 'Dérivation', hub: 'ch4_visualiser.html', suffixe: 'Derivation', video: 'R103_Ch4_Derivation_720p.mp4', videoGithub: '../videos/R103_Ch4_720p.mp4',
-    badge: '../badges/ch4_poussee.png', nomBadge: 'Pilote de la poussée',
+  { n: 'IV', nom: 'Dérivation', hub: 'ch4_visualiser.html', suffixe: 'Derivation',
+    video: '../videos/R103_Ch4_720p.mp4', badge: '../badges/ch4_poussee.png',
     resume: "<b>Objectifs :</b> calculer une dérivée, en déduire les variations d'une fonction, approcher une valeur, résoudre un problème d'optimisation issu d'une situation technique.<br><b>Prérequis :</b> chapitre III (fonctions usuelles, sens de variation).",
     annexes: [['Taux de variation et nombre dérivé', 'Taux_et_nombre_derive'], ['Calcul de dérivées', 'Calcul_de_derivees'], ['Tangente et approximation', 'Tangente_approximation'],
               ['Variations et convexité', 'Variations_convexite'], ['Optimisation', 'Optimisation']] },
-  { n: 'V', nom: 'Probabilités et statistiques', hub: 'ch5_visualiser.html', suffixe: 'Probabilites_Statistiques', video: 'R103_Ch5_Probabilites_Statistiques_720p.mp4', videoGithub: '../videos/R103_Ch5_720p.mp4',
-    badge: '../badges/ch5_donnees.png', nomBadge: 'Analyste des données',
+  { n: 'V', nom: 'Probabilités et statistiques', hub: 'ch5_visualiser.html', suffixe: 'Probabilites_Statistiques',
+    video: '../videos/R103_Ch5_720p.mp4', badge: '../badges/ch5_donnees.png',
     resume: "<b>Objectifs :</b> résumer et représenter une série de données, calculer des probabilités dans une situation industrielle, ajuster un modèle sur des mesures et en évaluer la qualité.<br><b>Prérequis :</b> chapitres I et III (calcul algébrique, fonctions affines et exponentielles).",
     annexes: [['Statistique descriptive', 'Statistique_descriptive'], ['Représentations graphiques', 'Representations_graphiques'], ['Dénombrement et variables aléatoires', 'Denombrement_variables_aleatoires'],
               ['Probabilités conditionnelles et fiabilité', 'Probabilites_conditionnelles_fiabilite'], ['Régression linéaire', 'Regression_lineaire']] },
 ];
-const EVALS = [
+const EVALS = [   // onglet « Évaluations » : fichiers du sous-dossier Évaluations/
   { titre: 'Évaluation intermédiaire — groupe TDA', sujet: 'Controle R1.03 TDA.pdf', correction: 'Correction TDA.pdf' },
   { titre: 'Évaluation intermédiaire — groupe TDB', sujet: 'Controle R1.03.pdf', correction: 'Correction TDB.pdf' },
 ];
-const c = new URLSearchParams(location.search).get('c') || 'test';
-const C = COURS[c] || COURS.test;
-
-document.getElementById('regles').href = `${U}/mod/choice/view.php?id=${C.regles}`;
-document.getElementById('points').href = `${U}/mod/questionnaire/view.php?id=${C.points}`;
-if (C.bilan) { const b = document.getElementById('bilan'); b.href = `${U}/mod/quiz/view.php?id=${C.bilan}`; b.hidden = false; }
-if (C.jeu) { const j = document.getElementById('jeu'); j.href = C.jeu; j.hidden = false; }
-const DOCS = [
-  { cle: 'Cours', nom: 'Cours', court: 'cours et formules', pic: '📘', fond: 'linear-gradient(145deg,#2f6fd6,#16305e)' },
-  { cle: 'TD', nom: 'TD', court: 'exercices en séance', pic: '✏️', fond: 'linear-gradient(145deg,#d6862f,#5e3416)' },
-  { cle: 'Cahier', nom: 'Cahier', court: 'à faire chez soi', pic: '📒', fond: 'linear-gradient(145deg,#2fae6a,#14492d)' },
+const DOCS = [    // les trois PDF de chaque chapitre
+  { cle: 'Cours',  nom: 'Cours',  court: 'cours et formules',   pic: '📘', fond: 'linear-gradient(145deg,#2f6fd6,#16305e)' },
+  { cle: 'TD',     nom: 'TD',     court: 'exercices en séance', pic: '✏️', fond: 'linear-gradient(145deg,#d6862f,#5e3416)' },
+  { cle: 'Cahier', nom: 'Cahier', court: 'à faire chez soi',    pic: '📒', fond: 'linear-gradient(145deg,#2fae6a,#14492d)' },
 ];
-// Chemin d'un fichier dans le dossier → adresse UPdago
-const fichier = (chemin, telecharger = false) => `${U}/pluginfile.php/${C.dossier}/mod_folder/content/0/${chemin.split('/').map(encodeURIComponent).join('/')}${telecharger ? '?forcedownload=1' : ''}`;
-const nomDoc = (ch, cle) => cle === 'Corrige' ? `Chapitre ${ch.n}/R103_Cahier_Chap${ch.n}_${ch.suffixe}_Corrections.pdf` : `Chapitre ${ch.n}/R103_${cle}_Chap${ch.n}_${ch.suffixe}.pdf`;
-const lien = (h, t, classe = '') => `<a${classe ? ` class="${classe}"` : ''} href="${h}" target="_blank" rel="noopener">${t}</a>`;
 
+// Adresse UPdago d'un fichier du dossier (chemin relatif au dossier), en lecture ou en téléchargement
+const fichier = (chemin, telecharger = false) =>
+  `${U}/pluginfile.php/${C.dossier}/mod_folder/content/0/${chemin.split('/').map(encodeURIComponent).join('/')}${telecharger ? '?forcedownload=1' : ''}`;
+// Chemin d'un PDF de chapitre : Chapitre I/R103_Cours_ChapI_Outils_scientifiques.pdf (corrigé du cahier : …_Corrections.pdf)
+const nomDoc = (ch, cle) => cle === 'Corrige' ? `Chapitre ${ch.n}/R103_Cahier_Chap${ch.n}_${ch.suffixe}_Corrections.pdf`
+                                              : `Chapitre ${ch.n}/R103_${cle}_Chap${ch.n}_${ch.suffixe}.pdf`;
+const quiz = id => `${U}/mod/quiz/view.php?id=${id}`;
+
+// Liens de l'en-tête
+$('regles').href = `${U}/mod/choice/view.php?id=${C.regles}`;
+$('points').href = `${U}/mod/questionnaire/view.php?id=${C.points}`;
+if (C.bilan) { $('bilan').href = quiz(C.bilan); $('bilan').hidden = false; }
+if (C.jeu) { $('jeu').href = C.jeu; $('jeu').hidden = false; }
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// 2. CONTENU D'UN CHAPITRE : les huit tuiles
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// Une tuile fait UNE action, selon le paramètre fourni : pdf (lecture), vue (vidéo / annexes),
+// hub (menu Visualiser) ou href (lien UPdago). Options : dl (bouton ⬇), corr (bouton corrigé),
+// phare (mise en avant), inactif (grisée).
 function tuile({ pic, fond, img, nom, desc, href, hub, vue, pdf, dl, phare, inactif, corr }) {
-  const etq = nom.replace(/<[^>]+>/g, '');
+  const etq = nom.replace(/<[^>]+>/g, '');            // nom sans balises, pour l'accessibilité
   const icone = img ? `<img class="medaille" src="${img}" alt="">` : `<div class="pic" style="background:${fond}">${pic}</div>`;
-  const ouvre = pdf ? `<button class="couvre" data-pdf="${pdf}" data-titre="${etq}" aria-label="${etq}"></button>` : vue ? `<button class="couvre" data-vue="${vue}" aria-label="${etq}"></button>` : hub !== undefined ? `<button class="couvre" data-hub="${hub}" aria-label="${etq}"></button>`
-                                  : inactif ? '' : `<a class="couvre" href="${href}" target="_blank" rel="noopener" aria-label="${etq}"></a>`;
+  const action = pdf ? `data-pdf="${pdf}" data-titre="${etq}"` : vue ? `data-vue="${vue}"` : hub !== undefined ? `data-hub="${hub}"` : null;
+  const couvre = action ? `<button class="couvre" ${action} aria-label="${etq}"></button>`
+               : inactif ? '' : `<a class="couvre" href="${href}" target="_blank" rel="noopener" aria-label="${etq}"></a>`;
   const tele = dl ? `<a class="dl" href="${dl}" target="_blank" rel="noopener" title="Télécharger le PDF" aria-label="Télécharger ${etq}">⬇</a>` : '';
   const cor = corr ? `<button class="corr" data-pdf="${corr}" data-titre="Corrigé du cahier" title="Ouvrir le corrigé" aria-label="Corrigé du cahier">✅<span> corrigé</span></button>` : '';
-  return `<div class="tuile${phare ? ' phare' : ''}${inactif ? ' inactif' : ''}">${ouvre}${tele}${cor}${icone}<div class="nom">${nom}</div><div class="desc">${desc}</div></div>`;
+  return `<div class="tuile${phare ? ' phare' : ''}${inactif ? ' inactif' : ''}">${couvre}${tele}${cor}${icone}<div class="nom">${nom}</div><div class="desc">${desc}</div></div>`;
 }
+const GRIS = 'linear-gradient(145deg,#9aa0aa,#5f6773)';
+
+// Bouton « voir » + bouton « ⬇ » d'une ligne de liste (annexes, évaluations)
+const boutons = (chemin, txt, titre, cls = '') =>
+  `<span class="groupe"><button class="voir ${cls}" data-pdf="${chemin}" data-titre="${titre}">${txt}</button>` +
+  `<a class="dlp" href="${fichier(chemin, true)}" target="_blank" rel="noopener" title="Télécharger">⬇</a></span>`;
+const ligne = (k, titre, b1, b2) => `<div class="ligne"><span class="num">${k + 1}</span><span class="titreA">${titre}</span>${b1}${b2}</div>`;
+
+let chCourant = 0;                                   // onglet affiché (CHAP.length = Évaluations)
+const petitEcran = () => innerWidth < 700 || innerHeight < 600;
+
 function afficher(i) {
   chCourant = i;
   document.querySelectorAll('.onglet').forEach((b, k) => b.classList.toggle('actif', k === i));
-  const res = document.getElementById('resume');
-  if (i === CHAP.length) {                        // onglet Évaluations
-    document.getElementById('titre').innerHTML = `<span class="num">Évaluations</span> — sujets et corrections`;
-    res.innerHTML = ''; res.style.display = 'none'; document.querySelector('.note').style.display = 'none'; ouvrirVue('evals', true); return;
+  const res = $('resume'), note = document.querySelector('.note');
+  if (i === CHAP.length) {                           // ── onglet Évaluations : la liste prend la place des tuiles
+    $('titre').innerHTML = `<span class="num">Évaluations</span> — sujets et corrections`;
+    res.innerHTML = ''; res.style.display = 'none'; note.style.display = 'none';
+    $('tuiles').innerHTML = `<div class="liste" style="grid-column:1/-1;width:100%;padding:0">` +
+      EVALS.map((e, k) => ligne(k, e.titre, boutons('Évaluations/' + e.sujet, '📄 Sujet', e.titre + ' — sujet'),
+                                             boutons('Évaluations/' + e.correction, '✅ Correction', e.titre + ' — correction', 'sol'))).join('') + `</div>`;
+  } else {                                           // ── onglet d'un chapitre
+    const ch = CHAP[i], defi = C.defis[ch.n], cp = C.checkpoints && C.checkpoints[ch.n];
+    $('titre').innerHTML = `<span class="num">Chapitre ${ch.n}</span> — ${ch.nom}`;
+    res.innerHTML = `<summary>🎯 Objectifs et prérequis</summary>${ch.resume}`; res.style.display = ''; note.style.display = '';
+    res.open = !petitEcran();                        // objectifs dépliés seulement s'il y a de la place
+    let h = tuile({ pic: '🔭', fond: 'linear-gradient(145deg,#e8c35a,#7a5a12)', nom: 'Visualiser', desc: 'applications interactives', hub: i, phare: true });
+    h += tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', vue: 'video' });
+    for (const d of DOCS) h += tuile({ pic: d.pic, fond: d.fond, nom: d.nom, desc: d.court, pdf: nomDoc(ch, d.cle), dl: fichier(nomDoc(ch, d.cle), true),
+                                       corr: d.cle === 'Cahier' ? nomDoc(ch, 'Corrige') : null });
+    h += tuile({ pic: '📎', fond: 'linear-gradient(145deg,#5f6b7a,#22272e)', nom: 'Annexes', desc: 'revoir les bases', vue: 'annexes' });
+    h += cp ? tuile({ pic: '🚩', fond: 'linear-gradient(145deg,#e0533d,#6b1a10)', nom: '<span class="serre">Check-point</span>', desc: 'contrôle · 30 min', href: quiz(cp), phare: true })
+            : tuile({ pic: '🚩', fond: GRIS, nom: '<span class="serre">Check-point</span>', desc: 'bientôt', inactif: true });
+    h += defi ? tuile({ img: ch.badge, nom: 'Défi', desc: `<b>8/10</b> = badge`, href: quiz(defi), phare: true })
+              : tuile({ pic: '🎯', fond: GRIS, nom: 'Défi', desc: 'bientôt', inactif: true });
+    $('tuiles').innerHTML = h;
+    try { const q = new URLSearchParams(location.search); q.set('ch', ch.n); history.replaceState(null, '', '?' + q.toString()); } catch (e) {}
   }
-  const ch = CHAP[i], defi = C.defis[ch.n];
-  document.getElementById('titre').innerHTML = `<span class="num">Chapitre ${ch.n}</span> — ${ch.nom}`;
-  res.innerHTML = `<summary>🎯 Objectifs et prérequis</summary>${ch.resume}`; res.style.display = ''; document.querySelector('.note').style.display = '';
-  res.open = innerWidth >= 700;
-  let h = tuile({ pic: '🔭', fond: 'linear-gradient(145deg,#e8c35a,#7a5a12)', nom: 'Visualiser', desc: 'applications interactives', hub: i, phare: true });
-  h += ch.videoGithub ? tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', vue: 'video' })
-                      : tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', href: fichier(`Chapitre ${ch.n}/${ch.video}`) });
-  for (const d of DOCS) h += tuile({ pic: d.pic, fond: d.fond, nom: d.nom, desc: d.court, corr: d.cle === 'Cahier' ? nomDoc(ch, 'Corrige') : null, pdf: nomDoc(ch, d.cle), dl: fichier(nomDoc(ch, d.cle), true) });
-  h += tuile({ pic: '📎', fond: 'linear-gradient(145deg,#5f6b7a,#22272e)', nom: 'Annexes', desc: 'revoir les bases', vue: 'annexes' });
-  const cp = C.checkpoints && C.checkpoints[ch.n];
-  h += cp ? tuile({ pic: '🚩', fond: 'linear-gradient(145deg,#e0533d,#6b1a10)', nom: '<span class="serre">Check-point</span>', desc: 'contrôle · 30 min', href: `${U}/mod/quiz/view.php?id=${cp}`, phare: true })
-          : tuile({ pic: '🚩', fond: 'linear-gradient(145deg,#9aa0aa,#5f6773)', nom: '<span class="serre">Check-point</span>', desc: 'bientôt', href: '#', inactif: true });
-  h += defi ? tuile({ img: ch.badge, nom: 'Défi', desc: `<b>8/10</b> = badge`, href: `${U}/mod/quiz/view.php?id=${defi}`, phare: true })
-            : tuile({ pic: '🎯', fond: 'linear-gradient(145deg,#9aa0aa,#5f6773)', nom: 'Défi', desc: 'bientôt', href: '#', inactif: true });
-  document.getElementById('tuiles').innerHTML = h;
-  try { const q = new URLSearchParams(location.search); q.set('ch', ch.n); history.replaceState(null, '', '?' + q.toString()); } catch (e) {}
+  // filet de sécurité : la hauteur commune (voir égaliser) ne fait que grandir, jamais de saut vers le haut
+  const m = document.querySelector('main');
+  if (m.style.minHeight) { const h = Math.ceil(m.getBoundingClientRect().height / zoomActuel()); if (h > parseFloat(m.style.minHeight)) m.style.minHeight = h + 'px'; }
 }
-// Glisser le doigt vers la gauche / la droite : chapitre suivant / précédent (Évaluations incluses)
+
+// Onglets
+const onglets = $('onglets');
+onglets.innerHTML = CHAP.map((ch, i) => `<button class="onglet" data-i="${i}">Chap. ${ch.n}</button>`).join('') +
+                    `<button class="onglet" data-i="${CHAP.length}">📝 Évaluations</button>`;
+onglets.addEventListener('click', e => { const b = e.target.closest('.onglet'); if (b) afficher(+b.dataset.i); });
+
+// Glisser le doigt vers la gauche / la droite : onglet suivant / précédent
 (() => {
-  const zone = document.getElementById('page'); let x0 = null, y0 = 0, t0 = 0;
-  zone.addEventListener('touchstart', e => { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
+  const zone = $('page'); let x0 = null, y0 = 0, t0 = 0;
+  zone.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+  }, { passive: true });
   zone.addEventListener('touchend', e => {
-    if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-    if (Date.now() - t0 > 700 || Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;   // geste trop lent, trop court ou plutôt vertical
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Date.now() - t0 > 700 || Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;   // trop lent, trop court ou plutôt vertical
     const i = chCourant + (dx < 0 ? 1 : -1); if (i < 0 || i > CHAP.length) return;
     afficher(i);
     const m = document.querySelector('main'); m.classList.remove('vers-g', 'vers-d'); void m.offsetWidth; m.classList.add(dx < 0 ? 'vers-g' : 'vers-d');
   }, { passive: true });
 })();
-const onglets = document.getElementById('onglets');
-onglets.innerHTML = CHAP.map((ch, i) => `<button class="onglet" data-i="${i}">Chap. ${ch.n}</button>`).join('') + `<button class="onglet" data-i="${CHAP.length}">📝 Évaluations</button>`;
-onglets.addEventListener('click', e => { const b = e.target.closest('.onglet'); if (b && !b.disabled) afficher(+b.dataset.i); });
 
-// Visualiser : le hub du chapitre s'ouvre dans la page, avec un bouton Retour
-const page = document.getElementById('page'), vueHub = document.getElementById('vueHub');
-let cadre = null;
-document.getElementById('tuiles').addEventListener('click', e => {
-  const b = e.target.closest('[data-hub]'); if (!b) return;
-  const ch = CHAP[+b.dataset.hub];
-  // Les applications ont besoin de place : plein écran si possible, sinon nouvel onglet (iPhone).
-  if (!peDispo && dansUPdago) { window.open(ch.hub, '_blank', 'noopener'); return; }   // iPhone dans UPdago : nouvel onglet
-  if (peDispo && !enPE()) entrerPE();
-  titreChapitreHub = `Visualiser — Chapitre ${ch.n}`; document.getElementById('titreHub').textContent = titreChapitreHub;
-  cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true; cadre.src = ch.hub + '?dans=tableau' + (VERS.hub ? '&h=' + VERS.hub : '');
-  vueHub.appendChild(cadre); page.style.display = 'none'; vueHub.style.display = 'flex'; signalerHauteur();
-});
-function fermerHub() { if (cadre) cadre.remove(); cadre = null; vueHub.style.display = 'none'; page.style.display = ''; egaliserBientot(); signalerHauteur(); }
-document.getElementById('retour').onclick = () => { if (cadre && cadre.contentWindow) cadre.contentWindow.postMessage({ r103: 'retour' }, '*'); else fermerHub(); };
-let titreChapitreHub = '';
-window.addEventListener('message', ev => {
-  const d = ev.data; if (!d || d.r103 !== 'hub' || !cadre || ev.source !== cadre.contentWindow) return;
-  if (d.etat === 'sortir') fermerHub();
-  if ('titre' in d) document.getElementById('titreHub').textContent = d.titre ? `${d.titre}` : titreChapitreHub;
-});
-document.querySelectorAll('.bascPE').forEach(b => b.onclick = () => { if (enPE()) { volontaire = true; sortirPE(); } else entrerPE(); });
-
-
-// ── Plein écran du tableau ───────────────────────────────────────────────────────────────────────
-// Règle des navigateurs : le plein écran ne peut être demandé que pendant un « vrai » geste de l'utilisateur.
-// Sur téléphone, le simple appui du doigt (pointerdown) NE compte PAS : seul le « click » (doigt relevé) compte.
-// Le premier click sur le tableau sert donc à passer en plein écran ; s'il échoue, les clics suivants marchent normalement.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// 3. PLEIN ÉCRAN
+// Règle des navigateurs : le plein écran ne peut être demandé que pendant un vrai geste de l'utilisateur
+// (sur téléphone, seul le « click », doigt relevé, compte). Le premier click sur le tableau sert donc à
+// passer en plein écran ; s'il échoue, les clics suivants fonctionnent normalement.
+// iPhone : pas de plein écran pour les pages ; dans UPdago, le tableau s'ouvre alors dans un nouvel onglet.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
 const peDispo = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const tactile = matchMedia('(pointer: coarse)').matches;
 const dansUPdago = window.top !== window;
-if (tactile) { document.body.classList.add('tactile'); document.getElementById('inviteTxt').textContent = '👆 Touchez le tableau pour l\'ouvrir en plein écran'; }
-new MutationObserver(() => { if (!document.getElementById('inviteTxt')) return; document.getElementById('inviteTxt').textContent = document.body.classList.contains('revenir') ? (tactile ? '👆 Touchez pour revenir en plein écran' : '⛶ Cliquez pour revenir en plein écran') : (tactile ? '👆 Touchez le tableau pour l\'ouvrir en plein écran' : '⛶ Cliquez sur le tableau pour l\'ouvrir en plein écran'); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-if (!peDispo && !(tactile && dansUPdago)) document.getElementById('invite').remove();
-if (!peDispo) { document.getElementById('pe2').hidden = true; document.getElementById('plein').style.display = 'none'; }
 const enPE = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+if (tactile) document.body.classList.add('tactile');
+if (!peDispo && !(tactile && dansUPdago)) $('invite').remove();
+if (!peDispo) { $('pe2').hidden = true; $('plein').style.display = 'none'; }
+
 async function entrerPE() {
   const el = document.documentElement;
   try {
@@ -342,84 +423,86 @@ async function entrerPE() {
     else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
   } catch (e) { /* refusé : on reste en mode normal, rien n'est bloqué */ }
 }
-function sortirPE() { try { if (document.exitFullscreen) return document.exitFullscreen().catch(() => {}); if (document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {} }
-let arme = true;                                   // le prochain clic ouvre le plein écran
+function sortirPE() {
+  try { if (document.exitFullscreen) return document.exitFullscreen().catch(() => {}); if (document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {}
+}
+let arme = true;            // le prochain clic ouvre le plein écran
+let volontaire = false;     // l'utilisateur a quitté le plein écran lui-même (pas d'invitation à y revenir)
 function majPE() {
-  document.body.classList.toggle('pe', enPE()); if (!enPE()) arme = true; else document.body.classList.remove('revenir');
-  document.getElementById('plein').textContent = enPE() ? '✕ Réduire' : '⛶ Plein écran';
-  document.getElementById('pe2').textContent = enPE() ? '✕' : '⛶'; document.getElementById('pe2').title = enPE() ? 'Quitter le plein écran' : 'Plein écran';
+  document.body.classList.toggle('pe', enPE());
+  if (!enPE()) arme = true; else { document.body.classList.remove('revenir'); volontaire = false; }
+  $('plein').textContent = enPE() ? '✕ Réduire' : '⛶ Plein écran';
+  $('pe2').textContent = enPE() ? '✕' : '⛶'; $('pe2').title = enPE() ? 'Quitter le plein écran' : 'Plein écran';
+  majInvite();
 }
 document.addEventListener('fullscreenchange', majPE); document.addEventListener('webkitfullscreenchange', majPE);
-document.getElementById('sortirPE').onclick = () => { volontaire = true; sortirPE(); };
-// Ouvrir un PDF dans un autre onglet fait toujours sortir du plein écran (règle des navigateurs) :
+$('sortirPE').onclick = () => { volontaire = true; sortirPE(); };
+document.querySelectorAll('.bascPE').forEach(b => b.onclick = () => { if (enPE()) { volontaire = true; sortirPE(); } else entrerPE(); });
+
+// Texte du bandeau d'invitation (bas de page, ou grand au centre après un retour d'un autre onglet)
+function majInvite() {
+  if (!$('inviteTxt')) return;
+  const revenir = document.body.classList.contains('revenir'), geste = tactile ? '👆 Touchez' : '⛶ Cliquez';
+  $('inviteTxt').textContent = revenir ? `${geste} pour revenir en plein écran` : `${geste} le tableau pour l'ouvrir en plein écran`;
+}
+// Ouvrir un PDF dans un autre onglet fait sortir du plein écran (règle des navigateurs) :
 // au retour, une invitation bien visible propose d'y revenir d'un seul toucher.
-let etaitPE = false, volontaire = false;
+let etaitPE = false;
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { etaitPE = enPE() || etaitPE; return; }
-  if (etaitPE && !enPE() && !volontaire && peDispo) document.body.classList.add('revenir');
+  if (etaitPE && !enPE() && !volontaire && peDispo) { document.body.classList.add('revenir'); majInvite(); }
   etaitPE = false;
 });
-document.addEventListener('fullscreenchange', () => { if (enPE()) volontaire = false; });
+// Premier clic n'importe où (phase de capture) : ouvre l'accueil puis passe en plein écran
 document.addEventListener('click', e => {
-  if (!document.body.classList.contains('ouvert')) { document.body.classList.add('ouvert'); arretAnim(); }
+  if (!document.body.classList.contains('ouvert')) document.body.classList.add('ouvert');
   if (!arme || enPE() || e.target.closest('#sortirPE')) { if (e.target.closest('#ouverture')) { e.preventDefault(); e.stopPropagation(); } return; }
   arme = false;
   if (peDispo) { e.preventDefault(); e.stopPropagation(); entrerPE(); }
   else if (tactile && dansUPdago) { e.preventDefault(); e.stopPropagation(); window.open(location.href, '_blank'); }   // iPhone : nouvel onglet
 }, true);
+if (tactile) $('ouvBouton').textContent = 'Touchez ici pour commencer';
+majInvite();
 
-// ── Écran d'accueil : une animation centrée qui invite à commencer ──────────────────────────────
-if (tactile) document.getElementById('ouvBouton').textContent = 'Touchez ici pour commencer';
-function arretAnim() {}
-document.getElementById('ouverture').addEventListener('click', () => { document.body.classList.add('ouvert'); arretAnim(); });
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// 4. VUES : PDF, vidéo, annexes, menu Visualiser
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+const page = $('page'), vueInterne = $('vueInterne'), contenu = $('contenuInterne'), vueHub = $('vueHub');
+// Montrer une vue plein cadre à la place du tableau (et l'inverse). Le tableau retrouve sa mise en page
+// normale (style vidé, pas forcé) : il revient exactement à la même place.
+function montrerVue(vue) { page.style.display = 'none'; vue.style.display = 'flex'; }
+function montrerTableau() { vueInterne.style.display = vueHub.style.display = 'none'; page.style.display = ''; egaliserBientot(); signalerHauteur(); }
 
-// Vues internes : vidéo du chapitre et liste des annexes
-const vueInterne = document.getElementById('vueInterne'), contenu = document.getElementById('contenuInterne');
-let chCourant = 0;
-function ouvrirVue(type, enPlace = false) {
+// PDF : toujours dans un nouvel onglet (UPdago interdit l'affichage de ses PDF dans une autre page)
+document.addEventListener('click', e => { const b = e.target.closest('[data-pdf]'); if (b) { e.preventDefault(); window.open(fichier(b.dataset.pdf), '_blank', 'noopener'); } });
+
+// Vidéo du chapitre et liste des annexes
+function ouvrirVue(type) {
   const ch = CHAP[chCourant];
   if (type === 'video') {
-    document.getElementById('titreInterne').textContent = `Vidéo — Chapitre ${ch.n}`;
-    contenu.innerHTML = `<video src="${ch.videoGithub}" controls autoplay playsinline preload="metadata"></video>`;
-    document.getElementById('paysage').style.display = tactile ? '' : 'none';
-  } else if (type === 'annexes') {
-    document.getElementById('titreInterne').textContent = `Annexes de renforcement — Chapitre ${ch.n}`;
+    $('titreInterne').textContent = `Vidéo — Chapitre ${ch.n}`;
+    contenu.innerHTML = `<video src="${ch.video}" controls autoplay playsinline preload="metadata"></video>`;
+    $('paysage').hidden = !tactile; majPaysage();
+  } else {
+    $('titreInterne').textContent = `Annexes de renforcement — Chapitre ${ch.n}`;
     const f = (nom, sol) => `Chapitre ${ch.n}/Annexes/R103_Annexe_Chap${ch.n}_${nom}${sol ? '_Corrige' : ''}.pdf`;
     contenu.innerHTML = `<div class="liste"><p class="intro">Revoir les bases : cherchez les exercices sur papier, puis comparez avec la solution.</p>` +
-      ch.annexes.map(([titre, nom], k) => `<div class="ligne"><span class="num">${k + 1}</span><span class="titreA">${titre}</span>${boutons(f(nom), '✏️ Exercices', titre + ' — exercices')}${boutons(f(nom, true), '✅ Solution', titre + ' — solution', 'sol')}</div>`).join('') + `</div>`;
-  } else {                                        // évaluations : affichées sous les onglets, sans quitter la page
-    document.getElementById('tuiles').innerHTML = `<div class="liste" style="grid-column:1/-1;width:100%;padding:0">` +
-      EVALS.map((e, k) => `<div class="ligne"><span class="num">${k + 1}</span><span class="titreA">${e.titre}</span>${boutons('Évaluations/' + e.sujet, '📄 Sujet', e.titre + ' — sujet')}${boutons('Évaluations/' + e.correction, '✅ Correction', e.titre + ' — correction', 'sol')}</div>`).join('') + `</div>`;
-    return;
+      ch.annexes.map(([titre, nom], k) => ligne(k, titre, boutons(f(nom), '✏️ Exercices', titre + ' — exercices'), boutons(f(nom, true), '✅ Solution', titre + ' — solution', 'sol'))).join('') + `</div>`;
+    $('paysage').hidden = true;
   }
-  page.style.display = 'none'; vueInterne.style.display = 'flex';
+  montrerVue(vueInterne);
 }
-const boutons = (chemin, txt, titre, cls = '') => `<span class="groupe"><button class="voir ${cls}" data-pdf="${chemin}" data-titre="${titre}">${txt}</button><a class="dlp" href="${fichier(chemin, true)}" target="_blank" rel="noopener" title="Télécharger">⬇</a></span>`;
-const LECTURE_INTEGREE = false;          // passe à true si les PDF sont hébergés ailleurs qu'UPdago
-let retourVers = null;                            // vue à retrouver en fermant un PDF (liste des annexes)
-function lirePDF(chemin, titre) {
-  if (!LECTURE_INTEGREE) { window.open(fichier(chemin), '_blank', 'noopener'); return; }   // UPdago interdit l'affichage de ses PDF dans une autre page : nouvel onglet
-  retourVers = vueInterne.style.display === 'flex' && contenu.querySelector('.liste') ? 'annexes' : null;
-  document.getElementById('titreInterne').textContent = titre;
-  contenu.innerHTML = `<iframe class="pdf" src="${fichier(chemin)}#view=FitH" title="${titre}"></iframe>`;
-  const bt = document.getElementById('bTele'), bo = document.getElementById('bOnglet');
-  bt.href = fichier(chemin, true); bo.href = fichier(chemin); bt.style.display = bo.style.display = '';
-  page.style.display = 'none'; vueInterne.style.display = 'flex';
-}
-document.addEventListener('click', e => { const b = e.target.closest('[data-pdf]'); if (b) { e.preventDefault(); lirePDF(b.dataset.pdf, b.dataset.titre); } });
-function fermerVue() {
-  quitterPaysage();
-  document.getElementById('bTele').style.display = document.getElementById('bOnglet').style.display = 'none';
-  if (retourVers) { const v = retourVers; retourVers = null; ouvrirVue(v); return; } document.getElementById('paysage').style.display = 'none'; contenu.innerHTML = ''; vueInterne.style.display = 'none'; page.style.display = ''; egaliserBientot(); }
-document.getElementById('retour2').onclick = fermerVue;
-// ── Vidéo en paysage ─────────────────────────────────────────────────────────────────────────────
-// 1) on s'assure d'être VRAIMENT en plein écran (le verrouillage d'orientation l'exige) ;
-// 2) on demande au téléphone de tourner l'écran ; s'il refuse, on tourne l'affichage de la vidéo nous-mêmes (CSS).
-// Le retour défait TOUJOURS les deux, quel que soit le chemin pris à l'aller : aucun état ne peut rester bloqué.
-let enPaysage = false, verrou = false;          // verrou : une rotation a été demandée au téléphone
-function majPaysage() { const p = document.getElementById('paysage'); p.innerHTML = enPaysage ? '⟲ <span class="long">Revenir en </span>portrait' : '⟳ <span class="long">Plein écran </span>paysage'; }
+$('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
+$('retour2').onclick = () => { quitterPaysage(); contenu.innerHTML = ''; montrerTableau(); };
+
+// Vidéo en paysage :
+//  1) on s'assure d'être vraiment en plein écran (le verrouillage d'orientation l'exige) ;
+//  2) on demande au téléphone de tourner l'écran ; s'il refuse, on tourne l'affichage nous-mêmes (classe paysageCSS).
+// Le retour défait toujours les deux, quel que soit le chemin pris à l'aller : aucun état ne peut rester bloqué.
+let enPaysage = false, verrou = false, paysageEnCours = false;    // verrou : une rotation a été demandée au téléphone
+function majPaysage() { $('paysage').innerHTML = enPaysage ? '⟲ <span class="long">Revenir en </span>portrait' : '⟳ <span class="long">Plein écran </span>paysage'; }
 const attendrePE = () => new Promise(ok => { if (enPE()) return ok(true); let n = 0; const t = setInterval(() => { if (enPE() || ++n > 20) { clearInterval(t); ok(enPE()); } }, 50); });
-// Certains Android tournent bien l'écran mais ne « répondent » jamais à la demande : on n'attend jamais plus de 1,5 s.
+// Certains Android tournent l'écran sans jamais « répondre » à la demande : on n'attend jamais plus de 1,5 s.
 const auPlus = (p, ms) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error('sans réponse')), ms))]);
 const sens = () => (screen.orientation && screen.orientation.type) || '';
 async function quitterPaysage() {
@@ -429,10 +512,9 @@ async function quitterPaysage() {
   try { await auPlus(screen.orientation.lock('portrait-primary'), 1500); }
   catch (e) { if (!sens().startsWith('portrait')) { try { screen.orientation.unlock(); } catch (e2) {} } }
 }
-let paysageEnCours = false;
-document.getElementById('paysage').onclick = async () => {
+$('paysage').onclick = async () => {
   const v = contenu.querySelector('video'); if (!v) return;
-  if (enPaysage) return quitterPaysage();          // toujours possible, même si une demande précédente traîne
+  if (enPaysage) return quitterPaysage();
   if (paysageEnCours) return;
   paysageEnCours = true;
   try {
@@ -440,63 +522,101 @@ document.getElementById('paysage').onclick = async () => {
       if (!enPE()) await entrerPE();
       await attendrePE();
       document.body.classList.remove('paysageCSS');
-      enPaysage = true; verrou = true; majPaysage();   // l'état est posé AVANT la demande : le retour saura toujours la défaire
+      enPaysage = true; verrou = true; majPaysage();          // état posé AVANT la demande : le retour saura toujours la défaire
       try { await auPlus(screen.orientation.lock('landscape'), 1500); }
-      catch (e) {
-        if (!sens().startsWith('landscape')) { verrou = false; try { screen.orientation.unlock(); } catch (e2) {} document.body.classList.add('paysageCSS'); }
-      }
-    } else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();     // iPhone : lecteur d'Apple, avec son bouton « OK » pour revenir
+      catch (e) { if (!sens().startsWith('landscape')) { verrou = false; try { screen.orientation.unlock(); } catch (e2) {} document.body.classList.add('paysageCSS'); } }
+    } else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();   // iPhone : lecteur d'Apple, avec son bouton « OK »
     v.play().catch(() => {});
   } finally { paysageEnCours = false; }
 };
-const deverrouiller = () => { if (!enPE()) { document.body.classList.remove('paysageCSS'); try { screen.orientation.unlock(); } catch (e) {} verrou = false; if (enPaysage) { enPaysage = false; majPaysage(); } } };
+// Sortie du plein écran : on libère l'orientation et on annule la rotation maison
+const deverrouiller = () => { if (enPE()) return; document.body.classList.remove('paysageCSS'); try { screen.orientation.unlock(); } catch (e) {} verrou = false; if (enPaysage) { enPaysage = false; majPaysage(); } };
 document.addEventListener('fullscreenchange', deverrouiller); document.addEventListener('webkitfullscreenchange', deverrouiller);
-document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
-// Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '45';
-// La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
-const montrer = () => { document.documentElement.style.visibility = ''; };
-setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
+// Menu Visualiser du chapitre : chargé dans un cadre. Les applications ont besoin de place : plein écran si
+// possible ; sur iPhone dans UPdago (pas de plein écran), le menu s'ouvre dans un nouvel onglet.
+let cadre = null, titreChapitreHub = '';
+$('tuiles').addEventListener('click', e => {
+  const b = e.target.closest('[data-hub]'); if (!b) return;
+  const ch = CHAP[+b.dataset.hub];
+  if (!peDispo && dansUPdago) { window.open(ch.hub, '_blank', 'noopener'); return; }
+  if (peDispo && !enPE()) entrerPE();
+  titreChapitreHub = `Visualiser — Chapitre ${ch.n}`; $('titreHub').textContent = titreChapitreHub;
+  cadre = document.createElement('iframe'); cadre.id = 'cadre'; cadre.allow = 'fullscreen'; cadre.allowFullscreen = true;
+  cadre.src = ch.hub + '?dans=tableau' + (VERS.hub ? '&h=' + VERS.hub : '');
+  vueHub.appendChild(cadre); montrerVue(vueHub); signalerHauteur();
+});
+function fermerHub() { if (cadre) cadre.remove(); cadre = null; montrerTableau(); }
+// « ← Retour » : le menu décide (il ferme l'application ouverte, ou nous rend la main s'il n'y en a pas)
+$('retour').onclick = () => { if (cadre && cadre.contentWindow) cadre.contentWindow.postMessage({ r103: 'retour' }, '*'); else fermerHub(); };
+window.addEventListener('message', ev => {
+  const d = ev.data; if (!d || d.r103 !== 'hub' || !cadre || ev.source !== cadre.contentWindow) return;
+  if (d.etat === 'sortir') fermerHub();
+  if ('titre' in d) $('titreHub').textContent = d.titre || titreChapitreHub;
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// 5. VERSION : si une version plus récente est publiée, la page se recharge d'elle-même.
+// La page reste invisible le temps de la vérification : une ancienne version en cache ne s'affiche jamais.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+const TB = '46';
 let VERS = {};
+const montrer = () => { document.documentElement.style.visibility = ''; };
+setTimeout(montrer, 2500);                           // sécurité : jamais de page blanche si le réseau est lent
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
   VERS = v;
-  if (v.tableau && v.tableau !== TB) { const q = new URLSearchParams(location.search); if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); return; } }
+  if (v.tableau && v.tableau !== TB) {
+    const q = new URLSearchParams(location.search);
+    if (q.get('tb') !== v.tableau) { q.set('tb', v.tableau); location.replace('?' + q.toString()); return; }
+  }
   montrer();
 }).catch(montrer);
-// Hauteur : la page parente (UPdago) peut ajuster le cadre à la taille exacte du contenu.
-let hauteurPage = 680;   // le cadre garde la hauteur du tableau quand on ouvre Visualiser : pas de saut de taille
-function signalerHauteur() { const visu = vueHub.style.display === 'flex'; if (!visu) hauteurPage = Math.ceil(document.querySelector('main').getBoundingClientRect().bottom + page.scrollTop + 4); const hcont = visu ? Math.max(680, hauteurPage) : hauteurPage;
-  try { parent.postMessage({ r103: 'hauteur', h: hcont }, '*'); } catch (e) {} }
-new ResizeObserver(signalerHauteur).observe(document.querySelector('main'));
-addEventListener('resize', signalerHauteur);
-const dem = new URLSearchParams(location.search).get('ch');
-afficher(Math.max(0, CHAP.findIndex(ch => ch.n === dem)));
-// Même hauteur pour tous les onglets : le bloc reste centré au même endroit, le titre ne bouge plus d'un chapitre à l'autre.
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// 6. TAILLES
+//  • égaliser : tous les onglets ont la même hauteur, le titre ne bouge pas d'un chapitre à l'autre ;
+//  • ajusterEchelle : sur ordinateur, le tableau grandit avec la fenêtre (jusqu'à ×2,4), sans jamais rétrécir ;
+//  • signalerHauteur : la page UPdago qui nous contient ajuste la hauteur de son cadre à notre contenu
+//    (et la conserve quand on ouvre Visualiser : pas de saut de taille).
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+const zoomActuel = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1;
 function egaliser() {
-  const m = document.querySelector('main'), garde = chCourant; if (!m || page.style.display === 'none') return;
-  document.documentElement.style.setProperty('--z', '1'); m.style.minHeight = ''; let h = 0;
+  const m = document.querySelector('main'), garde = chCourant;
+  if (!m || page.style.display === 'none') return;
+  document.documentElement.style.setProperty('--z', '1'); m.style.minHeight = '';
+  let h = 0;
   for (let i = 0; i <= CHAP.length; i++) { afficher(i); h = Math.max(h, Math.ceil(m.getBoundingClientRect().height)); }
   afficher(garde); m.style.minHeight = h + 'px';
   ajusterEchelle();
 }
-// Sur ordinateur, on agrandit le tableau à la taille de l'écran (jusqu'à ×2,4), sans jamais le réduire.
-const zoomActuel = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1;
 function ajusterEchelle() {
   const R = document.documentElement.style; R.setProperty('--z', '1');
   if (tactile || page.style.display === 'none') return;
-  const hd = page.querySelector(':scope > header'), m = page.querySelector(':scope > main');
-  const hauteur = hd.getBoundingClientRect().height + m.getBoundingClientRect().height;
+  const hauteur = page.querySelector(':scope > header').getBoundingClientRect().height + page.querySelector(':scope > main').getBoundingClientRect().height;
   const z = Math.min((innerWidth - 40) / 1000, (innerHeight - 24) / hauteur, 2.4);
   if (z > 1.05) R.setProperty('--z', z.toFixed(3));
 }
 let tEg; const egaliserBientot = () => { clearTimeout(tEg); tEg = setTimeout(egaliser, 150); };
-egaliser(); addEventListener('resize', egaliserBientot); document.addEventListener('fullscreenchange', egaliserBientot);
+
+let hauteurPage = 680;
+function signalerHauteur() {
+  const visu = vueHub.style.display === 'flex';
+  if (!visu) hauteurPage = Math.ceil(document.querySelector('main').getBoundingClientRect().bottom + page.scrollTop + 4);
+  try { parent.postMessage({ r103: 'hauteur', h: visu ? Math.max(680, hauteurPage) : hauteurPage }, '*'); } catch (e) {}
+}
+
+// ── Démarrage ─────────────────────────────────────────────────────────────────────────────────────
+const demande = new URLSearchParams(location.search).get('ch');
+afficher(Math.max(0, CHAP.findIndex(ch => ch.n === demande)));
+egaliser();
+new ResizeObserver(signalerHauteur).observe(document.querySelector('main'));
+addEventListener('resize', () => { signalerHauteur(); egaliserBientot(); });
+document.addEventListener('fullscreenchange', egaliserBientot);
 if (document.fonts) document.fonts.ready.then(egaliserBientot);
-document.getElementById('ouverture').addEventListener('click', egaliserBientot);
-if (window.ResizeObserver) { let lg = 0; new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w !== lg) { lg = w; egaliserBientot(); } }).observe(page); }
-// Filet de sécurité : si un onglet s'avère plus haut que prévu, la hauteur commune ne fait que grandir (jamais de saut vers le haut).
-const afficher0 = afficher; afficher = i => { afficher0(i); const m = document.querySelector('main'); if (m && m.style.minHeight) { const h = Math.ceil(m.getBoundingClientRect().height / zoomActuel()); if (h > parseFloat(m.style.minHeight)) m.style.minHeight = h + 'px'; } };
+$('ouverture').addEventListener('click', egaliserBientot);
+// changement de largeur sans événement « resize » (cadre UPdago redimensionné)
+let largeur = 0;
+new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w !== largeur) { largeur = w; egaliserBientot(); } }).observe(page);
 </script>
 </body>
 </html>
