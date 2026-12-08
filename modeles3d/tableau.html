@@ -72,7 +72,7 @@
   details.resume[open] summary { margin-bottom: 2px; }
   details.resume b { color: var(--texte); }
   details.resume[open] { height: 5.9em; overflow-y: auto; }
-  #tuiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; padding: 2px; }
+  #tuiles { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; padding: 2px; }
   .tuile { position: relative; background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
            box-shadow: 0 1px 2px rgba(20,30,50,.06); transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease; }
   .tuile:hover { box-shadow: var(--ombre); transform: translateY(-2px); border-color: var(--or); }
@@ -132,7 +132,7 @@
   #cadre { flex: 1; border: 0; width: 100%; display: block; background: transparent; }
   @media (max-width: 480px) { h1 { font-size: 17px; } .onglet { padding: 5px 10px; font-size: 13px; } .desc { display: none; } }
   @media (max-width: 899px) { .desc { display: none; } .tuile { padding: 10px 4px 8px; } }
-  @media (max-width: 639px) { #tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .nom { font-size: 12px; } .pic { width: 40px; height: 40px; font-size: 21px; border-radius: 12px; } .medaille { width: 40px; height: 40px; } .dl { width: 22px; height: 22px; font-size: 11px; top: 3px; right: 3px; } }
+  @media (max-width: 639px) { #tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .nom { font-size: 12px; } .pic { width: 40px; height: 40px; font-size: 21px; border-radius: 12px; } .medaille { width: 40px; height: 40px; } .dl { width: 22px; height: 22px; font-size: 11px; top: 3px; right: 3px; } }
   @media (max-width: 560px) {
     .ligne { flex-wrap: wrap; row-gap: 6px; padding: 8px 10px; }
     .ligne .titreA { flex: 1 1 calc(100% - 40px); }
@@ -192,7 +192,8 @@
 // ------------------------------------------------------------------------------------------------
 const U = 'https://updago.univ-poitiers.fr';
 const COURS = {
-  test: { dossier: 463554, regles: 149420, points: 149422, jeu: 'https://sobysun.github.io/Dr-B/', defis: { I: 149412, II: 150523, III: 150524, IV: 150525, V: 150526 } },
+  test: { dossier: 463554, regles: 149420, points: 149422, jeu: 'https://sobysun.github.io/Dr-B/', defis: { I: 149412, II: 150523, III: 150524, IV: 150525, V: 150526 },
+          bilans: { I: 150834, II: 150835, III: 150836, IV: 150837, V: 150838 } },
 };
 const CHAP = [
   { n: 'I', nom: 'Outils scientifiques', hub: 'ch1_visualiser.html', suffixe: 'Outils_scientifiques',
@@ -260,7 +261,9 @@ function afficher(i) {
   document.getElementById('titre').innerHTML = `<span class="num">Chapitre ${ch.n}</span> — ${ch.nom}`;
   res.innerHTML = `<summary>🎯 Objectifs et prérequis</summary>${ch.resume}`; res.style.display = ''; document.querySelector('.note').style.display = '';
   res.open = innerWidth >= 700;
-  let h = tuile({ pic: '🔭', fond: 'linear-gradient(145deg,#e8c35a,#7a5a12)', nom: 'Visualiser', desc: 'applications interactives', hub: i, phare: true });
+  const bilan = C.bilans && C.bilans[ch.n];
+  let h = bilan ? tuile({ pic: '📋', fond: 'linear-gradient(145deg,#3fb6a8,#0f4f48)', nom: 'Bilan', desc: 'avant le cours', href: `${U}/mod/quiz/view.php?id=${bilan}` }) : '';
+  h += tuile({ pic: '🔭', fond: 'linear-gradient(145deg,#e8c35a,#7a5a12)', nom: 'Visualiser', desc: 'applications interactives', hub: i, phare: true });
   h += ch.videoGithub ? tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', vue: 'video' })
                       : tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', href: fichier(`Chapitre ${ch.n}/${ch.video}`) });
   for (const d of DOCS) h += tuile({ pic: d.pic, fond: d.fond, nom: d.nom, desc: d.court, pdf: nomDoc(ch, d.cle), dl: fichier(nomDoc(ch, d.cle), true) });
@@ -441,7 +444,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '40';
+const TB = '41';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
