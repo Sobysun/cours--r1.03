@@ -84,6 +84,11 @@
   .tuile:hover .medaille { transform: rotate(-8deg) scale(1.06); }
   .nom { font-weight: 700; font-size: 13.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .desc { color: var(--doux); font-size: 11.5px; line-height: 1.2; margin-top: -3px; min-height: 2.4em; }
+  .corr { position: absolute; top: 6px; left: 6px; z-index: 2; height: 26px; padding: 0 8px; display: flex; align-items: center; gap: 2px; border: 1px solid #b9a8ef; border-radius: 999px; background: #f2eefd; color: #4a3796; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .corr:hover { background: #e2d9fb; }
+  @media (max-width: 899px) { .corr span { display: none; } .corr { padding: 0; width: 26px; justify-content: center; } }
+  @media (max-width: 639px) { .corr { width: 22px; height: 22px; font-size: 11px; top: 3px; left: 3px; } }
+  .serre { font-size: .84em; letter-spacing: -.01em; }
   .dl { position: absolute; top: 6px; right: 6px; z-index: 2; width: 26px; height: 26px; display: grid; place-items: center; font-size: 13px; text-decoration: none; color: var(--doux);
         background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; }
   .dl:hover { color: var(--or); border-color: var(--or); }
@@ -195,6 +200,7 @@
 const U = 'https://updago.univ-poitiers.fr';
 const COURS = {
   test: { dossier: 463554, regles: 149420, points: 149422, jeu: 'https://sobysun.github.io/Dr-B/', defis: { I: 149412, II: 150523, III: 150524, IV: 150525, V: 150526 },
+        checkpoints: { I: 150922, II: 150923, III: 150924, IV: 150925, V: 150926 },
           bilan: 150915 },
 };
 const CHAP = [
@@ -238,19 +244,20 @@ const DOCS = [
   { cle: 'Cours', nom: 'Cours', court: 'cours et formules', pic: '📘', fond: 'linear-gradient(145deg,#2f6fd6,#16305e)' },
   { cle: 'TD', nom: 'TD', court: 'exercices en séance', pic: '✏️', fond: 'linear-gradient(145deg,#d6862f,#5e3416)' },
   { cle: 'Cahier', nom: 'Cahier', court: 'à faire chez soi', pic: '📒', fond: 'linear-gradient(145deg,#2fae6a,#14492d)' },
-  { cle: 'Corrige', nom: 'Corrigé', court: 'après avoir cherché', pic: '✅', fond: 'linear-gradient(145deg,#7a5fd6,#2e1f5e)' },
 ];
 // Chemin d'un fichier dans le dossier → adresse UPdago
 const fichier = (chemin, telecharger = false) => `${U}/pluginfile.php/${C.dossier}/mod_folder/content/0/${chemin.split('/').map(encodeURIComponent).join('/')}${telecharger ? '?forcedownload=1' : ''}`;
 const nomDoc = (ch, cle) => cle === 'Corrige' ? `Chapitre ${ch.n}/R103_Cahier_Chap${ch.n}_${ch.suffixe}_Corrections.pdf` : `Chapitre ${ch.n}/R103_${cle}_Chap${ch.n}_${ch.suffixe}.pdf`;
 const lien = (h, t, classe = '') => `<a${classe ? ` class="${classe}"` : ''} href="${h}" target="_blank" rel="noopener">${t}</a>`;
 
-function tuile({ pic, fond, img, nom, desc, href, hub, vue, pdf, dl, phare, inactif }) {
+function tuile({ pic, fond, img, nom, desc, href, hub, vue, pdf, dl, phare, inactif, corr }) {
+  const etq = nom.replace(/<[^>]+>/g, '');
   const icone = img ? `<img class="medaille" src="${img}" alt="">` : `<div class="pic" style="background:${fond}">${pic}</div>`;
-  const ouvre = pdf ? `<button class="couvre" data-pdf="${pdf}" data-titre="${nom}" aria-label="${nom}"></button>` : vue ? `<button class="couvre" data-vue="${vue}" aria-label="${nom}"></button>` : hub !== undefined ? `<button class="couvre" data-hub="${hub}" aria-label="${nom}"></button>`
-                                  : inactif ? '' : `<a class="couvre" href="${href}" target="_blank" rel="noopener" aria-label="${nom}"></a>`;
-  const tele = dl ? `<a class="dl" href="${dl}" target="_blank" rel="noopener" title="Télécharger le PDF" aria-label="Télécharger ${nom}">⬇</a>` : '';
-  return `<div class="tuile${phare ? ' phare' : ''}${inactif ? ' inactif' : ''}">${ouvre}${tele}${icone}<div class="nom">${nom}</div><div class="desc">${desc}</div></div>`;
+  const ouvre = pdf ? `<button class="couvre" data-pdf="${pdf}" data-titre="${etq}" aria-label="${etq}"></button>` : vue ? `<button class="couvre" data-vue="${vue}" aria-label="${etq}"></button>` : hub !== undefined ? `<button class="couvre" data-hub="${hub}" aria-label="${etq}"></button>`
+                                  : inactif ? '' : `<a class="couvre" href="${href}" target="_blank" rel="noopener" aria-label="${etq}"></a>`;
+  const tele = dl ? `<a class="dl" href="${dl}" target="_blank" rel="noopener" title="Télécharger le PDF" aria-label="Télécharger ${etq}">⬇</a>` : '';
+  const cor = corr ? `<button class="corr" data-pdf="${corr}" data-titre="Corrigé du cahier" title="Ouvrir le corrigé" aria-label="Corrigé du cahier">✅<span> corrigé</span></button>` : '';
+  return `<div class="tuile${phare ? ' phare' : ''}${inactif ? ' inactif' : ''}">${ouvre}${tele}${cor}${icone}<div class="nom">${nom}</div><div class="desc">${desc}</div></div>`;
 }
 function afficher(i) {
   chCourant = i;
@@ -267,8 +274,11 @@ function afficher(i) {
   let h = tuile({ pic: '🔭', fond: 'linear-gradient(145deg,#e8c35a,#7a5a12)', nom: 'Visualiser', desc: 'applications interactives', hub: i, phare: true });
   h += ch.videoGithub ? tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', vue: 'video' })
                       : tuile({ pic: '🎬', fond: 'linear-gradient(145deg,#c0392b,#4a0f0a)', nom: 'Vidéo', desc: 'la bande-annonce', href: fichier(`Chapitre ${ch.n}/${ch.video}`) });
-  for (const d of DOCS) h += tuile({ pic: d.pic, fond: d.fond, nom: d.nom, desc: d.court, pdf: nomDoc(ch, d.cle), dl: fichier(nomDoc(ch, d.cle), true) });
+  for (const d of DOCS) h += tuile({ pic: d.pic, fond: d.fond, nom: d.nom, desc: d.court, corr: d.cle === 'Cahier' ? nomDoc(ch, 'Corrige') : null, pdf: nomDoc(ch, d.cle), dl: fichier(nomDoc(ch, d.cle), true) });
   h += tuile({ pic: '📎', fond: 'linear-gradient(145deg,#5f6b7a,#22272e)', nom: 'Annexes', desc: 'revoir les bases', vue: 'annexes' });
+  const cp = C.checkpoints && C.checkpoints[ch.n];
+  h += cp ? tuile({ pic: '🚩', fond: 'linear-gradient(145deg,#e0533d,#6b1a10)', nom: '<span class="serre">Check-point</span>', desc: 'contrôle · 30 min', href: `${U}/mod/quiz/view.php?id=${cp}`, phare: true })
+          : tuile({ pic: '🚩', fond: 'linear-gradient(145deg,#9aa0aa,#5f6773)', nom: '<span class="serre">Check-point</span>', desc: 'bientôt', href: '#', inactif: true });
   h += defi ? tuile({ img: ch.badge, nom: 'Défi', desc: `<b>8/10</b> = badge`, href: `${U}/mod/quiz/view.php?id=${defi}`, phare: true })
             : tuile({ pic: '🎯', fond: 'linear-gradient(145deg,#9aa0aa,#5f6773)', nom: 'Défi', desc: 'bientôt', href: '#', inactif: true });
   document.getElementById('tuiles').innerHTML = h;
@@ -445,7 +455,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '42';
+const TB = '43';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
