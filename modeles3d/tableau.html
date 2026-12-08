@@ -20,12 +20,15 @@
   .onglet.actif, .onglet.actif:hover { background: var(--or); color: #fff; border-color: var(--or); }
   .onglet:disabled { opacity: .4; cursor: default; }
   header { position: relative; }
-  #liensHaut { display: flex; gap: 6px; justify-content: center; margin: -2px 0 8px; }
+  #liensHaut { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: -2px 0 8px; }
+  #jeu { font: 600 12px "Segoe UI", system-ui, sans-serif; color: #fff; text-decoration: none; border: 1px solid #1d2a52; border-radius: 999px; padding: 4px 10px; background: linear-gradient(135deg,#2a3c78,#141c38); }
+  #jeu:hover { filter: brightness(1.15); }
+  #jeu[hidden] { display: none; }
   #points { font: 600 12px "Segoe UI", system-ui, sans-serif; color: #fff; text-decoration: none; border: 1px solid var(--or); border-radius: 999px; padding: 4px 10px; background: var(--or); }
   #points:hover { filter: brightness(1.08); }
   #regles { font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--doux); text-decoration: none; border: 1px solid var(--bord); border-radius: 999px; padding: 4px 10px; background: var(--bouton); }
   #regles:hover { color: var(--or); border-color: var(--or); }
-  @media (max-width: 560px) { #regles, #points { padding: 3px 9px; } .note { display: none; } }
+  @media (max-width: 560px) { #regles, #points, #jeu { padding: 3px 9px; } .note { display: none; } }
   #sortirPE { display: none; position: absolute; top: 10px; left: 14px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--doux); border: 1px solid var(--bord); border-radius: 999px; padding: 4px 10px; background: var(--bouton); cursor: pointer; }
   body.pe #sortirPE { display: block; }
   body.pe #page { background: #fff; }
@@ -151,7 +154,7 @@
   <header>
     <div class="ressource">R1.03 · BUT GMP 1 · IUT d'Angoulême</div>
     <h1>Mathématiques appliquées <b>et outils scientifiques</b></h1>
-    <span id="liensHaut"><a id="points" target="_blank" rel="noopener">🙋 Demander un point</a><a id="regles" target="_blank" rel="noopener">📜 Règles du cours</a></span>
+    <span id="liensHaut"><a id="points" target="_blank" rel="noopener">🙋 Demander un point</a><a id="regles" target="_blank" rel="noopener">📜 Règles du cours</a><a id="jeu" target="_blank" rel="noopener" hidden>🎮 Sauvez Dr B. !</a></span>
     <nav id="onglets"></nav>
     <button id="sortirPE" title="Quitter le plein écran">✕ Réduire</button>
   </header>
@@ -187,7 +190,7 @@
 // ------------------------------------------------------------------------------------------------
 const U = 'https://updago.univ-poitiers.fr';
 const COURS = {
-  test: { dossier: 463554, regles: 149420, points: 149422, defis: { I: 149412, II: 150523, III: 150524, IV: 150525, V: 150526 } },
+  test: { dossier: 463554, regles: 149420, points: 149422, jeu: 'https://sobysun.github.io/Dr-B/', defis: { I: 149412, II: 150523, III: 150524, IV: 150525, V: 150526 } },
 };
 const CHAP = [
   { n: 'I', nom: 'Outils scientifiques', hub: 'ch1_visualiser.html', suffixe: 'Outils_scientifiques',
@@ -224,6 +227,7 @@ const C = COURS[c] || COURS.test;
 
 document.getElementById('regles').href = `${U}/mod/choice/view.php?id=${C.regles}`;
 document.getElementById('points').href = `${U}/mod/questionnaire/view.php?id=${C.points}`;
+if (C.jeu) { const j = document.getElementById('jeu'); j.href = C.jeu; j.hidden = false; }
 const DOCS = [
   { cle: 'Cours', nom: 'Cours', court: 'cours et formules', pic: '📘', fond: 'linear-gradient(145deg,#2f6fd6,#16305e)' },
   { cle: 'TD', nom: 'TD', court: 'exercices en séance', pic: '✏️', fond: 'linear-gradient(145deg,#d6862f,#5e3416)' },
@@ -435,7 +439,7 @@ document.addEventListener('fullscreenchange', deverrouiller); document.addEventL
 document.getElementById('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
 
 // Mise à jour : si une version plus récente est publiée, la page se recharge d'elle-même (évite les anciennes versions en cache).
-const TB = '38';
+const TB = '39';
 // La page reste invisible le temps de vérifier sa version : une ancienne version en cache ne s'affiche jamais, même un instant.
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                       // sécurité : jamais de page blanche si le réseau est lent
