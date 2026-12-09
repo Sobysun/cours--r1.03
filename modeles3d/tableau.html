@@ -560,6 +560,9 @@ $('retour').onclick = retourHub;
 window.addEventListener('message', ev => {
   const d = ev.data; if (!d || d.r103 !== 'hub' || !cadre || ev.source !== cadre.contentWindow) return;
   if (d.etat === 'sortir') retourVue();
+  // Toucher dans le menu ou l'application après un retour Android (qui a fait quitter le plein écran) :
+  // on le remet, sauf si l'utilisateur l'a quitté lui-même (« ✕ Réduire »).
+  if (d.toucher && peDispo && !enPE() && !volontaire) entrerPE();
   if ('titre' in d) $('titreHub').textContent = d.titre || titreChapitreHub;
 });
 
@@ -588,7 +591,7 @@ document.addEventListener('fullscreenchange', retourParSortiePE); document.addEv
 // 5. VERSION : si une version plus récente est publiée, la page se recharge d'elle-même.
 // La page reste invisible le temps de la vérification : une ancienne version en cache ne s'affiche jamais.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
-const TB = '49';
+const TB = '50';
 let VERS = {};
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                           // sécurité : jamais de page blanche si le réseau est lent

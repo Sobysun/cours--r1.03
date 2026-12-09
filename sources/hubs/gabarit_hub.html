@@ -153,7 +153,10 @@ window.addEventListener('popstate', ev => { if (ev.state && ev.state.app !== und
 // ── Dialogue avec le tableau de bord ──────────────────────────────────────────────────────────────
 // Le tableau nous envoie { r103: 'retour' } ; on lui envoie { r103: 'hub', titre } ou { r103: 'hub', etat: 'sortir' }.
 const dire = m => { try { parent.postMessage(Object.assign({ r103: 'hub' }, m), '*'); } catch (e) {} };
+// Touchers (ici ou dans l'application ouverte) : relayés au tableau, qui remet le plein écran si besoin
+if (DANS_TABLEAU) addEventListener('pointerup', () => dire({ toucher: 1 }), true);
 window.addEventListener('message', ev => {
+  if (DANS_TABLEAU && ev.data && ev.data.r103 === 'toucher' && cadre && ev.source === cadre.contentWindow) dire({ toucher: 1 });
   if (!DANS_TABLEAU || !ev.data || ev.data.r103 !== 'retour') return;
   if (cadre) $('retour').click(); else dire({ etat: 'sortir' });
 });

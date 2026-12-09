@@ -169,6 +169,12 @@ __EXTRA__
     <button id="rejouer" aria-label="Recommencer">↺<span class="long"> Rejouer</span></button>
   </div>
 </div>
+<script>
+// Toucher dans l'application : on le signale à la page qui la contient (menu Visualiser), qui le
+// transmet au tableau de bord. Le toucher « active » aussi les pages parentes : le tableau peut alors
+// remettre le plein écran que le bouton retour d'Android a fait quitter.
+if (window.parent !== window) addEventListener('pointerup', () => { try { parent.postMessage({ r103: 'toucher' }, '*'); } catch (e) {} }, true);
+</script>
 <script>/*__CODE__*/</script>
 </body>
 </html>
