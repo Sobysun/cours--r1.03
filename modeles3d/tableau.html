@@ -555,7 +555,8 @@ $('tuiles').addEventListener('click', e => {
 });
 function fermerHub() { if (cadre) cadre.remove(); cadre = null; montrerTableau(); }
 // « ← Retour » : le menu décide (il ferme l'application ouverte, ou nous rend la main s'il n'y en a pas)
-$('retour').onclick = () => { if (cadre && cadre.contentWindow) cadre.contentWindow.postMessage({ r103: 'retour' }, '*'); else fermerHub(); };
+function retourHub() { if (cadre && cadre.contentWindow) cadre.contentWindow.postMessage({ r103: 'retour' }, '*'); else retourVue(); }
+$('retour').onclick = retourHub;
 window.addEventListener('message', ev => {
   const d = ev.data; if (!d || d.r103 !== 'hub' || !cadre || ev.source !== cadre.contentWindow) return;
   if (d.etat === 'sortir') retourVue();
@@ -577,7 +578,9 @@ window.addEventListener('popstate', () => { if (!(history.state && history.state
 // écran par nos boutons (volontaire) ou en changeant d'application (page cachée).
 function retourParSortiePE() {
   if (enPE() || volontaire || !vueVisible(vueHub)) return;
-  setTimeout(() => { if (document.visibilityState === 'visible' && !enPE() && vueVisible(vueHub)) $('retour').click(); }, 250);
+  // Appel direct, surtout pas $('retour').click() : ce faux clic serait intercepté par la règle « le
+  // prochain clic remet le plein écran » (section 3), qui l'annule.
+  setTimeout(() => { if (document.visibilityState === 'visible' && !enPE() && vueVisible(vueHub)) retourHub(); }, 250);
 }
 document.addEventListener('fullscreenchange', retourParSortiePE); document.addEventListener('webkitfullscreenchange', retourParSortiePE);
 
@@ -585,7 +588,7 @@ document.addEventListener('fullscreenchange', retourParSortiePE); document.addEv
 // 5. VERSION : si une version plus récente est publiée, la page se recharge d'elle-même.
 // La page reste invisible le temps de la vérification : une ancienne version en cache ne s'affiche jamais.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
-const TB = '48';
+const TB = '49';
 let VERS = {};
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                           // sécurité : jamais de page blanche si le réseau est lent
