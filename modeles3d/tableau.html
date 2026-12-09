@@ -470,7 +470,11 @@ majInvite();
 const page = $('page'), vueInterne = $('vueInterne'), contenu = $('contenuInterne'), vueHub = $('vueHub');
 // Montrer une vue plein cadre à la place du tableau (et l'inverse). Le tableau retrouve sa mise en page
 // normale (style vidé, pas forcé) : il revient exactement à la même place.
-function montrerVue(vue) { page.style.display = 'none'; vue.style.display = 'flex'; }
+function montrerVue(vue) {
+  page.style.display = 'none'; vue.style.display = 'flex';
+  // Une entrée dans l'historique par vue ouverte : le bouton « retour » du téléphone la refermera
+  if (!(history.state && history.state.r103vue)) try { history.pushState({ r103vue: 1 }, ''); } catch (e) {}
+}
 function montrerTableau() { vueInterne.style.display = vueHub.style.display = 'none'; page.style.display = ''; egaliserBientot(); signalerHauteur(); }
 
 // PDF : toujours dans un nouvel onglet (UPdago interdit l'affichage de ses PDF dans une autre page)
@@ -493,7 +497,8 @@ function ouvrirVue(type) {
   montrerVue(vueInterne);
 }
 $('tuiles').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (b) ouvrirVue(b.dataset.vue); });
-$('retour2').onclick = () => { quitterPaysage(); contenu.innerHTML = ''; montrerTableau(); };
+function fermerInterne() { quitterPaysage(); contenu.innerHTML = ''; montrerTableau(); }
+$('retour2').onclick = () => retourVue();
 
 // Vidéo en paysage :
 //  1) on s'assure d'être vraiment en plein écran (le verrouillage d'orientation l'exige) ;
@@ -551,15 +556,34 @@ function fermerHub() { if (cadre) cadre.remove(); cadre = null; montrerTableau()
 $('retour').onclick = () => { if (cadre && cadre.contentWindow) cadre.contentWindow.postMessage({ r103: 'retour' }, '*'); else fermerHub(); };
 window.addEventListener('message', ev => {
   const d = ev.data; if (!d || d.r103 !== 'hub' || !cadre || ev.source !== cadre.contentWindow) return;
-  if (d.etat === 'sortir') fermerHub();
+  if (d.etat === 'sortir') retourVue();
   if ('titre' in d) $('titreHub').textContent = d.titre || titreChapitreHub;
 });
+
+// ── Retour (bouton « ← Retour » de la page OU bouton / geste « retour » du téléphone) ──────────────
+// Chaque vue ouverte (Visualiser, vidéo, annexes) a sa propre entrée dans l'historique :
+//  • « ← Retour » de la page revient en arrière dans l'historique (history.back) ;
+//  • le retour du téléphone fait de même ; dans les deux cas « popstate » referme la vue.
+// Dans Visualiser, le menu du chapitre a lui aussi une entrée par application ouverte : le premier
+// retour ferme l'application, le suivant ramène au tableau.
+const vueVisible = v => v.style.display === 'flex';
+function fermerVue() { if (vueVisible(vueHub)) fermerHub(); else if (vueVisible(vueInterne)) fermerInterne(); }
+function retourVue() { if (history.state && history.state.r103vue) history.back(); else fermerVue(); }
+window.addEventListener('popstate', () => { if (!(history.state && history.state.r103vue)) fermerVue(); });
+// Android en plein écran : le bouton retour ne fait que quitter le plein écran (règle du système).
+// Pendant Visualiser, on le traite donc aussi comme un retour, sauf si l'utilisateur a quitté le plein
+// écran par nos boutons (volontaire) ou en changeant d'application (page cachée).
+function retourParSortiePE() {
+  if (enPE() || volontaire || !vueVisible(vueHub)) return;
+  setTimeout(() => { if (document.visibilityState === 'visible' && !enPE() && vueVisible(vueHub)) $('retour').click(); }, 250);
+}
+document.addEventListener('fullscreenchange', retourParSortiePE); document.addEventListener('webkitfullscreenchange', retourParSortiePE);
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
 // 5. VERSION : si une version plus récente est publiée, la page se recharge d'elle-même.
 // La page reste invisible le temps de la vérification : une ancienne version en cache ne s'affiche jamais.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
-const TB = '46';
+const TB = '47';
 let VERS = {};
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                           // sécurité : jamais de page blanche si le réseau est lent
