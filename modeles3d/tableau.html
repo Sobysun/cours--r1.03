@@ -86,13 +86,15 @@
   .nom { font-weight: 700; font-size: 13.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .serre { font-size: .84em; letter-spacing: -.01em; }   /* « Check-point » : un peu plus étroit */
   .desc { color: var(--doux); font-size: 11.5px; line-height: 1.2; margin-top: -3px; min-height: 2.4em; }
-  /* petits boutons dans les coins d'une tuile : ⬇ télécharger, ✅ corrigé */
+  /* petit bouton ⬇ (télécharger) dans le coin d'une tuile ; bouton « Corrigé » bien visible sous le nom */
   .dl { position: absolute; top: 6px; right: 6px; z-index: 2; width: 26px; height: 26px; display: grid; place-items: center; font-size: 13px; text-decoration: none; color: var(--doux);
         background: var(--bouton); border: 1px solid var(--bord); border-radius: 8px; }
   .dl:hover { color: var(--or); border-color: var(--or); }
-  .corr { position: absolute; top: 6px; left: 6px; z-index: 2; height: 26px; padding: 0 8px; display: flex; align-items: center; gap: 2px; border: 1px solid #b9a8ef; border-radius: 999px;
-          background: #f2eefd; color: #4a3796; font: 600 11px var(--ui); cursor: pointer; }
-  .corr:hover { background: #e2d9fb; }
+  .corr { position: relative; z-index: 2; width: 100%; min-height: 32px; margin-top: 4px; padding: 4px 6px; display: flex; align-items: center; justify-content: center; gap: 4px;
+          border: 0; border-radius: 9px; background: #2e7d4f; color: #fff; font: 700 13px var(--ui); white-space: nowrap; cursor: pointer;
+          box-shadow: 0 2px 0 #1d5634; }
+  .corr:hover { background: #256a42; }
+  .corr:active { transform: translateY(1px); box-shadow: none; }
 
   /* plein écran : tuiles plus grandes, descriptions visibles */
   body.pe h1 { font-size: clamp(22px, 3vw, 32px); }
@@ -166,14 +168,13 @@
   @media (max-width: 899px) {                           /* tablette, téléphone : descriptions masquées */
     .desc { display: none; } .tuile { padding: 10px 4px 8px; }
     body.pe .tuile { padding: 14px 3px 12px; } body.pe .nom { font-size: 14px; }
-    .corr span { display: none; } .corr { padding: 0; width: 26px; justify-content: center; }
   }
   @media (max-width: 639px) {                           /* téléphone en portrait : 4 tuiles par ligne */
     #tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .nom { font-size: 12px; }
     .pic { width: 40px; height: 40px; font-size: 21px; border-radius: 12px; } .medaille { width: 40px; height: 40px; }
     .dl { width: 22px; height: 22px; font-size: 11px; top: 3px; right: 3px; }
-    .corr { width: 22px; height: 22px; font-size: 11px; top: 3px; left: 3px; }
+    .corr { min-height: 30px; padding: 3px 2px; font-size: 11.5px; gap: 2px; }
     body.pe .pic, body.pe .medaille { width: 52px; height: 52px; font-size: 26px; }
     body.pe .desc { display: none; } body.pe .nom { font-size: 13px; } body.pe .tuile { padding: 14px 3px 12px; }
   }
@@ -332,8 +333,8 @@ function tuile({ pic, fond, img, nom, desc, href, hub, vue, pdf, dl, phare, inac
   const couvre = action ? `<button class="couvre" ${action} aria-label="${etq}"></button>`
                : inactif ? '' : `<a class="couvre" href="${href}" target="_blank" rel="noopener" aria-label="${etq}"></a>`;
   const tele = dl ? `<a class="dl" href="${dl}" target="_blank" rel="noopener" title="Télécharger le PDF" aria-label="Télécharger ${etq}">⬇</a>` : '';
-  const cor = corr ? `<button class="corr" data-pdf="${corr}" data-titre="Corrigé du cahier" title="Ouvrir le corrigé" aria-label="Corrigé du cahier">✅<span> corrigé</span></button>` : '';
-  return `<div class="tuile${phare ? ' phare' : ''}${inactif ? ' inactif' : ''}">${couvre}${tele}${cor}${icone}<div class="nom">${nom}</div><div class="desc">${desc}</div></div>`;
+  const cor = corr ? `<button class="corr" data-pdf="${corr}" data-titre="Corrigé du cahier" title="Ouvrir le corrigé" aria-label="Corrigé du cahier">✅ Corrigé</button>` : '';
+  return `<div class="tuile${phare ? ' phare' : ''}${inactif ? ' inactif' : ''}">${couvre}${tele}${icone}<div class="nom">${nom}</div><div class="desc">${desc}</div>${cor}</div>`;
 }
 const GRIS = 'linear-gradient(145deg,#9aa0aa,#5f6773)';
 
@@ -591,7 +592,7 @@ document.addEventListener('fullscreenchange', retourParSortiePE); document.addEv
 // 5. VERSION : si une version plus récente est publiée, la page se recharge d'elle-même.
 // La page reste invisible le temps de la vérification : une ancienne version en cache ne s'affiche jamais.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
-const TB = '50';
+const TB = '51';
 let VERS = {};
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                           // sécurité : jamais de page blanche si le réseau est lent
