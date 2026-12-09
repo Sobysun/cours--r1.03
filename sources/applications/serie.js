@@ -163,7 +163,7 @@ function dessiner(t) {
     if (hors) { c1 = '#ff7a6c'; c2 = '#a3151e'; }
     else if (coupe > 0) { c1 = moitie ? '#bcd6ff' : '#e7ecf2'; c2 = moitie ? '#3c6fb8' : '#7c8693'; }
     const g = ctx.createLinearGradient(0, y - hp / 2, 0, y + hp / 2); g.addColorStop(0, c1); g.addColorStop(1, c2);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(X(XMIN + c * PAS) + 2, y - hp / 2 + 1, Math.max(0, cw - 4), Math.max(0, hp - 2), Math.max(0, Math.min(4, hp / 3, (cw - 4) / 2)));   // dimensions jamais négatives ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(X(XMIN + c * PAS) + 2, y - hp / 2 + 1, Math.max(0, cw - 4), Math.max(0, hp - 2), Math.max(0, Math.min(4, hp / 3, (cw - 4) / 2))); ctx.fill();   // dimensions jamais négatives
   }
   ctx.restore();
   if (etape === 0 && nb > 0 && u < TFIN + 0.4) { const x = D[nb - 1]; ligne(X(x), gyT - 34, X(x), gy0, 'rgba(232,195,90,.5)', 1, [3, 3]); }
