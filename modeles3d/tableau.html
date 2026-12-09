@@ -419,7 +419,9 @@ if (!peDispo) { $('pe2').hidden = true; $('plein').style.display = 'none'; }
 async function entrerPE() {
   const el = document.documentElement;
   try {
-    if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+    // navigationUI 'show' : la barre de navigation d'Android reste là. Avec 'hide' (mode immersif), le premier
+    // glissement depuis le bord ne faisait que réafficher les barres : le geste « retour » semblait sans effet.
+    if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'show' });
     else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
   } catch (e) { /* refusé : on reste en mode normal, rien n'est bloqué */ }
 }
@@ -583,7 +585,7 @@ document.addEventListener('fullscreenchange', retourParSortiePE); document.addEv
 // 5. VERSION : si une version plus récente est publiée, la page se recharge d'elle-même.
 // La page reste invisible le temps de la vérification : une ancienne version en cache ne s'affiche jamais.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
-const TB = '47';
+const TB = '48';
 let VERS = {};
 const montrer = () => { document.documentElement.style.visibility = ''; };
 setTimeout(montrer, 2500);                           // sécurité : jamais de page blanche si le réseau est lent
